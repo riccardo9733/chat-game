@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Trophy, Clock, RotateCcw, Crown, Shield } from "lucide-react";
+import { Trophy, Clock, RotateCcw, Crown, Shield, Skull } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -27,12 +27,19 @@ export function EndGameView({
   currentPlayerId,
 }: EndGameViewProps) {
   const [resetting, setResetting] = useState(false);
-  const won = room.status === "WON";
+  const wonTeams = room.status === "WON_TEAMS" || room.status === "WON";
+  const wonImpostors = room.status === "WON_IMPOSTORS";
   const isHost = room.hostId === currentPlayerId;
 
-  // Raggruppa per trueTeamIndex (squadre reali)
+  const teamsById = new Map(teams.map((t) => [t.id, t]));
+  const impostors = players.filter((p) => Boolean(p.isImpostor));
+  const showImpostorsSection =
+    impostors.length > 0 || (room.impostorCount ?? 0) > 0;
+
+  // Raggruppa solo i giocatori reali per trueTeamIndex (squadre reali)
   const trueGroups = new Map<number, PlayerDoc[]>();
   for (const p of players) {
+    if (p.isImpostor) continue;
     if (p.trueTeamIndex === null || p.trueTeamIndex === undefined) continue;
     const list = trueGroups.get(p.trueTeamIndex) ?? [];
     list.push(p);
@@ -59,34 +66,100 @@ export function EndGameView({
           <div
             className={cn(
               "rounded-2xl border p-6 text-center flex flex-col items-center gap-2",
-              won
+              wonTeams
                 ? "border-[#00a884]/50 bg-[#00a884]/15"
-                : "border-red-500/40 bg-red-500/10"
+                : wonImpostors
+                  ? "border-red-500/50 bg-red-500/15"
+                  : "border-amber-500/40 bg-amber-500/10"
             )}
           >
             <div
               className={cn(
                 "flex size-14 items-center justify-center rounded-full mb-1",
-                won
+                wonTeams
                   ? "bg-[#00a884]/25 text-[#00a884]"
-                  : "bg-red-500/20 text-red-400"
+                  : wonImpostors
+                    ? "bg-red-500/25 text-red-400"
+                    : "bg-amber-500/20 text-amber-400"
               )}
             >
-              {won ? (
+              {wonTeams ? (
                 <Trophy className="size-8" />
+              ) : wonImpostors ? (
+                <Skull className="size-8" />
               ) : (
                 <Clock className="size-8" />
               )}
             </div>
             <h1 className="text-2xl font-extrabold tracking-tight">
-              {won ? "VITTORIA!" : "TEMPO SCADUTO!"}
+              {wonTeams
+                ? "Vittoria delle Squadre!"
+                : wonImpostors
+                  ? "Vittoria degli Impostori!"
+                  : "Tempo Scaduto"}
             </h1>
-            <p className="text-sm text-[#e9edef]/80">
-              {won
-                ? "Tutte le squadre sono state composte correttamente. Ottimo lavoro!"
-                : "Non siete riusciti a riunire tutte le squadre in tempo."}
+            <p className="text-sm text-[#e9edef]/85">
+              {wonTeams
+                ? "Tutte le squadre reali sono state composte correttamente senza Impostori!"
+                : wonImpostors
+                  ? "Almeno un Impostore è riuscito a rimanere infiltrato in una squadra allo scadere del tempo!"
+                  : "Gli Impostori sono rimasti fuori, ma le squadre non sono state verificate in tempo."}
             </p>
           </div>
+
+          {/* Sezione dedicata: Gli Impostori */}
+          {showImpostorsSection && (
+            <div className="flex flex-col gap-2">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-red-300 px-1 flex items-center gap-1.5">
+                <Skull className="size-3.5" />
+                Gli Impostori
+              </h2>
+              <Card className="bg-[#111b21] border-red-500/35 py-4 gap-2.5">
+                <CardContent className="px-4 flex flex-col gap-2">
+                  {impostors.map((imp) => {
+                    const infiltratedTeam = imp.currentTeamId
+                      ? teamsById.get(imp.currentTeamId)
+                      : null;
+                    return (
+                      <div
+                        key={imp.id}
+                        className={cn(
+                          "flex items-center justify-between gap-2 rounded-xl px-3 py-2 border",
+                          infiltratedTeam
+                            ? "bg-red-500/15 border-red-500/40"
+                            : "bg-[#202c33] border-[#2a3942]"
+                        )}
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          <Skull
+                            className={cn(
+                              "size-4 shrink-0",
+                              infiltratedTeam ? "text-red-400" : "text-[#8696a0]"
+                            )}
+                          />
+                          <span className="truncate text-sm font-semibold text-[#e9edef]">
+                            {imp.nickname}
+                          </span>
+                        </div>
+                        <Badge
+                          className={cn(
+                            "text-[10px] font-semibold shrink-0",
+                            infiltratedTeam
+                              ? "bg-red-500/25 text-red-200 border-red-500/40"
+                              : "bg-[#2a3942] text-[#8696a0] border-[#3b4a54]"
+                          )}
+                        >
+                          {infiltratedTeam
+                            ? `Infiltrato in ${infiltratedTeam.name}`
+                            : "Fuori dalle squadre"}
+                        </Badge>
+                      </div>
+                    );
+                  })}
+                </CardContent>
+              </Card>
+            </div>
+          )}
 
           {/* Reveal squadre reali */}
           <div className="flex flex-col gap-3">

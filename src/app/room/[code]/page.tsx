@@ -28,8 +28,8 @@ import { db } from "@/lib/firebase";
 import { formatCountdown } from "@/lib/avatar";
 import {
   getRoomMode,
+  handleTimeUp,
   joinRoom,
-  markGameLost,
   normalizeRoomCode,
 } from "@/lib/gameLogic";
 import {
@@ -179,12 +179,9 @@ function RoomPageContent() {
       setRemainingMs(left);
       if (left === 0 && !timeoutTriggeredRef.current) {
         timeoutTriggeredRef.current = true;
-        // L'host (o il primo client se necessario) aggiorna lo stato a LOST
-        if (room.hostId === playerId) {
-          markGameLost(roomCode).catch(() => {
-            timeoutTriggeredRef.current = false;
-          });
-        }
+        handleTimeUp(roomCode).catch(() => {
+          timeoutTriggeredRef.current = false;
+        });
       }
     };
 
@@ -339,7 +336,12 @@ function RoomPageContent() {
   }
 
   // FINE PARTITA
-  if (room.status === "WON" || room.status === "LOST") {
+  if (
+    room.status === "WON" ||
+    room.status === "WON_TEAMS" ||
+    room.status === "WON_IMPOSTORS" ||
+    room.status === "LOST"
+  ) {
     return (
       <EndGameView
         roomCode={roomCode}
@@ -397,6 +399,7 @@ function RoomPageContent() {
         <SecretWordButton
           secretWord={currentPlayer.secretWord}
           isCaptain={currentPlayer.isCaptain}
+          isImpostor={Boolean(currentPlayer.isImpostor)}
         />
       </header>
 

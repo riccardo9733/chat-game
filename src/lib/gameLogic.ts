@@ -27,6 +27,10 @@ export function getRoomMode(room: Pick<RoomDoc, "mode"> | null | undefined): Gam
   return room?.mode === "live" ? "live" : "chat";
 }
 
+export function getMaxImpostors(playerCount: number, teamCount: number): number {
+  return Math.max(0, playerCount - teamCount * 2);
+}
+
 const WORDS_BY_DIFFICULTY = wordsData as Record<Difficulty, string[][]>;
 
 const TEAM_NAMES = [
@@ -104,6 +108,7 @@ export async function createRoom(hostId: string, nickname: string): Promise<stri
     hostId,
     difficulty: "easy" as Difficulty,
     teamCount: 2,
+    impostorCount: 0,
     timerSeconds: 300,
     endsAt: null,
     lastErrorCount: null,
@@ -115,6 +120,7 @@ export async function createRoom(hostId: string, nickname: string): Promise<stri
     nickname: trimmedName,
     isHost: true,
     isCaptain: false,
+    isImpostor: false,
     secretWord: null,
     trueTeamIndex: null,
     currentTeamId: null,
@@ -163,6 +169,7 @@ export async function joinRoom(
     nickname: trimmedName,
     isHost: room.hostId === playerId,
     isCaptain: false,
+    isImpostor: false,
     secretWord: null,
     trueTeamIndex: null,
     currentTeamId: null,
@@ -176,7 +183,9 @@ export async function joinRoom(
 
 export async function updateRoomConfig(
   roomCode: string,
-  updates: Partial<Pick<RoomDoc, "difficulty" | "teamCount" | "timerSeconds" | "mode">>
+  updates: Partial<
+    Pick<RoomDoc, "difficulty" | "teamCount" | "timerSeconds" | "mode" | "impostorCount">
+  >
 ): Promise<void> {
   await updateDoc(doc(db, "rooms", roomCode), updates);
 }
@@ -213,13 +222,19 @@ export async function startGame(roomCode: string): Promise<void> {
   const chosenOption =
     validOptions.find((o) => o.teamCount === room.teamCount) ?? validOptions[0];
   const teamCount = chosenOption.teamCount;
-  const sizes = chosenOption.sizes;
+
+  const maxImpostors = getMaxImpostors(players.length, teamCount);
+  const rawImpostors = Math.max(0, room.impostorCount ?? 0);
+  const impostorCount = Math.min(rawImpostors, maxImpostors);
 
   const pool = WORDS_BY_DIFFICULTY[room.difficulty] ?? WORDS_BY_DIFFICULTY.easy;
   const randomSet = pool[Math.floor(Math.random() * pool.length)];
   const selectedWords = shuffle(randomSet).slice(0, teamCount);
 
   const shuffledPlayers = shuffle(players);
+  const impostors = shuffledPlayers.slice(0, impostorCount);
+  const realPlayers = shuffledPlayers.slice(impostorCount);
+  const realSizes = distributeSizes(realPlayers.length, teamCount);
 
   // Rimuovi eventuali squadre/messaggi residui
   const [oldTeamsSnap, oldMessagesSnap] = await Promise.all([
@@ -231,10 +246,24 @@ export async function startGame(roomCode: string): Promise<void> {
   oldTeamsSnap.forEach((d) => batch.delete(d.ref));
   oldMessagesSnap.forEach((d) => batch.delete(d.ref));
 
+  // Assegna il ruolo di Impostore ai primi `impostorCount` giocatori
+  for (const imp of impostors) {
+    batch.update(doc(db, "rooms", roomCode, "players", imp.id), {
+      secretWord: null,
+      trueTeamIndex: null,
+      isCaptain: false,
+      isImpostor: true,
+      currentTeamId: null,
+      pendingInvite: null,
+      clue: null,
+      clueUpdatedAt: null,
+    });
+  }
+
   let cursor = 0;
   for (let i = 0; i < teamCount; i++) {
-    const size = sizes[i];
-    const groupMembers = shuffledPlayers.slice(cursor, cursor + size);
+    const size = realSizes[i];
+    const groupMembers = realPlayers.slice(cursor, cursor + size);
     cursor += size;
 
     const captainIndex = Math.floor(Math.random() * groupMembers.length);
@@ -257,6 +286,7 @@ export async function startGame(roomCode: string): Promise<void> {
         secretWord,
         trueTeamIndex: i,
         isCaptain,
+        isImpostor: false,
         currentTeamId: isCaptain ? teamId : null,
         pendingInvite: null,
         clue: null,
@@ -269,6 +299,7 @@ export async function startGame(roomCode: string): Promise<void> {
   batch.update(roomRef, {
     status: "PLAYING",
     teamCount,
+    impostorCount,
     endsAt,
     lastErrorCount: null,
     wordSetUsed: selectedWords,
@@ -443,7 +474,11 @@ export async function verifyTeams(roomCode: string): Promise<number> {
     for (const memberId of team.memberIds) {
       if (memberId === team.captainId) continue;
       const member = playersById.get(memberId);
-      if (!member || member.trueTeamIndex !== captain.trueTeamIndex) {
+      if (
+        !member ||
+        Boolean(member.isImpostor) ||
+        member.trueTeamIndex !== captain.trueTeamIndex
+      ) {
         errorCount += 1;
       }
     }
@@ -451,7 +486,7 @@ export async function verifyTeams(roomCode: string): Promise<number> {
 
   if (errorCount === 0) {
     await updateDoc(roomRef, {
-      status: "WON",
+      status: "WON_TEAMS",
       lastErrorCount: 0,
     });
   } else {
@@ -463,8 +498,28 @@ export async function verifyTeams(roomCode: string): Promise<number> {
   return errorCount;
 }
 
+export async function handleTimeUp(roomCode: string): Promise<void> {
+  const roomRef = doc(db, "rooms", roomCode);
+  const playersSnap = await getDocs(collection(db, "rooms", roomCode, "players"));
+  const anyImpostorInfiltrated = playersSnap.docs.some((d) => {
+    const data = d.data() as Omit<PlayerDoc, "id">;
+    return Boolean(data.isImpostor) && data.currentTeamId !== null;
+  });
+
+  await runTransaction(db, async (tx) => {
+    const roomSnap = await tx.get(roomRef);
+    if (!roomSnap.exists()) return;
+    const room = roomSnap.data() as RoomDoc;
+    if (room.status !== "PLAYING") return;
+
+    tx.update(roomRef, {
+      status: anyImpostorInfiltrated ? "WON_IMPOSTORS" : "LOST",
+    });
+  });
+}
+
 export async function markGameLost(roomCode: string): Promise<void> {
-  await updateDoc(doc(db, "rooms", roomCode), { status: "LOST" });
+  await handleTimeUp(roomCode);
 }
 
 export async function resetRoomToLobby(roomCode: string): Promise<void> {
@@ -481,6 +536,7 @@ export async function resetRoomToLobby(roomCode: string): Promise<void> {
   playersSnap.forEach((d) => {
     batch.update(d.ref, {
       isCaptain: false,
+      isImpostor: false,
       secretWord: null,
       trueTeamIndex: null,
       currentTeamId: null,

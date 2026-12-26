@@ -12,6 +12,7 @@ import {
   Settings2,
   ClipboardList,
   MessageCircle,
+  Skull,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -21,6 +22,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "sonner";
 import { getAvatarColor, getInitials } from "@/lib/avatar";
 import {
+  getMaxImpostors,
   getRoomMode,
   getValidTeamCounts,
   startGame,
@@ -80,6 +82,14 @@ export function LobbyView({
   const selectedTeamCount = teamOptions.some((o) => o.teamCount === room.teamCount)
     ? room.teamCount
     : (teamOptions[0]?.teamCount ?? 2);
+  const maxImpostors = getMaxImpostors(players.length, selectedTeamCount);
+  const currentImpostors = Math.min(Math.max(0, room.impostorCount ?? 0), maxImpostors);
+  const impostorLabel =
+    currentImpostors === 0
+      ? "Nessun Impostore"
+      : currentImpostors === 1
+        ? "1 Impostore"
+        : `${currentImpostors} Impostori`;
   const canStart = players.length >= 4;
 
   const handleCopy = async () => {
@@ -95,7 +105,7 @@ export function LobbyView({
 
   const handleConfigChange = async (
     updates: Partial<
-      Pick<RoomDoc, "difficulty" | "teamCount" | "timerSeconds" | "mode">
+      Pick<RoomDoc, "difficulty" | "teamCount" | "timerSeconds" | "mode" | "impostorCount">
     >
   ) => {
     try {
@@ -244,9 +254,20 @@ export function LobbyView({
                         <button
                           key={option.teamCount}
                           type="button"
-                          onClick={() =>
-                            handleConfigChange({ teamCount: option.teamCount })
-                          }
+                          onClick={() => {
+                            const nextMax = getMaxImpostors(
+                              players.length,
+                              option.teamCount
+                            );
+                            const nextImpostors = Math.min(
+                              room.impostorCount ?? 0,
+                              nextMax
+                            );
+                            handleConfigChange({
+                              teamCount: option.teamCount,
+                              impostorCount: nextImpostors,
+                            });
+                          }}
                           className={cn(
                             "flex items-center justify-between rounded-xl border px-3 py-2 text-left text-sm transition-colors",
                             selectedTeamCount === option.teamCount
@@ -262,6 +283,42 @@ export function LobbyView({
                       ))}
                     </div>
                   )}
+                </div>
+
+                {/* Numero di Impostori */}
+                <div className="flex flex-col gap-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-medium text-[#8696a0] flex items-center gap-1">
+                      <Skull className="size-3.5" /> Numero di Impostori
+                    </span>
+                    <span className="text-[11px] font-mono text-[#8696a0]">
+                      max {maxImpostors}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {Array.from({ length: maxImpostors + 1 }, (_, n) => (
+                      <button
+                        key={n}
+                        type="button"
+                        onClick={() => handleConfigChange({ impostorCount: n })}
+                        className={cn(
+                          "min-w-11 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors",
+                          currentImpostors === n
+                            ? n === 0
+                              ? "border-[#00a884] bg-[#00a884]/15 text-[#e9edef]"
+                              : "border-red-500/70 bg-red-500/20 text-red-200"
+                            : "border-[#2a3942] bg-[#202c33] text-[#8696a0] hover:text-[#e9edef]"
+                        )}
+                      >
+                        {n === 0 ? "0" : n}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="text-[11px] text-[#8696a0]">
+                    {currentImpostors === 0
+                      ? "Modalità 100% cooperativa: tutti hanno una parola."
+                      : `${impostorLabel} senza parola che cercher${currentImpostors === 1 ? "à" : "anno"} di infiltrarsi nelle squadre.`}
+                  </p>
                 </div>
 
                 {/* Difficoltà */}
@@ -319,19 +376,32 @@ export function LobbyView({
             </Card>
           ) : (
             <div className="rounded-xl border border-[#2a3942] bg-[#111b21] px-4 py-3 flex flex-col items-center gap-2 text-center text-sm text-[#8696a0]">
-              <Badge className="bg-[#00a884]/15 text-[#00a884] border-[#00a884]/30 gap-1.5 py-1 px-2.5">
-                {currentMode === "live" ? (
-                  <>
-                    <ClipboardList className="size-3.5" />
-                    Modalità: Dal Vivo (Bacheca)
-                  </>
-                ) : (
-                  <>
-                    <MessageCircle className="size-3.5" />
-                    Modalità: Solo Chat
-                  </>
-                )}
-              </Badge>
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <Badge className="bg-[#00a884]/15 text-[#00a884] border-[#00a884]/30 gap-1.5 py-1 px-2.5">
+                  {currentMode === "live" ? (
+                    <>
+                      <ClipboardList className="size-3.5" />
+                      Dal Vivo (Bacheca)
+                    </>
+                  ) : (
+                    <>
+                      <MessageCircle className="size-3.5" />
+                      Solo Chat
+                    </>
+                  )}
+                </Badge>
+                <Badge
+                  className={cn(
+                    "gap-1.5 py-1 px-2.5",
+                    currentImpostors > 0
+                      ? "bg-red-500/15 text-red-300 border-red-500/30"
+                      : "bg-[#202c33] text-[#8696a0] border-[#2a3942]"
+                  )}
+                >
+                  <Skull className="size-3.5" />
+                  {impostorLabel}
+                </Badge>
+              </div>
               <span>In attesa che l&apos;Host avvii la partita…</span>
             </div>
           )}

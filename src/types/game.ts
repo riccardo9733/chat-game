@@ -1,6 +1,12 @@
 import type { Timestamp } from "firebase/firestore";
 
-export type RoomStatus = "LOBBY" | "PLAYING" | "WON" | "LOST";
+export type RoomStatus =
+  | "LOBBY"
+  | "PLAYING"
+  | "WON"
+  | "WON_TEAMS"
+  | "WON_IMPOSTORS"
+  | "LOST";
 export type Difficulty = "easy" | "medium" | "hard";
 export type GameMode = "chat" | "live";
 
@@ -16,6 +22,7 @@ export interface RoomDoc {
   hostId: string;
   difficulty: Difficulty;
   teamCount: number;
+  impostorCount?: number;
   timerSeconds: number;
   endsAt: Timestamp | null;
   lastErrorCount: number | null;
@@ -28,6 +35,7 @@ export interface PlayerDoc {
   nickname: string;
   isHost: boolean;
   isCaptain: boolean;
+  isImpostor?: boolean;
   secretWord: string | null;
   trueTeamIndex: number | null;
   currentTeamId: string | null;
