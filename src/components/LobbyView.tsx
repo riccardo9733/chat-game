@@ -508,40 +508,42 @@ export function LobbyView({
         </div>
       )}
 
-      {/* Conferma uscita dalla Lobby */}
-      <Dialog open={leaveOpen} onOpenChange={setLeaveOpen}>
-        <DialogContent className="bg-[#1E2C3A] border-[#242F3D] text-[#F5F5F5] max-w-[92vw] sm:max-w-sm rounded-2xl shadow-none">
-          <DialogHeader>
-            <DialogTitle className="text-base font-semibold">
-              Esci dalla stanza?
-            </DialogTitle>
-            <DialogDescription className="text-xs text-[#7F91A4]">
-              {isHost
-                ? "Il ruolo di Host passerà automaticamente a un altro giocatore presente."
-                : "Tornerai alla schermata iniziale."}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter className="flex-row gap-2 sm:justify-end">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={leaving}
-              onClick={() => setLeaveOpen(false)}
-              className="flex-1 bg-[#17212B] border-[#242F3D] text-[#F5F5F5] hover:bg-[#242F3D]"
-            >
-              Annulla
-            </Button>
-            <Button
-              type="button"
-              disabled={leaving}
-              onClick={handleLeave}
-              className="flex-1 bg-[#E53935] text-white hover:bg-[#E53935]/90 font-semibold"
-            >
-              {leaving ? "Uscita…" : "Esci"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {/* Conferma uscita dalla Lobby (montato solo se aperto) */}
+      {leaveOpen && (
+        <Dialog open={leaveOpen} onOpenChange={setLeaveOpen}>
+          <DialogContent className="bg-[#1E2C3A] border-[#242F3D] text-[#F5F5F5] max-w-[92vw] sm:max-w-sm rounded-2xl shadow-none">
+            <DialogHeader>
+              <DialogTitle className="text-base font-semibold">
+                Esci dalla stanza?
+              </DialogTitle>
+              <DialogDescription className="text-xs text-[#7F91A4]">
+                {isHost
+                  ? "Il ruolo di Host passerà automaticamente a un altro giocatore presente."
+                  : "Tornerai alla schermata iniziale."}
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter className="flex-row gap-2 sm:justify-end">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={leaving}
+                onClick={() => setLeaveOpen(false)}
+                className="flex-1 bg-[#17212B] border-[#242F3D] text-[#F5F5F5] hover:bg-[#242F3D]"
+              >
+                Annulla
+              </Button>
+              <Button
+                type="button"
+                disabled={leaving}
+                onClick={handleLeave}
+                className="flex-1 bg-[#E53935] text-white hover:bg-[#E53935]/90 font-semibold"
+              >
+                {leaving ? "Uscita…" : "Esci"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
   );
 }

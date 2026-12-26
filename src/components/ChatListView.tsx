@@ -1,10 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import {
   MessageCircle,
   ClipboardList,
   Shield,
-  Users,
   Clock,
   AlertTriangle,
   CheckCircle2,
@@ -12,13 +12,11 @@ import {
   ChevronRight,
   Crown,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { verifyTeams } from "@/lib/gameLogic";
 import type { MessageDoc, PlayerDoc, RoomDoc, TeamDoc } from "@/types/game";
 import { cn } from "@/lib/utils";
-import { useState } from "react";
 
 interface ChatListViewProps {
   roomCode: string;
@@ -247,91 +245,46 @@ export function ChatListView({
         )}
       </div>
 
-      {/* Sezione alert/azioni rapide sotto la lista */}
-      <div className="mx-auto flex w-full max-w-md flex-col gap-3 p-3.5">
-        {room.lastErrorCount !== null && room.lastErrorCount > 0 && (
-          <div className="flex items-start gap-2.5 rounded-xl border border-[#E53935]/40 bg-[#E53935]/10 p-3 text-sm text-[#F5F5F5]">
-            <AlertTriangle className="size-5 shrink-0 text-[#E53935] mt-0.5" />
-            <div>
-              <p className="font-semibold text-[#E53935]">Verifica fallita</p>
-              <p className="text-xs text-[#F5F5F5]/85">
-                Ci sono <strong>{room.lastErrorCount}</strong> giocatori nella
-                squadra sbagliata! Correggete prima che scada il tempo.
-              </p>
+      {/* Solo alert errore verifica e bottone verifica finale quando tutte le squadre sono piene */}
+      {(allTeamsFull || (room.lastErrorCount !== null && room.lastErrorCount > 0)) && (
+        <div className="mx-auto flex w-full max-w-md flex-col gap-3 p-3.5">
+          {room.lastErrorCount !== null && room.lastErrorCount > 0 && (
+            <div className="flex items-start gap-2.5 rounded-xl border border-[#E53935]/40 bg-[#E53935]/10 p-3 text-sm text-[#F5F5F5]">
+              <AlertTriangle className="size-5 shrink-0 text-[#E53935] mt-0.5" />
+              <div>
+                <p className="font-semibold text-[#E53935]">Verifica fallita</p>
+                <p className="text-xs text-[#F5F5F5]/85">
+                  Ci sono <strong>{room.lastErrorCount}</strong> giocatori nella
+                  squadra sbagliata! Correggete prima che scada il tempo.
+                </p>
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {allTeamsFull && (
-          <div className="rounded-xl border border-[#4DCD5E]/50 bg-[#4DCD5E]/10 p-4 flex flex-col gap-2 items-center text-center">
-            <CheckCircle2 className="size-6 text-[#4DCD5E]" />
-            <p className="text-sm font-semibold text-[#F5F5F5]">
-              Tutte le squadre sono al completo!
-            </p>
-            {isHost ? (
-              <Button
-                type="button"
-                disabled={verifying}
-                onClick={handleVerify}
-                className="mt-1 w-full h-11 rounded-xl bg-[#4DCD5E] text-[#0E1621] hover:bg-[#4DCD5E]/90 font-bold"
-              >
-                {verifying ? "Verifica in corso…" : "VERIFICA TUTTE LE SQUADRE"}
-              </Button>
-            ) : (
-              <p className="text-xs text-[#7F91A4]">
-                In attesa che l&apos;Host avvii la verifica finale…
+          {allTeamsFull && (
+            <div className="rounded-xl border border-[#4DCD5E]/50 bg-[#4DCD5E]/10 p-4 flex flex-col gap-2 items-center text-center">
+              <CheckCircle2 className="size-6 text-[#4DCD5E]" />
+              <p className="text-sm font-semibold text-[#F5F5F5]">
+                Tutte le squadre sono al completo!
               </p>
-            )}
-          </div>
-        )}
-
-        {/* Riepilogo compatto squadre */}
-        <div className="rounded-xl border border-[#242F3D] bg-[#17212B] overflow-hidden">
-          <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-[#242F3D]/60">
-            <span className="flex items-center gap-1.5 text-xs font-semibold text-[#7F91A4] uppercase tracking-wider">
-              <Users className="size-3.5 text-[#2AABEE]" />
-              Squadre
-            </span>
-            <button
-              type="button"
-              onClick={onOpenTeamInfo}
-              className="text-xs font-semibold text-[#2AABEE] hover:underline"
-            >
-              Dettagli
-            </button>
-          </div>
-          <div className="divide-y divide-[#242F3D]/60">
-            {teams.map((t) => {
-              const complete = t.memberIds.length === t.targetSize;
-              return (
-                <div
-                  key={t.id}
-                  className="flex items-center justify-between px-3.5 py-2"
+              {isHost ? (
+                <Button
+                  type="button"
+                  disabled={verifying}
+                  onClick={handleVerify}
+                  className="mt-1 w-full h-11 rounded-xl bg-[#4DCD5E] text-[#0E1621] hover:bg-[#4DCD5E]/90 font-bold"
                 >
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium text-[#F5F5F5] truncate">
-                      {t.name}
-                    </p>
-                    <p className="text-[11px] text-[#7F91A4] truncate">
-                      Capo: {t.captainName}
-                    </p>
-                  </div>
-                  <Badge
-                    className={cn(
-                      "font-mono text-xs shrink-0 tabular-nums",
-                      complete
-                        ? "bg-[#4DCD5E]/15 text-[#4DCD5E] border-[#4DCD5E]/30"
-                        : "bg-[#1E2C3A] text-[#F5F5F5] border-[#242F3D]"
-                    )}
-                  >
-                    {t.memberIds.length}/{t.targetSize}
-                  </Badge>
-                </div>
-              );
-            })}
-          </div>
+                  {verifying ? "Verifica in corso…" : "VERIFICA TUTTE LE SQUADRE"}
+                </Button>
+              ) : (
+                <p className="text-xs text-[#7F91A4]">
+                  In attesa che l&apos;Host avvii la verifica finale…
+                </p>
+              )}
+            </div>
+          )}
         </div>
-      </div>
+      )}
     </div>
   );
 }

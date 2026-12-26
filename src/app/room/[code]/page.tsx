@@ -51,6 +51,7 @@ import { LobbyView } from "@/components/LobbyView";
 import { ChatListView } from "@/components/ChatListView";
 import { ChatView } from "@/components/ChatView";
 import { ClueBoardView } from "@/components/ClueBoardView";
+import { GeneralInfoView } from "@/components/GeneralInfoView";
 import { KickVoteBanner, TeamView } from "@/components/TeamView";
 import { SecretWordButton } from "@/components/SecretWordButton";
 import { InviteModal } from "@/components/InviteModal";
@@ -58,7 +59,7 @@ import { EndGameView } from "@/components/EndGameView";
 import type { MessageDoc, PlayerDoc, RoomDoc, TeamDoc } from "@/types/game";
 import { cn } from "@/lib/utils";
 
-type PlayingView = "list" | "general" | "team" | "teamInfo";
+type PlayingView = "list" | "general" | "generalInfo" | "team" | "teamInfo";
 
 function RoomPageContent() {
   const params = useParams<{ code: string }>();
@@ -372,6 +373,7 @@ function RoomPageContent() {
   if (room.status === "LOBBY") {
     return (
       <LobbyView
+        key="lobby"
         roomCode={roomCode}
         room={room}
         players={players}
@@ -388,6 +390,7 @@ function RoomPageContent() {
   ) {
     return (
       <EndGameView
+        key="endgame"
         roomCode={roomCode}
         room={room}
         players={players}
@@ -439,6 +442,7 @@ function RoomPageContent() {
 
   return (
     <div
+      key="playing"
       style={viewportStyle}
       className="fixed inset-x-0 top-0 h-[100dvh] flex flex-col bg-[#0E1621] text-[#F5F5F5] overflow-hidden"
     >
@@ -496,7 +500,11 @@ function RoomPageContent() {
                 type="button"
                 onClick={() =>
                   setActiveView(
-                    activeView === "teamInfo" && myTeam ? "team" : "list"
+                    activeView === "teamInfo" && myTeam
+                      ? "team"
+                      : activeView === "generalInfo"
+                        ? "general"
+                        : "list"
                   )
                 }
                 aria-label="Indietro"
@@ -530,15 +538,31 @@ function RoomPageContent() {
                     {myTeam ? myTeam.name : "Stato squadre"}
                   </p>
                 </div>
-              ) : (
+              ) : activeView === "generalInfo" ? (
                 <div className="min-w-0 px-1">
                   <p className="truncate text-[15px] font-semibold text-[#F5F5F5] leading-tight">
-                    {isLiveMode ? "Bacheca Indizi" : "Chat Generale"}
+                    Info Stanza
                   </p>
                   <p className="truncate text-[11px] text-[#7F91A4] leading-tight tabular-nums">
-                    {players.length} giocatori
+                    {teams.length} squadre · {players.length} partecipanti
                   </p>
                 </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setActiveView("generalInfo")}
+                  className="min-w-0 flex-1 text-left rounded-lg px-1.5 py-0.5 hover:bg-[#1E2C3A] transition-colors"
+                >
+                  <div className="flex items-center gap-1 min-w-0">
+                    <span className="truncate text-[15px] font-semibold text-[#F5F5F5] leading-tight">
+                      {isLiveMode ? "Bacheca Indizi" : "Chat Generale"}
+                    </span>
+                    <ChevronRight className="size-3.5 shrink-0 text-[#7F91A4]" />
+                  </div>
+                  <p className="truncate text-[11px] text-[#7F91A4] leading-tight tabular-nums">
+                    {players.length} giocatori · Tocca per info
+                  </p>
+                </button>
               )}
             </div>
 
@@ -627,6 +651,15 @@ function RoomPageContent() {
         </div>
       )}
 
+      {activeView === "generalInfo" && (
+        <GeneralInfoView
+          room={room}
+          players={players}
+          teams={teams}
+          currentPlayerId={currentPlayer.id}
+        />
+      )}
+
       {activeView === "teamInfo" && (
         <TeamView
           roomCode={roomCode}
@@ -644,54 +677,56 @@ function RoomPageContent() {
         currentTeamName={myTeam?.name ?? null}
       />
 
-      {/* Dialog uscita / termina partita */}
-      <Dialog open={exitOpen} onOpenChange={setExitOpen}>
-        <DialogContent className="bg-[#1E2C3A] border-[#242F3D] text-[#F5F5F5] max-w-[92vw] sm:max-w-sm rounded-2xl shadow-none">
-          <DialogHeader>
-            <DialogTitle className="text-base font-semibold">
-              Uscire dalla partita?
-            </DialogTitle>
-            <DialogDescription className="text-xs text-[#7F91A4]">
-              {isHost
-                ? "Puoi riportare tutti in Lobby per ricominciare, oppure uscire solo tu (l'Host passerà a un altro giocatore)."
-                : "Se esci, verrai rimosso dalla partita e dalla tua squadra."}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter className="flex-col gap-2 sm:flex-col">
-            {isHost && (
+      {/* Dialog uscita / termina partita (montato solo se aperto) */}
+      {exitOpen && (
+        <Dialog open={exitOpen} onOpenChange={setExitOpen}>
+          <DialogContent className="bg-[#1E2C3A] border-[#242F3D] text-[#F5F5F5] max-w-[92vw] sm:max-w-sm rounded-2xl shadow-none">
+            <DialogHeader>
+              <DialogTitle className="text-base font-semibold">
+                Uscire dalla partita?
+              </DialogTitle>
+              <DialogDescription className="text-xs text-[#7F91A4]">
+                {isHost
+                  ? "Puoi riportare tutti in Lobby per ricominciare, oppure uscire solo tu (l'Host passerà a un altro giocatore)."
+                  : "Se esci, verrai rimosso dalla partita e dalla tua squadra."}
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter className="flex-col gap-2 sm:flex-col">
+              {isHost && (
+                <Button
+                  type="button"
+                  disabled={exitBusy !== null}
+                  onClick={handleReturnToLobby}
+                  className="w-full h-10 rounded-xl bg-[#2AABEE] text-white hover:bg-[#229ED9] font-semibold"
+                >
+                  <RotateCcw className="size-4 mr-2" />
+                  {exitBusy === "lobby"
+                    ? "Ritorno in Lobby…"
+                    : "Termina e torna in Lobby"}
+                </Button>
+              )}
               <Button
                 type="button"
                 disabled={exitBusy !== null}
-                onClick={handleReturnToLobby}
-                className="w-full h-10 rounded-xl bg-[#2AABEE] text-white hover:bg-[#229ED9] font-semibold"
+                onClick={handleLeaveGame}
+                className="w-full h-10 rounded-xl bg-[#E53935] text-white hover:bg-[#E53935]/90 font-semibold"
               >
-                <RotateCcw className="size-4 mr-2" />
-                {exitBusy === "lobby"
-                  ? "Ritorno in Lobby…"
-                  : "Termina e torna in Lobby"}
+                <LogOut className="size-4 mr-2" />
+                {exitBusy === "leave" ? "Uscita…" : "Esci dalla stanza"}
               </Button>
-            )}
-            <Button
-              type="button"
-              disabled={exitBusy !== null}
-              onClick={handleLeaveGame}
-              className="w-full h-10 rounded-xl bg-[#E53935] text-white hover:bg-[#E53935]/90 font-semibold"
-            >
-              <LogOut className="size-4 mr-2" />
-              {exitBusy === "leave" ? "Uscita…" : "Esci dalla stanza"}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={exitBusy !== null}
-              onClick={() => setExitOpen(false)}
-              className="w-full h-10 rounded-xl bg-[#17212B] border-[#242F3D] text-[#F5F5F5] hover:bg-[#242F3D]"
-            >
-              Annulla
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={exitBusy !== null}
+                onClick={() => setExitOpen(false)}
+                className="w-full h-10 rounded-xl bg-[#17212B] border-[#242F3D] text-[#F5F5F5] hover:bg-[#242F3D]"
+              >
+                Annulla
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
   );
 }
