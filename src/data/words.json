@@ -1,0 +1,53 @@
+{
+  "easy": [
+    ["Pizza", "Sushi", "Hamburger", "Pasta", "Gelato"],
+    ["Cane", "Gatto", "Cavallo", "Elefante", "Pinguino"],
+    ["Calcio", "Tennis", "Nuoto", "Basket", "Sci"],
+    ["Chitarra", "Pianoforte", "Batteria", "Violino", "Tromba"],
+    ["Aereo", "Treno", "Nave", "Bicicletta", "Automobile"],
+    ["Estate", "Inverno", "Primavera", "Autunno", "Temporale"],
+    ["Medico", "Pompiere", "Cuoco", "Astronauta", "Poliziotto"],
+    ["Mela", "Banana", "Fragola", "Anguria", "Limone"],
+    ["Mare", "Montagna", "Deserto", "Foresta", "Vulcano"],
+    ["Cinema", "Teatro", "Museo", "Circo", "Stadio"],
+    ["Oro", "Argento", "Diamante", "Ferro", "Legno"],
+    ["Parigi", "Roma", "Tokyo", "New York", "Londra"],
+    ["Martello", "Forbici", "Cacciavite", "Pennello", "Chiave"],
+    ["Cappello", "Scarpe", "Occhiali", "Orologio", "Zaino"],
+    ["Fantasma", "Vampiro", "Drago", "Alieno", "Robot"]
+  ],
+  "medium": [
+    ["Caffè", "Cappuccino", "Tè", "Cioccolata calda", "Ginseng"],
+    ["Birra", "Vino", "Spritz", "Champagne", "Mojito"],
+    ["Lupo", "Volpe", "Cane", "Iena", "Sciacallo"],
+    ["Tigre", "Leone", "Leopardo", "Ghepardo", "Pantera"],
+    ["Spaghetti", "Lasagne", "Ravioli", "Gnocchi", "Risotto"],
+    ["Cornetto", "Biscotto", "Torta", "Ciambella", "Muffin"],
+    ["Smartphone", "Tablet", "Laptop", "Smartwatch", "Console"],
+    ["Ospedale", "Farmacia", "Ambulanza", "Clinica", "Pronto Soccorso"],
+    ["Banca", "Posta", "Comune", "Tribunale", "Questura"],
+    ["Piscina", "Spa", "Sauna", "Idromassaggio", "Terme"],
+    ["Giacca", "Cappotto", "Felpa", "Maglione", "Impermeabile"],
+    ["Valigia", "Zaino", "Borsone", "Marsupio", "Trolley"],
+    ["Lampada", "Candela", "Torcia", "Lampadario", "Lanterna"],
+    ["Quaderno", "Diario", "Agenda", "Libro", "Fumetto"],
+    ["Tenda", "Camper", "Bungalow", "Rifugio", "Hotel"]
+  ],
+  "hard": [
+    ["Sedia", "Sgabello", "Poltrona", "Divano", "Panca"],
+    ["Mare", "Oceano", "Lago", "Fiume", "Stagno"],
+    ["Bicchiere", "Tazza", "Calice", "Boccale", "Tazzina"],
+    ["Coltello", "Pugnale", "Spada", "Ascia", "Taglierino"],
+    ["Strada", "Autostrada", "Vicolo", "Viale", "Sentiero"],
+    ["Pioggia", "Grandine", "Neve", "Nebbia", "Rugiada"],
+    ["Sorriso", "Risata", "Ghigno", "Smorfia", "Occhiolino"],
+    ["Sussurro", "Urlo", "Grido", "Canto", "Fischio"],
+    ["Ponte", "Tunnel", "Viadotto", "Passerella", "Cavalcavia"],
+    ["Castello", "Palazzo", "Fortezza", "Torre", "Villa"],
+    ["Muro", "Recinto", "Siepe", "Cancello", "Staccionata"],
+    ["Cuscino", "Materasso", "Coperta", "Lenzuolo", "Piumone"],
+    ["Salsa", "Sugo", "Crema", "Pesto", "Maionese"],
+    ["Piazza", "Parco", "Cortile", "Giardino", "Terrazza"],
+    ["Anello", "Bracciale", "Collana", "Orecchino", "Spilla"]
+  ]
+}
