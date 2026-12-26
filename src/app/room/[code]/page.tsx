@@ -357,6 +357,8 @@ function RoomPageContent() {
   const lowTime = remainingMs <= 60_000;
   const effectiveMode = getRoomMode(room);
   const isLiveMode = effectiveMode === "live";
+  const generalMessages = messages.filter((m) => !m.teamId);
+  const teamMessages = messages.filter((m) => Boolean(m.teamId));
 
   return (
     <div
@@ -426,7 +428,7 @@ function RoomPageContent() {
               roomCode={roomCode}
               currentPlayerId={currentPlayer.id}
               currentPlayerName={currentPlayer.nickname}
-              messages={messages}
+              messages={generalMessages}
               onInputFocusChange={setIsTyping}
             />
           )}
@@ -442,6 +444,8 @@ function RoomPageContent() {
             currentPlayer={currentPlayer}
             players={players}
             teams={teams}
+            teamMessages={teamMessages}
+            onInputFocusChange={setIsTyping}
           />
         </TabsContent>
 
@@ -449,7 +453,7 @@ function RoomPageContent() {
         <TabsList
           className={cn(
             "shrink-0 grid grid-cols-2 w-full h-14 rounded-none border-t border-[#2a3942] bg-[#202c33] p-1 pb-[max(0.25rem,env(safe-area-inset-bottom))]",
-            isTyping && activeTab === "chat" && "hidden"
+            isTyping && "hidden"
           )}
         >
           <TabsTrigger

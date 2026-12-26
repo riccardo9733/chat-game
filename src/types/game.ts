@@ -45,6 +45,15 @@ export interface PlayerDoc {
   joinedAt: Timestamp | null;
 }
 
+export interface KickVote {
+  targetId: string;
+  targetName: string;
+  startedById: string;
+  startedByName: string;
+  votesYes: string[];
+  votesNo: string[];
+}
+
 export interface TeamDoc {
   id: string;
   name: string;
@@ -52,6 +61,7 @@ export interface TeamDoc {
   captainName: string;
   targetSize: number;
   memberIds: string[];
+  activeKickVote?: KickVote | null;
 }
 
 export interface MessageDoc {
@@ -59,6 +69,7 @@ export interface MessageDoc {
   senderId: string;
   senderName: string;
   text: string;
+  teamId?: string | null;
   createdAt: Timestamp | null;
 }
 

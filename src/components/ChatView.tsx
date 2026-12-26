@@ -15,6 +15,9 @@ interface ChatViewProps {
   currentPlayerId: string;
   currentPlayerName: string;
   messages: MessageDoc[];
+  teamId?: string | null;
+  placeholder?: string;
+  emptyMessage?: string;
   onInputFocusChange?: (focused: boolean) => void;
 }
 
@@ -58,6 +61,9 @@ export function ChatView({
   currentPlayerId,
   currentPlayerName,
   messages,
+  teamId = null,
+  placeholder = "Scrivi un indizio…",
+  emptyMessage,
   onInputFocusChange,
 }: ChatViewProps) {
   const [text, setText] = useState("");
@@ -82,7 +88,13 @@ export function ChatView({
     setSending(true);
     setText("");
     try {
-      await sendChatMessage(roomCode, currentPlayerId, currentPlayerName, clean);
+      await sendChatMessage(
+        roomCode,
+        currentPlayerId,
+        currentPlayerName,
+        clean,
+        teamId
+      );
     } catch (err) {
       setText(clean);
       toast.error(err instanceof Error ? err.message : "Errore nell'invio del messaggio.");
@@ -97,9 +109,15 @@ export function ChatView({
       <div className="chat-wallpaper flex-1 min-h-0 overflow-y-auto px-3 py-3 space-y-2">
         {messages.length === 0 ? (
           <div className="mx-auto mt-6 max-w-xs rounded-xl bg-[#182229] px-4 py-3 text-center text-xs text-[#8696a0] shadow">
-            Scrivi un indizio sulla tua parola segreta — senza dirla! Tocca il
-            nome di un giocatore per menzionarlo con{" "}
-            <span className="font-semibold text-[#00a884]">@Nome</span>.
+            {emptyMessage ? (
+              emptyMessage
+            ) : (
+              <>
+                Scrivi un indizio sulla tua parola segreta — senza dirla! Tocca
+                il nome di un giocatore per menzionarlo con{" "}
+                <span className="font-semibold text-[#00a884]">@Nome</span>.
+              </>
+            )}
           </div>
         ) : (
           messages.map((msg) => {
@@ -157,7 +175,7 @@ export function ChatView({
           onChange={(e) => setText(e.target.value)}
           onFocus={() => onInputFocusChange?.(true)}
           onBlur={() => onInputFocusChange?.(false)}
-          placeholder="Scrivi un indizio…"
+          placeholder={placeholder}
           maxLength={240}
           className="flex-1 h-11 rounded-full bg-[#2a3942] border-transparent text-base text-[#e9edef] placeholder:text-[#8696a0] px-4 focus-visible:ring-[#00a884]"
         />

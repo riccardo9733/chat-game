@@ -17,6 +17,7 @@ import { db } from "@/lib/firebase";
 import type {
   Difficulty,
   GameMode,
+  KickVote,
   PlayerDoc,
   RoomDoc,
   TeamCountOption,
@@ -312,7 +313,8 @@ export async function sendChatMessage(
   roomCode: string,
   senderId: string,
   senderName: string,
-  text: string
+  text: string,
+  teamId?: string | null
 ): Promise<void> {
   const clean = text.trim();
   if (!clean) return;
@@ -320,6 +322,7 @@ export async function sendChatMessage(
     senderId,
     senderName,
     text: clean,
+    teamId: teamId ?? null,
     createdAt: serverTimestamp(),
   });
 }
@@ -434,11 +437,174 @@ export async function removeMember(
       throw new Error("Il Capo non può essere rimosso dalla propria squadra.");
     }
 
-    tx.update(teamRef, { memberIds: arrayRemove(targetPlayerId) });
+    tx.update(teamRef, {
+      memberIds: arrayRemove(targetPlayerId),
+      ...(team.activeKickVote?.targetId === targetPlayerId ||
+      team.activeKickVote?.startedById === targetPlayerId
+        ? { activeKickVote: null }
+        : {}),
+    });
     const player = playerSnap.data() as Omit<PlayerDoc, "id">;
     if (player.currentTeamId === teamId) {
       tx.update(playerRef, { currentTeamId: null });
     }
+  });
+}
+
+export function getKickVoteMajority(teamMemberCount: number): number {
+  const eligible = Math.max(1, teamMemberCount - 1);
+  return Math.floor(eligible / 2) + 1;
+}
+
+export async function startKickVote(
+  roomCode: string,
+  teamId: string,
+  starterId: string,
+  targetId: string
+): Promise<"started" | "kicked"> {
+  const teamRef = doc(db, "rooms", roomCode, "teams", teamId);
+  const starterRef = doc(db, "rooms", roomCode, "players", starterId);
+  const targetRef = doc(db, "rooms", roomCode, "players", targetId);
+
+  return runTransaction(db, async (tx) => {
+    const [teamSnap, starterSnap, targetSnap] = await Promise.all([
+      tx.get(teamRef),
+      tx.get(starterRef),
+      tx.get(targetRef),
+    ]);
+    if (!teamSnap.exists() || !starterSnap.exists() || !targetSnap.exists()) {
+      throw new Error("Squadra o giocatore non trovato.");
+    }
+
+    const team = teamSnap.data() as Omit<TeamDoc, "id">;
+    const starter = starterSnap.data() as Omit<PlayerDoc, "id">;
+    const target = targetSnap.data() as Omit<PlayerDoc, "id">;
+
+    if (!team.memberIds.includes(starterId)) {
+      throw new Error("Solo i membri della squadra possono avviare una votazione.");
+    }
+    if (!team.memberIds.includes(targetId)) {
+      throw new Error("Il giocatore non è più nella squadra.");
+    }
+    if (team.captainId === targetId) {
+      throw new Error("Il Capo non può essere espulso dalla propria squadra.");
+    }
+    if (starterId === targetId) {
+      throw new Error("Non puoi votare per espellere te stesso.");
+    }
+    if (team.activeKickVote) {
+      throw new Error("C'è già una votazione in corso in questa squadra.");
+    }
+
+    const majority = getKickVoteMajority(team.memberIds.length);
+    if (1 >= majority) {
+      tx.update(teamRef, {
+        memberIds: arrayRemove(targetId),
+        activeKickVote: null,
+      });
+      if (target.currentTeamId === teamId) {
+        tx.update(targetRef, { currentTeamId: null });
+      }
+      return "kicked";
+    }
+
+    const vote: KickVote = {
+      targetId,
+      targetName: target.nickname,
+      startedById: starterId,
+      startedByName: starter.nickname,
+      votesYes: [starterId],
+      votesNo: [],
+    };
+    tx.update(teamRef, { activeKickVote: vote });
+    return "started";
+  });
+}
+
+export async function castKickVote(
+  roomCode: string,
+  teamId: string,
+  voterId: string,
+  voteKick: boolean
+): Promise<"pending" | "kicked" | "kept"> {
+  const teamRef = doc(db, "rooms", roomCode, "teams", teamId);
+
+  return runTransaction(db, async (tx) => {
+    const teamSnap = await tx.get(teamRef);
+    if (!teamSnap.exists()) throw new Error("Squadra non trovata.");
+    const team = teamSnap.data() as Omit<TeamDoc, "id">;
+    const vote = team.activeKickVote;
+    if (!vote) throw new Error("Nessuna votazione attiva.");
+    if (!team.memberIds.includes(voterId)) {
+      throw new Error("Solo i membri della squadra possono votare.");
+    }
+    if (voterId === vote.targetId) {
+      throw new Error("Non puoi votare sulla tua stessa espulsione.");
+    }
+
+    const votesYes = vote.votesYes.filter((id) => id !== voterId);
+    const votesNo = vote.votesNo.filter((id) => id !== voterId);
+    if (voteKick) {
+      votesYes.push(voterId);
+    } else {
+      votesNo.push(voterId);
+    }
+
+    const validEligible = team.memberIds.filter((id) => id !== vote.targetId);
+    const eligibleCount = Math.max(1, validEligible.length);
+    const majority = Math.floor(eligibleCount / 2) + 1;
+    const validYesCount = votesYes.filter((id) => validEligible.includes(id)).length;
+    const validNoCount = votesNo.filter((id) => validEligible.includes(id)).length;
+    const maxPossibleNoToBlock = eligibleCount - majority + 1;
+
+    if (validYesCount >= majority) {
+      const targetRef = doc(db, "rooms", roomCode, "players", vote.targetId);
+      const targetSnap = await tx.get(targetRef);
+      tx.update(teamRef, {
+        memberIds: arrayRemove(vote.targetId),
+        activeKickVote: null,
+      });
+      if (targetSnap.exists()) {
+        const target = targetSnap.data() as Omit<PlayerDoc, "id">;
+        if (target.currentTeamId === teamId) {
+          tx.update(targetRef, { currentTeamId: null });
+        }
+      }
+      return "kicked";
+    }
+
+    if (validNoCount >= maxPossibleNoToBlock) {
+      tx.update(teamRef, { activeKickVote: null });
+      return "kept";
+    }
+
+    tx.update(teamRef, {
+      activeKickVote: {
+        ...vote,
+        votesYes,
+        votesNo,
+      },
+    });
+    return "pending";
+  });
+}
+
+export async function cancelKickVote(
+  roomCode: string,
+  teamId: string,
+  requesterId: string
+): Promise<void> {
+  const teamRef = doc(db, "rooms", roomCode, "teams", teamId);
+  await runTransaction(db, async (tx) => {
+    const teamSnap = await tx.get(teamRef);
+    if (!teamSnap.exists()) return;
+    const team = teamSnap.data() as Omit<TeamDoc, "id">;
+    const vote = team.activeKickVote;
+    if (!vote) return;
+    if (vote.startedById !== requesterId && team.captainId !== requesterId) {
+      throw new Error("Solo chi ha avviato la votazione o il Capo può annullarla.");
+    }
+    tx.update(teamRef, { activeKickVote: null });
   });
 }
 
