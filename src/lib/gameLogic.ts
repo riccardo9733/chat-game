@@ -721,3 +721,48 @@ export async function resetRoomToLobby(roomCode: string): Promise<void> {
 
   await batch.commit();
 }
+
+export async function leaveRoom(
+  roomCode: string,
+  playerId: string
+): Promise<void> {
+  const roomRef = doc(db, "rooms", roomCode);
+  const playerRef = doc(db, "rooms", roomCode, "players", playerId);
+
+  const [playersSnap, teamsSnap] = await Promise.all([
+    getDocs(collection(db, "rooms", roomCode, "players")),
+    getDocs(collection(db, "rooms", roomCode, "teams")),
+  ]);
+
+  const batch = writeBatch(db);
+  batch.delete(playerRef);
+
+  // Rimuovi il giocatore da eventuali squadre in cui si trova
+  teamsSnap.forEach((teamDoc) => {
+    const team = teamDoc.data() as Omit<TeamDoc, "id">;
+    if (team.memberIds.includes(playerId)) {
+      batch.update(teamDoc.ref, {
+        memberIds: arrayRemove(playerId),
+        ...(team.activeKickVote?.targetId === playerId ||
+        team.activeKickVote?.startedById === playerId
+          ? { activeKickVote: null }
+          : {}),
+      });
+    }
+  });
+
+  // Se era l'Host, trasferisci il ruolo al primo giocatore rimasto
+  const roomSnap = await getDoc(roomRef);
+  if (roomSnap.exists()) {
+    const room = roomSnap.data() as RoomDoc;
+    if (room.hostId === playerId) {
+      const nextHost = playersSnap.docs.find((d) => d.id !== playerId);
+      if (nextHost) {
+        batch.update(roomRef, { hostId: nextHost.id });
+        batch.update(nextHost.ref, { isHost: true });
+      }
+    }
+  }
+
+  await batch.commit();
+}

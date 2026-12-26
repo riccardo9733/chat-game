@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   Copy,
   Check,
@@ -13,18 +14,28 @@ import {
   ClipboardList,
   MessageCircle,
   Skull,
+  LogOut,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { getAvatarStyle, getInitials } from "@/lib/avatar";
 import {
   getMaxImpostors,
   getRoomMode,
   getValidTeamCounts,
+  leaveRoom,
   startGame,
   updateRoomConfig,
 } from "@/lib/gameLogic";
@@ -69,8 +80,22 @@ export function LobbyView({
   players,
   currentPlayerId,
 }: LobbyViewProps) {
+  const router = useRouter();
   const [copied, setCopied] = useState(false);
   const [starting, setStarting] = useState(false);
+  const [leaveOpen, setLeaveOpen] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+
+  const handleLeave = async () => {
+    setLeaving(true);
+    try {
+      await leaveRoom(roomCode, currentPlayerId);
+      router.push("/");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Errore nell'uscita.");
+      setLeaving(false);
+    }
+  };
 
   const isHost = room.hostId === currentPlayerId;
   const currentMode = getRoomMode(room);
@@ -124,16 +149,26 @@ export function LobbyView({
   return (
     <div className="flex h-[100dvh] flex-col bg-[#0E1621] text-[#F5F5F5]">
       {/* Header */}
-      <header className="shrink-0 h-14 bg-[#17212B] border-b border-[#242F3D] px-4 flex items-center justify-between">
-        <div>
-          <p className="text-[11px] uppercase tracking-wider text-[#7F91A4] font-medium leading-none">
-            Incognito Chat · Lobby
-          </p>
-          <h1 className="text-lg font-semibold tracking-tight leading-tight mt-0.5">
-            Stanza d&apos;attesa
-          </h1>
+      <header className="shrink-0 h-14 bg-[#17212B] border-b border-[#242F3D] px-3 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <button
+            type="button"
+            onClick={() => setLeaveOpen(true)}
+            aria-label="Esci dalla stanza"
+            className="flex size-9 shrink-0 items-center justify-center rounded-full text-[#7F91A4] hover:bg-[#1E2C3A] hover:text-[#F5F5F5]"
+          >
+            <LogOut className="size-4" />
+          </button>
+          <div className="min-w-0">
+            <p className="text-[10px] uppercase tracking-wider text-[#7F91A4] font-medium leading-none">
+              Incognito Chat · Lobby
+            </p>
+            <h1 className="text-base font-semibold tracking-tight leading-tight mt-0.5 truncate">
+              Stanza d&apos;attesa
+            </h1>
+          </div>
         </div>
-        <Badge className="bg-[#2AABEE]/15 text-[#2AABEE] border-[#2AABEE]/30 gap-1 tabular-nums">
+        <Badge className="bg-[#2AABEE]/15 text-[#2AABEE] border-[#2AABEE]/30 gap-1 tabular-nums shrink-0">
           <Users className="size-3.5" />
           {players.length}
         </Badge>
@@ -472,6 +507,41 @@ export function LobbyView({
           </div>
         </div>
       )}
+
+      {/* Conferma uscita dalla Lobby */}
+      <Dialog open={leaveOpen} onOpenChange={setLeaveOpen}>
+        <DialogContent className="bg-[#1E2C3A] border-[#242F3D] text-[#F5F5F5] max-w-[92vw] sm:max-w-sm rounded-2xl shadow-none">
+          <DialogHeader>
+            <DialogTitle className="text-base font-semibold">
+              Esci dalla stanza?
+            </DialogTitle>
+            <DialogDescription className="text-xs text-[#7F91A4]">
+              {isHost
+                ? "Il ruolo di Host passerà automaticamente a un altro giocatore presente."
+                : "Tornerai alla schermata iniziale."}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="flex-row gap-2 sm:justify-end">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={leaving}
+              onClick={() => setLeaveOpen(false)}
+              className="flex-1 bg-[#17212B] border-[#242F3D] text-[#F5F5F5] hover:bg-[#242F3D]"
+            >
+              Annulla
+            </Button>
+            <Button
+              type="button"
+              disabled={leaving}
+              onClick={handleLeave}
+              className="flex-1 bg-[#E53935] text-white hover:bg-[#E53935]/90 font-semibold"
+            >
+              {leaving ? "Uscita…" : "Esci"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

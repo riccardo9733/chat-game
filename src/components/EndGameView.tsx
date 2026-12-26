@@ -1,13 +1,22 @@
 "use client";
 
 import { useState } from "react";
-import { Trophy, Clock, RotateCcw, Crown, Shield, Skull } from "lucide-react";
+import { useRouter } from "next/navigation";
+import {
+  Trophy,
+  Clock,
+  RotateCcw,
+  Crown,
+  Shield,
+  Skull,
+  LogOut,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "sonner";
-import { resetRoomToLobby } from "@/lib/gameLogic";
+import { leaveRoom, resetRoomToLobby } from "@/lib/gameLogic";
 import type { PlayerDoc, RoomDoc, TeamDoc } from "@/types/game";
 import { cn } from "@/lib/utils";
 
@@ -26,7 +35,9 @@ export function EndGameView({
   teams,
   currentPlayerId,
 }: EndGameViewProps) {
+  const router = useRouter();
   const [resetting, setResetting] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   const wonTeams = room.status === "WON_TEAMS" || room.status === "WON";
   const wonImpostors = room.status === "WON_IMPOSTORS";
   const isHost = room.hostId === currentPlayerId;
@@ -54,6 +65,17 @@ export function EndGameView({
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Errore nel ritorno in Lobby.");
       setResetting(false);
+    }
+  };
+
+  const handleLeave = async () => {
+    setLeaving(true);
+    try {
+      await leaveRoom(roomCode, currentPlayerId);
+      router.push("/");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Errore nell'uscita.");
+      setLeaving(false);
     }
   };
 
@@ -211,22 +233,32 @@ export function EndGameView({
 
       {/* Footer fisso */}
       <div className="shrink-0 border-t border-[#242F3D] bg-[#17212B] p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-        <div className="mx-auto max-w-md">
+        <div className="mx-auto max-w-md flex flex-col gap-2">
           {isHost ? (
             <Button
               type="button"
-              disabled={resetting}
+              disabled={resetting || leaving}
               onClick={handleReset}
-              className="w-full h-12 rounded-xl bg-[#2AABEE] text-white hover:bg-[#229ED9] font-semibold text-base"
+              className="w-full h-11 rounded-xl bg-[#2AABEE] text-white hover:bg-[#229ED9] font-semibold text-base"
             >
-              <RotateCcw className="size-5 mr-2" />
+              <RotateCcw className="size-4 mr-2" />
               {resetting ? "Ritorno in Lobby…" : "Torna in Lobby"}
             </Button>
           ) : (
-            <p className="text-center text-sm text-[#7F91A4] py-2">
+            <p className="text-center text-xs text-[#7F91A4] py-1">
               In attesa che l&apos;Host avvii una nuova partita…
             </p>
           )}
+          <Button
+            type="button"
+            variant="outline"
+            disabled={leaving || resetting}
+            onClick={handleLeave}
+            className="w-full h-10 rounded-xl bg-[#1E2C3A] border-[#242F3D] text-[#F5F5F5] hover:bg-[#242F3D] font-semibold text-sm"
+          >
+            <LogOut className="size-4 mr-2 text-[#E53935]" />
+            {leaving ? "Uscita…" : "Esci alla Home"}
+          </Button>
         </div>
       </div>
     </div>

@@ -16,11 +16,21 @@ import {
   Loader2,
   AlertTriangle,
   ChevronRight,
+  LogOut,
+  RotateCcw,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { db } from "@/lib/firebase";
 import { formatCountdown } from "@/lib/avatar";
@@ -28,7 +38,9 @@ import {
   getRoomMode,
   handleTimeUp,
   joinRoom,
+  leaveRoom,
   normalizeRoomCode,
+  resetRoomToLobby,
 } from "@/lib/gameLogic";
 import {
   getOrCreatePlayerId,
@@ -63,6 +75,8 @@ function RoomPageContent() {
   const [notFound, setNotFound] = useState(false);
   const [joining, setJoining] = useState(false);
   const [activeView, setActiveView] = useState<PlayingView>("list");
+  const [exitOpen, setExitOpen] = useState(false);
+  const [exitBusy, setExitBusy] = useState<"leave" | "lobby" | null>(null);
   const [seenGeneralCount, setSeenGeneralCount] = useState(0);
   const [seenTeamCount, setSeenTeamCount] = useState(0);
   const [viewportStyle, setViewportStyle] = useState<React.CSSProperties | undefined>(undefined);
@@ -383,7 +397,33 @@ function RoomPageContent() {
     );
   }
 
+  const handleLeaveGame = async () => {
+    setExitBusy("leave");
+    try {
+      await leaveRoom(roomCode, currentPlayer.id);
+      router.push("/");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Errore nell'uscita.");
+      setExitBusy(null);
+    }
+  };
+
+  const handleReturnToLobby = async () => {
+    setExitBusy("lobby");
+    try {
+      await resetRoomToLobby(roomCode);
+      setExitOpen(false);
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Impossibile tornare in Lobby."
+      );
+    } finally {
+      setExitBusy(null);
+    }
+  };
+
   // FASE DI GIOCO (PLAYING) — Navigazione nativa stile Telegram
+  const isHost = room.hostId === currentPlayer.id;
   const lowTime = remainingMs < 30_000;
   const effectiveMode = getRoomMode(room);
   const isLiveMode = effectiveMode === "live";
@@ -406,7 +446,15 @@ function RoomPageContent() {
       <header className="shrink-0 h-14 bg-[#17212B] border-b border-[#242F3D] px-2.5 flex items-center justify-between gap-2">
         {activeView === "list" ? (
           <>
-            <div className="flex items-center gap-1.5 min-w-0 pl-1">
+            <div className="flex items-center gap-1 min-w-0">
+              <button
+                type="button"
+                onClick={() => setExitOpen(true)}
+                aria-label="Esci dalla partita"
+                className="flex size-9 shrink-0 items-center justify-center rounded-full text-[#7F91A4] hover:bg-[#1E2C3A] hover:text-[#F5F5F5]"
+              >
+                <LogOut className="size-4" />
+              </button>
               <Clock
                 className={cn(
                   "size-4 shrink-0",
@@ -595,6 +643,55 @@ function RoomPageContent() {
         pendingInvite={currentPlayer.pendingInvite}
         currentTeamName={myTeam?.name ?? null}
       />
+
+      {/* Dialog uscita / termina partita */}
+      <Dialog open={exitOpen} onOpenChange={setExitOpen}>
+        <DialogContent className="bg-[#1E2C3A] border-[#242F3D] text-[#F5F5F5] max-w-[92vw] sm:max-w-sm rounded-2xl shadow-none">
+          <DialogHeader>
+            <DialogTitle className="text-base font-semibold">
+              Uscire dalla partita?
+            </DialogTitle>
+            <DialogDescription className="text-xs text-[#7F91A4]">
+              {isHost
+                ? "Puoi riportare tutti in Lobby per ricominciare, oppure uscire solo tu (l'Host passerà a un altro giocatore)."
+                : "Se esci, verrai rimosso dalla partita e dalla tua squadra."}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="flex-col gap-2 sm:flex-col">
+            {isHost && (
+              <Button
+                type="button"
+                disabled={exitBusy !== null}
+                onClick={handleReturnToLobby}
+                className="w-full h-10 rounded-xl bg-[#2AABEE] text-white hover:bg-[#229ED9] font-semibold"
+              >
+                <RotateCcw className="size-4 mr-2" />
+                {exitBusy === "lobby"
+                  ? "Ritorno in Lobby…"
+                  : "Termina e torna in Lobby"}
+              </Button>
+            )}
+            <Button
+              type="button"
+              disabled={exitBusy !== null}
+              onClick={handleLeaveGame}
+              className="w-full h-10 rounded-xl bg-[#E53935] text-white hover:bg-[#E53935]/90 font-semibold"
+            >
+              <LogOut className="size-4 mr-2" />
+              {exitBusy === "leave" ? "Uscita…" : "Esci dalla stanza"}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={exitBusy !== null}
+              onClick={() => setExitOpen(false)}
+              className="w-full h-10 rounded-xl bg-[#17212B] border-[#242F3D] text-[#F5F5F5] hover:bg-[#242F3D]"
+            >
+              Annulla
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
