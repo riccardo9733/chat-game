@@ -16,11 +16,16 @@ import wordsData from "@/data/words.json";
 import { db } from "@/lib/firebase";
 import type {
   Difficulty,
+  GameMode,
   PlayerDoc,
   RoomDoc,
   TeamCountOption,
   TeamDoc,
 } from "@/types/game";
+
+export function getRoomMode(room: Pick<RoomDoc, "mode"> | null | undefined): GameMode {
+  return room?.mode === "live" ? "live" : "chat";
+}
 
 const WORDS_BY_DIFFICULTY = wordsData as Record<Difficulty, string[][]>;
 
@@ -95,6 +100,7 @@ export async function createRoom(hostId: string, nickname: string): Promise<stri
 
   batch.set(roomRef, {
     status: "LOBBY",
+    mode: "live" as GameMode,
     hostId,
     difficulty: "easy" as Difficulty,
     teamCount: 2,
@@ -113,6 +119,8 @@ export async function createRoom(hostId: string, nickname: string): Promise<stri
     trueTeamIndex: null,
     currentTeamId: null,
     pendingInvite: null,
+    clue: null,
+    clueUpdatedAt: null,
     joinedAt: serverTimestamp(),
   });
 
@@ -159,6 +167,8 @@ export async function joinRoom(
     trueTeamIndex: null,
     currentTeamId: null,
     pendingInvite: null,
+    clue: null,
+    clueUpdatedAt: null,
     joinedAt: serverTimestamp(),
   });
   await batch.commit();
@@ -166,9 +176,21 @@ export async function joinRoom(
 
 export async function updateRoomConfig(
   roomCode: string,
-  updates: Partial<Pick<RoomDoc, "difficulty" | "teamCount" | "timerSeconds">>
+  updates: Partial<Pick<RoomDoc, "difficulty" | "teamCount" | "timerSeconds" | "mode">>
 ): Promise<void> {
   await updateDoc(doc(db, "rooms", roomCode), updates);
+}
+
+export async function updatePlayerClue(
+  roomCode: string,
+  playerId: string,
+  rawClue: string
+): Promise<void> {
+  const cleaned = rawClue.trim().slice(0, 80);
+  await updateDoc(doc(db, "rooms", roomCode, "players", playerId), {
+    clue: cleaned || null,
+    clueUpdatedAt: cleaned ? serverTimestamp() : null,
+  });
 }
 
 export async function startGame(roomCode: string): Promise<void> {
@@ -237,6 +259,8 @@ export async function startGame(roomCode: string): Promise<void> {
         isCaptain,
         currentTeamId: isCaptain ? teamId : null,
         pendingInvite: null,
+        clue: null,
+        clueUpdatedAt: null,
       });
     }
   }
@@ -461,6 +485,8 @@ export async function resetRoomToLobby(roomCode: string): Promise<void> {
       trueTeamIndex: null,
       currentTeamId: null,
       pendingInvite: null,
+      clue: null,
+      clueUpdatedAt: null,
     });
   });
 

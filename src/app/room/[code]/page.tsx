@@ -11,6 +11,7 @@ import {
 } from "firebase/firestore";
 import {
   MessageCircle,
+  ClipboardList,
   Shield,
   Clock,
   ArrowLeft,
@@ -25,7 +26,12 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
 import { db } from "@/lib/firebase";
 import { formatCountdown } from "@/lib/avatar";
-import { joinRoom, markGameLost, normalizeRoomCode } from "@/lib/gameLogic";
+import {
+  getRoomMode,
+  joinRoom,
+  markGameLost,
+  normalizeRoomCode,
+} from "@/lib/gameLogic";
 import {
   getOrCreatePlayerId,
   getSavedNickname,
@@ -33,6 +39,7 @@ import {
 } from "@/lib/playerSession";
 import { LobbyView } from "@/components/LobbyView";
 import { ChatView } from "@/components/ChatView";
+import { ClueBoardView } from "@/components/ClueBoardView";
 import { TeamView } from "@/components/TeamView";
 import { SecretWordButton } from "@/components/SecretWordButton";
 import { InviteModal } from "@/components/InviteModal";
@@ -346,6 +353,8 @@ function RoomPageContent() {
 
   // FASE DI GIOCO (PLAYING)
   const lowTime = remainingMs <= 60_000;
+  const effectiveMode = getRoomMode(room);
+  const isLiveMode = effectiveMode === "live";
 
   return (
     <div
@@ -401,13 +410,23 @@ function RoomPageContent() {
           value="chat"
           className="mt-0 flex flex-1 min-h-0 flex-col data-[state=inactive]:hidden"
         >
-          <ChatView
-            roomCode={roomCode}
-            currentPlayerId={currentPlayer.id}
-            currentPlayerName={currentPlayer.nickname}
-            messages={messages}
-            onInputFocusChange={setIsTyping}
-          />
+          {isLiveMode ? (
+            <ClueBoardView
+              roomCode={roomCode}
+              currentPlayer={currentPlayer}
+              players={players}
+              teams={teams}
+              onInputFocusChange={setIsTyping}
+            />
+          ) : (
+            <ChatView
+              roomCode={roomCode}
+              currentPlayerId={currentPlayer.id}
+              currentPlayerName={currentPlayer.nickname}
+              messages={messages}
+              onInputFocusChange={setIsTyping}
+            />
+          )}
         </TabsContent>
 
         <TabsContent
@@ -434,8 +453,17 @@ function RoomPageContent() {
             value="chat"
             className="h-full rounded-xl gap-1.5 text-xs font-semibold data-[state=active]:bg-[#00a884]/15 data-[state=active]:text-[#00a884] text-[#8696a0]"
           >
-            <MessageCircle className="size-4" />
-            Chat Generale
+            {isLiveMode ? (
+              <>
+                <ClipboardList className="size-4" />
+                Bacheca
+              </>
+            ) : (
+              <>
+                <MessageCircle className="size-4" />
+                Chat
+              </>
+            )}
           </TabsTrigger>
           <TabsTrigger
             value="team"

@@ -1,7 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { Copy, Check, Crown, Users, Play, Clock, Sparkles, Settings2 } from "lucide-react";
+import {
+  Copy,
+  Check,
+  Crown,
+  Users,
+  Play,
+  Clock,
+  Sparkles,
+  Settings2,
+  ClipboardList,
+  MessageCircle,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -9,8 +20,13 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "sonner";
 import { getAvatarColor, getInitials } from "@/lib/avatar";
-import { getValidTeamCounts, startGame, updateRoomConfig } from "@/lib/gameLogic";
-import type { Difficulty, PlayerDoc, RoomDoc } from "@/types/game";
+import {
+  getRoomMode,
+  getValidTeamCounts,
+  startGame,
+  updateRoomConfig,
+} from "@/lib/gameLogic";
+import type { Difficulty, GameMode, PlayerDoc, RoomDoc } from "@/types/game";
 import { cn } from "@/lib/utils";
 
 interface LobbyViewProps {
@@ -32,6 +48,23 @@ const TIMER_OPTIONS: { value: number; label: string }[] = [
   { value: 600, label: "10 min" },
 ];
 
+const MODE_OPTIONS: {
+  value: GameMode;
+  label: string;
+  desc: string;
+}[] = [
+  {
+    value: "live",
+    label: "Dal Vivo (Bacheca)",
+    desc: "1 indizio per giocatore + dibattito a voce",
+  },
+  {
+    value: "chat",
+    label: "Solo Chat",
+    desc: "Chat generale stile WhatsApp",
+  },
+];
+
 export function LobbyView({
   roomCode,
   room,
@@ -42,6 +75,7 @@ export function LobbyView({
   const [starting, setStarting] = useState(false);
 
   const isHost = room.hostId === currentPlayerId;
+  const currentMode = getRoomMode(room);
   const teamOptions = getValidTeamCounts(players.length);
   const selectedTeamCount = teamOptions.some((o) => o.teamCount === room.teamCount)
     ? room.teamCount
@@ -60,7 +94,9 @@ export function LobbyView({
   };
 
   const handleConfigChange = async (
-    updates: Partial<Pick<RoomDoc, "difficulty" | "teamCount" | "timerSeconds">>
+    updates: Partial<
+      Pick<RoomDoc, "difficulty" | "teamCount" | "timerSeconds" | "mode">
+    >
   ) => {
     try {
       await updateRoomConfig(roomCode, updates);
@@ -139,6 +175,60 @@ export function LobbyView({
                 </CardTitle>
               </CardHeader>
               <CardContent className="px-4 flex flex-col gap-4">
+                {/* Modalità di gioco */}
+                <div className="flex flex-col gap-2">
+                  <span className="text-xs font-medium text-[#8696a0]">
+                    Modalità di gioco
+                  </span>
+                  <div className="grid grid-cols-1 gap-1.5">
+                    {MODE_OPTIONS.map((opt) => {
+                      const active = currentMode === opt.value;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          onClick={() => handleConfigChange({ mode: opt.value })}
+                          className={cn(
+                            "flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left transition-colors",
+                            active
+                              ? "border-[#00a884] bg-[#00a884]/15 text-[#e9edef]"
+                              : "border-[#2a3942] bg-[#202c33] text-[#8696a0] hover:text-[#e9edef]"
+                          )}
+                        >
+                          <div className="flex items-start gap-2.5 min-w-0">
+                            {opt.value === "live" ? (
+                              <ClipboardList
+                                className={cn(
+                                  "size-4 shrink-0 mt-0.5",
+                                  active ? "text-[#00a884]" : "text-[#8696a0]"
+                                )}
+                              />
+                            ) : (
+                              <MessageCircle
+                                className={cn(
+                                  "size-4 shrink-0 mt-0.5",
+                                  active ? "text-[#00a884]" : "text-[#8696a0]"
+                                )}
+                              />
+                            )}
+                            <div className="min-w-0">
+                              <div className="text-sm font-semibold leading-tight">
+                                {opt.label}
+                              </div>
+                              <div className="text-[11px] text-[#8696a0] mt-0.5">
+                                {opt.desc}
+                              </div>
+                            </div>
+                          </div>
+                          {active && (
+                            <Check className="size-4 shrink-0 text-[#00a884]" />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
                 {/* Numero squadre */}
                 <div className="flex flex-col gap-2">
                   <span className="text-xs font-medium text-[#8696a0]">
@@ -228,8 +318,21 @@ export function LobbyView({
               </CardContent>
             </Card>
           ) : (
-            <div className="rounded-xl border border-[#2a3942] bg-[#111b21] px-4 py-3 text-center text-sm text-[#8696a0]">
-              In attesa che l&apos;Host avvii la partita…
+            <div className="rounded-xl border border-[#2a3942] bg-[#111b21] px-4 py-3 flex flex-col items-center gap-2 text-center text-sm text-[#8696a0]">
+              <Badge className="bg-[#00a884]/15 text-[#00a884] border-[#00a884]/30 gap-1.5 py-1 px-2.5">
+                {currentMode === "live" ? (
+                  <>
+                    <ClipboardList className="size-3.5" />
+                    Modalità: Dal Vivo (Bacheca)
+                  </>
+                ) : (
+                  <>
+                    <MessageCircle className="size-3.5" />
+                    Modalità: Solo Chat
+                  </>
+                )}
+              </Badge>
+              <span>In attesa che l&apos;Host avvii la partita…</span>
             </div>
           )}
 

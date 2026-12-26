@@ -2,6 +2,7 @@ import type { Timestamp } from "firebase/firestore";
 
 export type RoomStatus = "LOBBY" | "PLAYING" | "WON" | "LOST";
 export type Difficulty = "easy" | "medium" | "hard";
+export type GameMode = "chat" | "live";
 
 export interface PendingInvite {
   teamId: string;
@@ -11,6 +12,7 @@ export interface PendingInvite {
 
 export interface RoomDoc {
   status: RoomStatus;
+  mode?: GameMode;
   hostId: string;
   difficulty: Difficulty;
   teamCount: number;
@@ -30,6 +32,8 @@ export interface PlayerDoc {
   trueTeamIndex: number | null;
   currentTeamId: string | null;
   pendingInvite: PendingInvite | null;
+  clue?: string | null;
+  clueUpdatedAt?: Timestamp | null;
   joinedAt: Timestamp | null;
 }
 
