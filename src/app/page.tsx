@@ -1,11 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { MessageSquareLock, Plus, LogIn, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { toast } from "sonner";
 import { isFirebaseConfigured } from "@/lib/firebase";
 import { createRoom, joinRoom, normalizeRoomCode } from "@/lib/gameLogic";
@@ -14,10 +20,13 @@ import {
   getSavedNickname,
   saveNickname,
 } from "@/lib/playerSession";
+import { cn } from "@/lib/utils";
 
 export default function HomePage() {
   const router = useRouter();
+  const nicknameRef = useRef<HTMLInputElement | null>(null);
   const [nickname, setNickname] = useState("");
+  const [nicknameError, setNicknameError] = useState(false);
   const [roomCode, setRoomCode] = useState("");
   const [busy, setBusy] = useState<"create" | "join" | null>(null);
 
@@ -26,12 +35,21 @@ export default function HomePage() {
     if (saved) setNickname(saved);
   }, []);
 
-  const handleCreate = async () => {
+  const requireNickname = (): string | null => {
     const cleanName = nickname.trim();
     if (!cleanName) {
-      toast.error("Inserisci il tuo nickname prima di creare una stanza.");
-      return;
+      setNicknameError(true);
+      nicknameRef.current?.focus();
+      toast.error("Inserisci prima il tuo nickname (serve per creare o entrare).");
+      return null;
     }
+    setNicknameError(false);
+    return cleanName;
+  };
+
+  const handleCreate = async () => {
+    const cleanName = requireNickname();
+    if (!cleanName) return;
     if (!isFirebaseConfigured) {
       toast.error("Configura prima le variabili Firebase in .env.local.");
       return;
@@ -43,19 +61,18 @@ export default function HomePage() {
       const code = await createRoom(playerId, cleanName);
       router.push(`/room/${code}`);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Errore nella creazione della stanza.");
+      toast.error(
+        err instanceof Error ? err.message : "Errore nella creazione della stanza."
+      );
       setBusy(null);
     }
   };
 
   const handleJoin = async (e: React.FormEvent) => {
     e.preventDefault();
-    const cleanName = nickname.trim();
+    const cleanName = requireNickname();
+    if (!cleanName) return;
     const code = normalizeRoomCode(roomCode);
-    if (!cleanName) {
-      toast.error("Inserisci il tuo nickname.");
-      return;
-    }
     if (code.length !== 6) {
       toast.error("Inserisci un codice stanza valido di 6 cifre.");
       return;
@@ -71,16 +88,20 @@ export default function HomePage() {
       await joinRoom(code, playerId, cleanName);
       router.push(`/room/${code}`);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Impossibile entrare nella stanza.");
+      toast.error(
+        err instanceof Error ? err.message : "Impossibile entrare nella stanza."
+      );
       setBusy(null);
     }
   };
 
+  const hasNickname = nickname.trim().length > 0;
+
   return (
     <main className="chat-wallpaper flex min-h-[100dvh] flex-col items-center justify-center p-4">
-      <div className="w-full max-w-sm flex flex-col gap-5">
+      <div className="w-full max-w-sm flex flex-col gap-4">
         {/* Branding */}
-        <div className="flex flex-col items-center text-center gap-2">
+        <div className="flex flex-col items-center text-center gap-2 mb-1">
           <div className="flex size-16 items-center justify-center rounded-2xl bg-[#00a884] text-[#0b141a] shadow-lg shadow-[#00a884]/25">
             <MessageSquareLock className="size-9" />
           </div>
@@ -106,37 +127,74 @@ export default function HomePage() {
           </div>
         )}
 
-        {/* Card principale */}
-        <Card className="bg-[#111b21]/95 border-[#2a3942] shadow-xl py-5 gap-5">
+        {/* Step 1: Nickname valido per entrambe le azioni */}
+        <Card className="bg-[#111b21]/95 border-[#2a3942] shadow-xl py-4 gap-3">
           <CardHeader className="px-5 pb-0">
-            <CardTitle className="text-base font-bold text-[#e9edef]">
-              Entra in partita
-            </CardTitle>
-            <CardDescription className="text-xs text-[#8696a0]">
-              Nessuna registrazione richiesta. Scegli un nickname e inizia.
+            <div className="flex items-center gap-2">
+              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#00a884] text-xs font-extrabold text-[#0b141a]">
+                1
+              </span>
+              <CardTitle className="text-base font-bold text-[#e9edef]">
+                Il tuo nickname
+              </CardTitle>
+            </div>
+            <CardDescription className="text-xs text-[#8696a0] pl-8">
+              Serve sia per <strong className="text-[#e9edef]">creare</strong> che
+              per <strong className="text-[#e9edef]">entrare</strong> in una stanza.
             </CardDescription>
           </CardHeader>
 
-          <CardContent className="px-5 flex flex-col gap-4">
-            {/* Nickname */}
-            <div className="flex flex-col gap-1.5">
-              <label
-                htmlFor="nickname"
-                className="text-xs font-medium text-[#8696a0]"
-              >
-                Il tuo nickname
-              </label>
-              <Input
-                id="nickname"
-                value={nickname}
-                onChange={(e) => setNickname(e.target.value)}
-                placeholder="Es. Marco"
-                maxLength={20}
-                autoComplete="nickname"
-                className="h-12 rounded-xl bg-[#202c33] border-[#2a3942] text-base text-[#e9edef] placeholder:text-[#8696a0] focus-visible:ring-[#00a884]"
-              />
-            </div>
+          <CardContent className="px-5 flex flex-col gap-1.5">
+            <Input
+              ref={nicknameRef}
+              id="nickname"
+              value={nickname}
+              onChange={(e) => {
+                setNickname(e.target.value);
+                if (nicknameError && e.target.value.trim()) {
+                  setNicknameError(false);
+                }
+              }}
+              placeholder="Es. Marco"
+              maxLength={20}
+              autoComplete="nickname"
+              aria-invalid={nicknameError}
+              className={cn(
+                "h-12 rounded-xl bg-[#202c33] text-base text-[#e9edef] placeholder:text-[#8696a0] focus-visible:ring-[#00a884]",
+                nicknameError
+                  ? "border-red-500 ring-1 ring-red-500"
+                  : "border-[#2a3942]"
+              )}
+            />
+            {nicknameError && (
+              <p className="text-xs font-medium text-red-400">
+                Inserisci un nickname per continuare.
+              </p>
+            )}
+          </CardContent>
+        </Card>
 
+        {/* Step 2: Crea o Entra */}
+        <Card className="bg-[#111b21]/95 border-[#2a3942] shadow-xl py-4 gap-4">
+          <CardHeader className="px-5 pb-0">
+            <div className="flex items-center gap-2">
+              <span
+                className={cn(
+                  "flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-extrabold transition-colors",
+                  hasNickname
+                    ? "bg-[#00a884] text-[#0b141a]"
+                    : "bg-[#2a3942] text-[#8696a0]"
+                )}
+              >
+                2
+              </span>
+              <CardTitle className="text-base font-bold text-[#e9edef]">
+                Crea o entra in una stanza
+              </CardTitle>
+            </div>
+          </CardHeader>
+
+          <CardContent className="px-5 flex flex-col gap-4">
             {/* Crea Nuova Stanza */}
             <Button
               type="button"
@@ -149,10 +207,10 @@ export default function HomePage() {
             </Button>
 
             {/* Separatore */}
-            <div className="relative flex items-center py-0.5">
+            <div className="relative flex items-center">
               <div className="flex-grow border-t border-[#2a3942]" />
               <span className="mx-3 shrink-0 text-[11px] uppercase tracking-wider text-[#8696a0]">
-                oppure entra con codice
+                oppure
               </span>
               <div className="flex-grow border-t border-[#2a3942]" />
             </div>
