@@ -50,27 +50,27 @@ export function InviteModal({
   return (
     <Dialog open={Boolean(pendingInvite)}>
       <DialogContent
-        className="bg-[#111b21] border-[#2a3942] text-[#e9edef] max-w-[92vw] sm:max-w-sm rounded-2xl"
+        className="bg-[#1E2C3A] border-[#2AABEE]/40 text-[#F5F5F5] max-w-[92vw] sm:max-w-sm rounded-2xl shadow-none"
         showCloseButton={false}
       >
         <DialogHeader className="items-center text-center">
-          <div className="mb-2 flex size-12 items-center justify-center rounded-full bg-[#00a884]/15 text-[#00a884]">
+          <div className="mb-2 flex size-12 items-center justify-center rounded-full bg-[#2AABEE]/15 text-[#2AABEE]">
             <Shield className="size-6" />
           </div>
-          <DialogTitle className="text-lg font-bold text-[#e9edef]">
+          <DialogTitle className="text-lg font-semibold text-[#F5F5F5]">
             Invito in squadra!
           </DialogTitle>
-          <DialogDescription className="text-[#8696a0] text-sm">
-            <span className="font-semibold text-[#e9edef]">
+          <DialogDescription className="text-[#7F91A4] text-sm">
+            <span className="font-semibold text-[#F5F5F5]">
               {pendingInvite?.captainName}
             </span>{" "}
-            ti ha invitato a entrare in{" "}
-            <span className="font-semibold text-[#00a884]">
+            ti invita in{" "}
+            <span className="font-semibold text-[#2AABEE]">
               {pendingInvite?.teamName}
             </span>
             .
             {currentTeamName && (
-              <span className="mt-2 block text-xs text-amber-400">
+              <span className="mt-2 block text-xs text-[#F5B041]">
                 Se accetti, lascerai {currentTeamName}.
               </span>
             )}
@@ -82,7 +82,7 @@ export function InviteModal({
             variant="outline"
             disabled={loading !== null}
             onClick={() => handleResponse(false)}
-            className="flex-1 bg-[#202c33] border-[#2a3942] text-[#e9edef] hover:bg-[#2a3942]"
+            className="flex-1 bg-[#17212B] border-[#242F3D] text-[#F5F5F5] hover:bg-[#242F3D]"
           >
             <X className="size-4 mr-1.5" />
             Rifiuta
@@ -91,7 +91,7 @@ export function InviteModal({
             type="button"
             disabled={loading !== null}
             onClick={() => handleResponse(true)}
-            className="flex-1 bg-[#00a884] text-[#0b141a] hover:bg-[#00c49a] font-semibold"
+            className="flex-1 bg-[#2AABEE] text-white hover:bg-[#229ED9] font-semibold"
           >
             <Check className="size-4 mr-1.5" />
             Accetta

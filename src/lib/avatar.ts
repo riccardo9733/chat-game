@@ -1,28 +1,14 @@
-const AVATAR_COLORS = [
-  "bg-emerald-600 text-white",
-  "bg-sky-600 text-white",
-  "bg-amber-600 text-white",
-  "bg-rose-600 text-white",
-  "bg-violet-600 text-white",
-  "bg-teal-600 text-white",
-  "bg-orange-600 text-white",
-  "bg-indigo-600 text-white",
-  "bg-pink-600 text-white",
-  "bg-cyan-600 text-white",
-];
-
-const TEXT_COLORS = [
-  "text-emerald-400",
-  "text-sky-400",
-  "text-amber-400",
-  "text-rose-400",
-  "text-violet-400",
-  "text-teal-400",
-  "text-orange-400",
-  "text-indigo-400",
-  "text-pink-400",
-  "text-cyan-400",
-];
+// Palette deterministica ad alto contrasto stile Telegram Night
+export const TELEGRAM_PLAYER_COLORS = [
+  "#FF7A7A",
+  "#FFB86C",
+  "#A3E635",
+  "#50FA7B",
+  "#67E8F9",
+  "#93C5FD",
+  "#C4B5FD",
+  "#F472B6",
+] as const;
 
 function hashString(input: string): number {
   let hash = 0;
@@ -39,12 +25,18 @@ export function getInitials(name: string): string {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
-export function getAvatarColor(seed: string): string {
-  return AVATAR_COLORS[hashString(seed) % AVATAR_COLORS.length];
+export function getPlayerHexColor(seed: string): string {
+  return TELEGRAM_PLAYER_COLORS[hashString(seed) % TELEGRAM_PLAYER_COLORS.length];
 }
 
-export function getSenderTextColor(seed: string): string {
-  return TEXT_COLORS[hashString(seed) % TEXT_COLORS.length];
+export function getAvatarStyle(seed: string): {
+  backgroundColor: string;
+  color: string;
+} {
+  return {
+    backgroundColor: getPlayerHexColor(seed),
+    color: "#0E1621",
+  };
 }
 
 export function formatCountdown(remainingMs: number): string {

@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import {
   Shield,
   UserPlus,
-  UserMinus,
   CheckCircle2,
   Clock,
   Crown,
@@ -29,7 +28,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { getAvatarColor, getInitials } from "@/lib/avatar";
+import { getAvatarStyle, getInitials } from "@/lib/avatar";
 import {
   cancelKickVote,
   castKickVote,
@@ -78,6 +77,9 @@ export function TeamView({
 
   const isCaptain = currentPlayer.isCaptain && myTeam?.captainId === currentPlayer.id;
   const isFull = myTeam ? myTeam.memberIds.length >= myTeam.targetSize : false;
+  const progressPct = myTeam
+    ? Math.min(100, Math.round((myTeam.memberIds.length / myTeam.targetSize) * 100))
+    : 0;
   const allTeamsFull =
     teams.length > 0 && teams.every((t) => t.memberIds.length === t.targetSize);
 
@@ -101,7 +103,6 @@ export function TeamView({
     }
   }, [myTeam, subView]);
 
-  // Giocatori invitabili: tutti i non-Capi non ancora in questa squadra
   const invitablePlayers = myTeam
     ? players.filter((p) => !p.isCaptain && !myTeam.memberIds.includes(p.id))
     : [];
@@ -175,9 +176,7 @@ export function TeamView({
         toast.info("Voto registrato.");
       }
     } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : "Errore nella votazione."
-      );
+      toast.error(err instanceof Error ? err.message : "Errore nella votazione.");
     } finally {
       setBusyId(null);
     }
@@ -206,83 +205,8 @@ export function TeamView({
   const myVoteYes = Boolean(activeVote?.votesYes.includes(currentPlayer.id));
   const myVoteNo = Boolean(activeVote?.votesNo.includes(currentPlayer.id));
   const canCancelVote = Boolean(
-    activeVote &&
-      (activeVote.startedById === currentPlayer.id || isCaptain)
+    activeVote && (activeVote.startedById === currentPlayer.id || isCaptain)
   );
-
-  const renderActiveVoteBanner = () => {
-    if (!activeVote || !myTeam) return null;
-    return (
-      <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 flex flex-col gap-2">
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex items-start gap-2 min-w-0">
-            <Gavel className="size-4 shrink-0 text-amber-400 mt-0.5" />
-            <div className="min-w-0">
-              <p className="text-xs font-bold text-amber-200 leading-snug">
-                {activeVote.startedByName} propone di espellere{" "}
-                <span className="text-white">{activeVote.targetName}</span>
-              </p>
-              <p className="text-[11px] text-amber-200/80">
-                Espelli: <strong>{activeVote.votesYes.length}/{voteMajority}</strong>
-                {" · "}
-                Tieni: <strong>{activeVote.votesNo.length}</strong>
-              </p>
-            </div>
-          </div>
-          {canCancelVote && (
-            <button
-              type="button"
-              disabled={busyId === "cancel-vote"}
-              onClick={handleCancelKickVote}
-              aria-label="Annulla votazione"
-              className="text-amber-300/80 hover:text-white shrink-0"
-            >
-              <X className="size-4" />
-            </button>
-          )}
-        </div>
-
-        {isVoteTarget ? (
-          <p className="text-[11px] text-red-300 font-medium">
-            I tuoi compagni stanno votando se tenerti in squadra.
-          </p>
-        ) : (
-          <div className="grid grid-cols-2 gap-2">
-            <Button
-              type="button"
-              size="sm"
-              disabled={busyId === "vote"}
-              onClick={() => handleCastKickVote(true)}
-              className={cn(
-                "h-8 text-xs font-semibold",
-                myVoteYes
-                  ? "bg-red-600 text-white hover:bg-red-700"
-                  : "bg-[#202c33] text-red-300 border border-red-500/40 hover:bg-red-500/20"
-              )}
-            >
-              <ThumbsDown className="size-3.5 mr-1" />
-              Espelli
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              disabled={busyId === "vote"}
-              onClick={() => handleCastKickVote(false)}
-              className={cn(
-                "h-8 text-xs font-semibold",
-                myVoteNo
-                  ? "bg-[#00a884] text-[#0b141a] hover:bg-[#00c49a]"
-                  : "bg-[#202c33] text-[#e9edef] border border-[#2a3942] hover:bg-[#2a3942]"
-              )}
-            >
-              <ThumbsUp className="size-3.5 mr-1" />
-              Tieni
-            </Button>
-          </div>
-        )}
-      </div>
-    );
-  };
 
   const handleVerify = async () => {
     setVerifying(true);
@@ -302,19 +226,93 @@ export function TeamView({
     }
   };
 
+  const renderActiveVoteBanner = () => {
+    if (!activeVote || !myTeam) return null;
+    return (
+      <div className="rounded-xl border border-[#F5B041]/40 bg-[#F5B041]/10 p-3 flex flex-col gap-2">
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex items-start gap-2 min-w-0">
+            <Gavel className="size-4 shrink-0 text-[#F5B041] mt-0.5" />
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-[#F5F5F5] leading-snug">
+                {activeVote.startedByName} propone di espellere{" "}
+                <span className="text-[#F5B041]">{activeVote.targetName}</span>
+              </p>
+              <p className="text-[11px] text-[#7F91A4] tabular-nums">
+                Espelli: <strong className="text-[#F5F5F5]">{activeVote.votesYes.length}/{voteMajority}</strong>
+                {" · "}
+                Tieni: <strong className="text-[#F5F5F5]">{activeVote.votesNo.length}</strong>
+              </p>
+            </div>
+          </div>
+          {canCancelVote && (
+            <button
+              type="button"
+              disabled={busyId === "cancel-vote"}
+              onClick={handleCancelKickVote}
+              aria-label="Annulla votazione"
+              className="text-[#7F91A4] hover:text-[#F5F5F5] shrink-0"
+            >
+              <X className="size-4" />
+            </button>
+          )}
+        </div>
+
+        {isVoteTarget ? (
+          <p className="text-[11px] text-[#E53935] font-medium">
+            I tuoi compagni stanno votando se tenerti in squadra.
+          </p>
+        ) : (
+          <div className="grid grid-cols-2 gap-2">
+            <Button
+              type="button"
+              size="sm"
+              disabled={busyId === "vote"}
+              onClick={() => handleCastKickVote(true)}
+              className={cn(
+                "h-8 text-xs font-semibold rounded-lg",
+                myVoteYes
+                  ? "bg-[#E53935] text-white hover:bg-[#E53935]/90"
+                  : "bg-[#1E2C3A] text-[#E53935] border border-[#E53935]/40 hover:bg-[#E53935]/15"
+              )}
+            >
+              <ThumbsDown className="size-3.5 mr-1" />
+              Espelli
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              disabled={busyId === "vote"}
+              onClick={() => handleCastKickVote(false)}
+              className={cn(
+                "h-8 text-xs font-semibold rounded-lg",
+                myVoteNo
+                  ? "bg-[#4DCD5E] text-[#0E1621] hover:bg-[#4DCD5E]/90"
+                  : "bg-[#1E2C3A] text-[#F5F5F5] border border-[#242F3D] hover:bg-[#242F3D]"
+              )}
+            >
+              <ThumbsUp className="size-3.5 mr-1" />
+              Tieni
+            </Button>
+          </div>
+        )}
+      </div>
+    );
+  };
+
   return (
     <div className="flex flex-1 min-h-0 flex-col">
-      {/* Selettore Membri / Chat Squadra (solo quando si è in una squadra) */}
+      {/* Selettore Membri / Chat Squadra */}
       {myTeam && (
-        <div className="shrink-0 grid grid-cols-2 gap-1.5 border-b border-[#2a3942] bg-[#111b21] px-3 py-2">
+        <div className="shrink-0 grid grid-cols-2 gap-1.5 border-b border-[#242F3D] bg-[#17212B] px-3 py-2">
           <button
             type="button"
             onClick={() => setSubView("members")}
             className={cn(
-              "flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition-colors",
+              "flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition-colors tabular-nums",
               subView === "members"
-                ? "bg-[#00a884]/20 text-[#00a884] border border-[#00a884]/40"
-                : "bg-[#202c33] text-[#8696a0] border border-[#2a3942]"
+                ? "bg-[#2AABEE]/15 text-[#2AABEE] border border-[#2AABEE]/40"
+                : "bg-[#1E2C3A] text-[#7F91A4] border border-[#242F3D]"
             )}
           >
             <Users className="size-3.5" />
@@ -327,16 +325,16 @@ export function TeamView({
               setLastSeenCount(myTeamMessages.length);
             }}
             className={cn(
-              "flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition-colors relative",
+              "flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition-colors",
               subView === "chat"
-                ? "bg-[#00a884]/20 text-[#00a884] border border-[#00a884]/40"
-                : "bg-[#202c33] text-[#8696a0] border border-[#2a3942]"
+                ? "bg-[#2AABEE]/15 text-[#2AABEE] border border-[#2AABEE]/40"
+                : "bg-[#1E2C3A] text-[#7F91A4] border border-[#242F3D]"
             )}
           >
             <MessageCircle className="size-3.5" />
             Chat Squadra
             {unreadCount > 0 && (
-              <span className="ml-0.5 flex min-w-4 h-4 items-center justify-center rounded-full bg-[#00a884] px-1 text-[10px] font-bold text-[#0b141a]">
+              <span className="ml-0.5 flex min-w-4 h-4 items-center justify-center rounded-full bg-[#2AABEE] px-1 text-[10px] font-bold text-white tabular-nums">
                 {unreadCount}
               </span>
             )}
@@ -347,7 +345,7 @@ export function TeamView({
       {myTeam && subView === "chat" ? (
         <div className="flex flex-1 min-h-0 flex-col">
           {activeVote && (
-            <div className="shrink-0 px-3 pt-2 bg-[#0b141a]">
+            <div className="shrink-0 px-3 pt-2 bg-[#0E1621]">
               {renderActiveVoteBanner()}
             </div>
           )}
@@ -358,298 +356,305 @@ export function TeamView({
             messages={myTeamMessages}
             teamId={myTeam.id}
             placeholder={`Scrivi a ${myTeam.name}…`}
-            emptyMessage={`Chat privata di ${myTeam.name}: solo i membri attuali possono leggere questi messaggi. Usala per confrontarvi o segnalare possibili Impostori!`}
+            emptyMessage={`Chat privata di ${myTeam.name}: solo i membri attuali possono leggere questi messaggi.`}
             onInputFocusChange={onInputFocusChange}
           />
         </div>
       ) : (
-        <ScrollArea className="flex-1 min-h-0">
+        <ScrollArea className="flex-1 min-h-0 overscroll-contain bg-[#0E1621]">
           <div className="mx-auto flex w-full max-w-md flex-col gap-4 p-4 pb-8">
             {activeVote && renderActiveVoteBanner()}
-        {/* Banner ultimo errore verifica */}
-        {room.lastErrorCount !== null && room.lastErrorCount > 0 && (
-          <div className="flex items-start gap-2.5 rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-200">
-            <AlertTriangle className="size-5 shrink-0 text-red-400 mt-0.5" />
-            <div>
-              <p className="font-semibold text-red-300">Verifica fallita</p>
-              <p className="text-xs text-red-200/90">
-                Ci sono <strong>{room.lastErrorCount}</strong> giocatori nella
-                squadra sbagliata! Correggete prima che scada il tempo.
-              </p>
-            </div>
-          </div>
-        )}
 
-        {/* Pulsante Verifica Cooperativa quando tutte le squadre sono complete */}
-        {allTeamsFull && (
-          <Card className="border-[#00a884]/50 bg-[#00a884]/10 py-4">
-            <CardContent className="px-4 flex flex-col gap-2 items-center text-center">
-              <CheckCircle2 className="size-7 text-[#00a884]" />
-              <p className="text-sm font-semibold text-[#e9edef]">
-                Tutte le squadre sono al completo!
-              </p>
-              {isHost ? (
-                <Button
-                  type="button"
-                  disabled={verifying}
-                  onClick={handleVerify}
-                  className="mt-1 w-full h-11 rounded-xl bg-[#00a884] text-[#0b141a] hover:bg-[#00c49a] font-bold"
-                >
-                  {verifying ? "Verifica in corso…" : "VERIFICA TUTTE LE SQUADRE"}
-                </Button>
-              ) : (
-                <p className="text-xs text-[#8696a0]">
-                  In attesa che l&apos;Host avvii la verifica finale…
-                </p>
-              )}
-            </CardContent>
-          </Card>
-        )}
-
-        {/* Vista principale Capo o Giocatore */}
-        {myTeam ? (
-          <Card className="bg-[#111b21] border-[#2a3942] py-4 gap-3">
-            <CardHeader className="px-4 pb-0">
-              <div className="flex items-center justify-between gap-2">
-                <CardTitle className="flex items-center gap-2 text-base font-bold">
-                  <Shield className="size-5 text-[#00a884]" />
-                  {myTeam.name}
-                </CardTitle>
-                <Badge
-                  className={cn(
-                    "font-mono text-xs",
-                    isFull
-                      ? "bg-[#00a884]/20 text-[#00a884] border-[#00a884]/40"
-                      : "bg-amber-500/15 text-amber-300 border-amber-500/30"
-                  )}
-                >
-                  {myTeam.memberIds.length} / {myTeam.targetSize}
-                </Badge>
+            {/* Banner ultimo errore verifica */}
+            {room.lastErrorCount !== null && room.lastErrorCount > 0 && (
+              <div className="flex items-start gap-2.5 rounded-xl border border-[#E53935]/40 bg-[#E53935]/10 p-3 text-sm text-[#F5F5F5]">
+                <AlertTriangle className="size-5 shrink-0 text-[#E53935] mt-0.5" />
+                <div>
+                  <p className="font-semibold text-[#E53935]">Verifica fallita</p>
+                  <p className="text-xs text-[#F5F5F5]/85">
+                    Ci sono <strong>{room.lastErrorCount}</strong> giocatori nella
+                    squadra sbagliata! Correggete prima che scada il tempo.
+                  </p>
+                </div>
               </div>
-              <p className="text-xs text-[#8696a0]">
-                {isCaptain
-                  ? "Sei il Capo di questa squadra. Recluta i compagni con la tua stessa parola segreta."
-                  : `Capo squadra: ${myTeam.captainName}`}
-              </p>
-            </CardHeader>
+            )}
 
-            <CardContent className="px-4 flex flex-col gap-2.5">
-              {/* Lista membri */}
-              <div className="flex flex-col gap-2">
-                {myTeam.memberIds.map((memberId) => {
-                  const member = playersById.get(memberId);
-                  if (!member) return null;
-                  const memberIsCaptain = member.id === myTeam.captainId;
-                  return (
-                    <div
-                      key={member.id}
-                      className="flex items-center justify-between rounded-xl bg-[#202c33] px-3 py-2"
+            {/* Pulsante Verifica Cooperativa */}
+            {allTeamsFull && (
+              <Card className="border-[#4DCD5E]/50 bg-[#4DCD5E]/10 py-4 shadow-none">
+                <CardContent className="px-4 flex flex-col gap-2 items-center text-center">
+                  <CheckCircle2 className="size-7 text-[#4DCD5E]" />
+                  <p className="text-sm font-semibold text-[#F5F5F5]">
+                    Tutte le squadre sono al completo!
+                  </p>
+                  {isHost ? (
+                    <Button
+                      type="button"
+                      disabled={verifying}
+                      onClick={handleVerify}
+                      className="mt-1 w-full h-11 rounded-xl bg-[#4DCD5E] text-[#0E1621] hover:bg-[#4DCD5E]/90 font-bold"
                     >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <Avatar className="size-9 shrink-0">
-                          <AvatarFallback
-                            className={cn(
-                              "text-xs font-bold",
-                              getAvatarColor(member.id)
-                            )}
-                          >
-                            {getInitials(member.nickname)}
-                          </AvatarFallback>
-                        </Avatar>
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-medium text-[#e9edef]">
-                            {member.nickname}
-                            {member.id === currentPlayer.id && (
-                              <span className="ml-1.5 text-xs text-[#8696a0]">
-                                (tu)
-                              </span>
-                            )}
-                          </p>
-                          {memberIsCaptain && (
-                            <p className="flex items-center gap-1 text-[11px] font-semibold text-amber-400">
-                              <Crown className="size-3" /> Capo
+                      {verifying ? "Verifica in corso…" : "VERIFICA TUTTE LE SQUADRE"}
+                    </Button>
+                  ) : (
+                    <p className="text-xs text-[#7F91A4]">
+                      In attesa che l&apos;Host avvii la verifica finale…
+                    </p>
+                  )}
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Vista principale stile "Info Gruppo Telegram" */}
+            {myTeam ? (
+              <Card className="bg-[#17212B] border-[#242F3D] py-0 gap-0 overflow-hidden shadow-none">
+                <CardHeader className="px-4 py-3.5 border-b border-[#242F3D]/60">
+                  <div className="flex items-center justify-between gap-2">
+                    <CardTitle className="flex items-center gap-2 text-base font-semibold">
+                      <Shield className="size-5 text-[#2AABEE]" />
+                      {myTeam.name}
+                    </CardTitle>
+                    <span
+                      className={cn(
+                        "font-mono text-xs font-semibold tabular-nums",
+                        isFull ? "text-[#4DCD5E]" : "text-[#2AABEE]"
+                      )}
+                    >
+                      {myTeam.memberIds.length} / {myTeam.targetSize}
+                    </span>
+                  </div>
+                  {/* Progress bar sottile stile Telegram */}
+                  <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#242F3D]">
+                    <div
+                      className={cn(
+                        "h-full rounded-full transition-all",
+                        isFull ? "bg-[#4DCD5E]" : "bg-[#2AABEE]"
+                      )}
+                      style={{ width: `${progressPct}%` }}
+                    />
+                  </div>
+                  <p className="mt-2 text-xs text-[#7F91A4]">
+                    {isCaptain
+                      ? "Sei il Capo di questa squadra. Recluta i compagni con la tua stessa parola segreta."
+                      : `Capo squadra: ${myTeam.captainName}`}
+                  </p>
+                </CardHeader>
+
+                <CardContent className="p-0">
+                  {myTeam.memberIds.map((memberId) => {
+                    const member = playersById.get(memberId);
+                    if (!member) return null;
+                    const memberIsCaptain = member.id === myTeam.captainId;
+                    return (
+                      <div
+                        key={member.id}
+                        className="flex items-center justify-between py-2.5 px-3 border-b border-[#242F3D]/60 last:border-b-0"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <Avatar className="size-9 shrink-0">
+                            <AvatarFallback
+                              style={getAvatarStyle(member.id)}
+                              className="text-xs font-bold"
+                            >
+                              {getInitials(member.nickname)}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-medium text-[#F5F5F5]">
+                              {member.nickname}
+                              {member.id === currentPlayer.id && (
+                                <span className="ml-1.5 text-xs text-[#2AABEE]">
+                                  (tu)
+                                </span>
+                              )}
                             </p>
+                            {memberIsCaptain && (
+                              <p className="flex items-center gap-1 text-[11px] font-semibold text-[#F5B041]">
+                                <Crown className="size-3" /> Capo
+                              </p>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-1 shrink-0">
+                          {!memberIsCaptain &&
+                            member.id !== currentPlayer.id &&
+                            !activeVote && (
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="ghost"
+                                disabled={busyId === member.id}
+                                onClick={() => handleStartKickVote(member)}
+                                className="text-[#F5B041] hover:bg-[#F5B041]/15 h-8 px-2 text-xs rounded-lg"
+                              >
+                                <Gavel className="size-3.5 mr-1" />
+                                Vota
+                              </Button>
+                            )}
+
+                          {isCaptain && !memberIsCaptain && (
+                            <Button
+                              type="button"
+                              size="icon"
+                              variant="ghost"
+                              disabled={busyId === member.id}
+                              onClick={() => handleRemove(member)}
+                              aria-label={`Rimuovi ${member.nickname}`}
+                              className="text-[#E53935] hover:bg-[#E53935]/15 size-8 rounded-lg"
+                            >
+                              <X className="size-4" />
+                            </Button>
                           )}
                         </div>
                       </div>
+                    );
+                  })}
 
-                      <div className="flex items-center gap-1 shrink-0">
-                        {!memberIsCaptain &&
-                          member.id !== currentPlayer.id &&
-                          !activeVote && (
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="ghost"
-                              disabled={busyId === member.id}
-                              onClick={() => handleStartKickVote(member)}
-                              className="text-amber-400 hover:bg-amber-500/15 hover:text-amber-300 h-8 px-2 text-xs"
-                            >
-                              <Gavel className="size-3.5 mr-1" />
-                              Vota
-                            </Button>
-                          )}
+                  {isCaptain && (
+                    <div className="p-3 border-t border-[#242F3D]/60">
+                      <Button
+                        type="button"
+                        disabled={isFull}
+                        onClick={() => setInviteOpen(true)}
+                        className="w-full h-10 rounded-xl bg-[#2AABEE] text-white hover:bg-[#229ED9] font-semibold disabled:opacity-45"
+                      >
+                        <UserPlus className="size-4 mr-2" />
+                        {isFull ? "Squadra al completo" : "+ Invita giocatore"}
+                      </Button>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            ) : (
+              <Card className="bg-[#17212B] border-[#242F3D] py-6 shadow-none">
+                <CardContent className="px-4 flex flex-col items-center text-center gap-2">
+                  <div className="flex size-12 items-center justify-center rounded-full bg-[#1E2C3A] text-[#2AABEE]">
+                    <Clock className="size-6" />
+                  </div>
+                  <h2 className="text-base font-semibold text-[#F5F5F5]">
+                    In attesa di invito
+                  </h2>
+                  <p className="text-xs text-[#7F91A4] max-w-xs">
+                    Fatti riconoscere dal tuo Capo squadra. Quando riceverai un
+                    invito, apparirà subito qui.
+                  </p>
+                </CardContent>
+              </Card>
+            )}
 
-                        {isCaptain && !memberIsCaptain && (
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="ghost"
-                            disabled={busyId === member.id}
-                            onClick={() => handleRemove(member)}
-                            className="text-red-400 hover:bg-red-500/15 hover:text-red-300 h-8 px-2 text-xs"
-                          >
-                            <UserMinus className="size-3.5 mr-1" />
-                            Rimuovi
-                          </Button>
-                        )}
+            {/* Riepilogo stato di tutte le squadre */}
+            <Card className="bg-[#17212B] border-[#242F3D] py-0 gap-0 overflow-hidden shadow-none">
+              <CardHeader className="px-4 py-3 border-b border-[#242F3D]/60">
+                <CardTitle className="flex items-center gap-2 text-sm font-semibold">
+                  <Users className="size-4 text-[#2AABEE]" />
+                  Stato squadre
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="p-0">
+                {teams.map((t) => {
+                  const complete = t.memberIds.length === t.targetSize;
+                  return (
+                    <div
+                      key={t.id}
+                      className="flex items-center justify-between py-2.5 px-3 border-b border-[#242F3D]/60 last:border-b-0"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium text-[#F5F5F5] truncate">
+                          {t.name}
+                        </p>
+                        <p className="text-[11px] text-[#7F91A4] truncate">
+                          Capo: {t.captainName}
+                        </p>
                       </div>
+                      <Badge
+                        className={cn(
+                          "font-mono text-xs shrink-0 tabular-nums",
+                          complete
+                            ? "bg-[#4DCD5E]/15 text-[#4DCD5E] border-[#4DCD5E]/30"
+                            : "bg-[#1E2C3A] text-[#F5F5F5] border-[#242F3D]"
+                        )}
+                      >
+                        {t.memberIds.length}/{t.targetSize}
+                      </Badge>
                     </div>
                   );
                 })}
-              </div>
+              </CardContent>
+            </Card>
 
-              {/* Pulsante Invita (solo Capo) */}
-              {isCaptain && (
-                <Button
-                  type="button"
-                  disabled={isFull}
-                  onClick={() => setInviteOpen(true)}
-                  className="mt-1 w-full h-11 rounded-xl bg-[#00a884] text-[#0b141a] hover:bg-[#00c49a] font-semibold disabled:opacity-50"
-                >
-                  <UserPlus className="size-4 mr-2" />
-                  {isFull ? "Squadra al completo" : "+ Invita giocatore"}
-                </Button>
-              )}
-            </CardContent>
-          </Card>
-        ) : (
-          <Card className="bg-[#111b21] border-[#2a3942] py-6">
-            <CardContent className="px-4 flex flex-col items-center text-center gap-2">
-              <div className="flex size-12 items-center justify-center rounded-full bg-[#202c33] text-[#00a884]">
-                <Clock className="size-6" />
-              </div>
-              <h2 className="text-base font-bold text-[#e9edef]">
-                In attesa di invito
-              </h2>
-              <p className="text-xs text-[#8696a0] max-w-xs">
-                Scrivi in Chat Generale per farti riconoscere dal tuo Capo
-                squadra. Quando riceverai un invito, apparirà subito qui.
-              </p>
-            </CardContent>
-          </Card>
-        )}
-
-        {/* Riepilogo stato di tutte le squadre */}
-        <Card className="bg-[#111b21] border-[#2a3942] py-4 gap-3">
-          <CardHeader className="px-4 pb-0">
-            <CardTitle className="flex items-center gap-2 text-sm font-semibold">
-              <Users className="size-4 text-[#00a884]" />
-              Stato squadre
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="px-4 flex flex-col gap-2">
-            {teams.map((t) => {
-              const complete = t.memberIds.length === t.targetSize;
-              return (
-                <div
-                  key={t.id}
-                  className="flex items-center justify-between rounded-xl bg-[#202c33] px-3 py-2"
-                >
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium text-[#e9edef] truncate">
-                      {t.name}
+            {/* Modale Invita Giocatore (solo Capo) */}
+            <Dialog open={inviteOpen} onOpenChange={setInviteOpen}>
+              <DialogContent className="bg-[#1E2C3A] border-[#2AABEE]/40 text-[#F5F5F5] max-w-[92vw] sm:max-w-sm rounded-2xl shadow-none">
+                <DialogHeader>
+                  <DialogTitle className="text-base font-semibold">
+                    Invita in {myTeam?.name}
+                  </DialogTitle>
+                  <DialogDescription className="text-xs text-[#7F91A4]">
+                    I Capi squadra non possono essere invitati. Se un giocatore è
+                    già in un&apos;altra squadra, si sposterà solo se accetta.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="max-h-[55dvh] overflow-y-auto flex flex-col divide-y divide-[#242F3D]/60 pr-1">
+                  {invitablePlayers.length === 0 ? (
+                    <p className="py-4 text-center text-xs text-[#7F91A4]">
+                      Nessun giocatore disponibile da invitare.
                     </p>
-                    <p className="text-[11px] text-[#8696a0] truncate">
-                      Capo: {t.captainName}
-                    </p>
-                  </div>
-                  <Badge
-                    className={cn(
-                      "font-mono text-xs shrink-0",
-                      complete
-                        ? "bg-[#00a884]/20 text-[#00a884] border-[#00a884]/40"
-                        : "bg-[#2a3942] text-[#e9edef] border-[#3b4a54]"
-                    )}
-                  >
-                    {t.memberIds.length}/{t.targetSize}
-                  </Badge>
-                </div>
-              );
-            })}
-          </CardContent>
-        </Card>
+                  ) : (
+                    invitablePlayers.map((p) => {
+                      const otherTeam = p.currentTeamId
+                        ? teamsById.get(p.currentTeamId)
+                        : null;
+                      const alreadyInvitedByMe =
+                        p.pendingInvite?.teamId === myTeam?.id;
 
-        {/* Modale Invita Giocatore (solo Capo) */}
-        <Dialog open={inviteOpen} onOpenChange={setInviteOpen}>
-          <DialogContent className="bg-[#111b21] border-[#2a3942] text-[#e9edef] max-w-[92vw] sm:max-w-sm rounded-2xl">
-            <DialogHeader>
-              <DialogTitle className="text-base font-bold">
-                Invita in {myTeam?.name}
-              </DialogTitle>
-              <DialogDescription className="text-xs text-[#8696a0]">
-                I Capi squadra non possono essere invitati. Se un giocatore è già
-                in un&apos;altra squadra, si sposterà solo se accetta.
-              </DialogDescription>
-            </DialogHeader>
-            <div className="max-h-[55dvh] overflow-y-auto flex flex-col gap-2 pr-1">
-              {invitablePlayers.length === 0 ? (
-                <p className="py-4 text-center text-xs text-[#8696a0]">
-                  Nessun giocatore disponibile da invitare.
-                </p>
-              ) : (
-                invitablePlayers.map((p) => {
-                  const otherTeam = p.currentTeamId
-                    ? teamsById.get(p.currentTeamId)
-                    : null;
-                  const alreadyInvitedByMe =
-                    p.pendingInvite?.teamId === myTeam?.id;
-
-                  return (
-                    <div
-                      key={p.id}
-                      className="flex items-center justify-between gap-2 rounded-xl bg-[#202c33] px-3 py-2"
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <Avatar className="size-8 shrink-0">
-                          <AvatarFallback
+                      return (
+                        <div
+                          key={p.id}
+                          className="flex items-center justify-between gap-2 py-2.5"
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <Avatar className="size-8 shrink-0">
+                              <AvatarFallback
+                                style={getAvatarStyle(p.id)}
+                                className="text-xs font-bold"
+                              >
+                                {getInitials(p.nickname)}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div className="min-w-0">
+                              <p className="truncate text-sm font-medium">
+                                {p.nickname}
+                              </p>
+                              <p className="truncate text-[11px] text-[#7F91A4]">
+                                {alreadyInvitedByMe
+                                  ? "Invito già inviato"
+                                  : otherTeam
+                                    ? `In ${otherTeam.name}`
+                                    : "Senza squadra"}
+                              </p>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            disabled={busyId === p.id || alreadyInvitedByMe}
+                            onClick={() => handleInvite(p)}
                             className={cn(
-                              "text-xs font-bold",
-                              getAvatarColor(p.id)
+                              "rounded-full px-3 py-1.5 text-xs font-semibold shrink-0 disabled:opacity-45 transition-colors",
+                              alreadyInvitedByMe
+                                ? "bg-[#17212B] text-[#7F91A4] border border-[#242F3D]"
+                                : "bg-[#2AABEE] text-white hover:bg-[#229ED9]"
                             )}
                           >
-                            {getInitials(p.nickname)}
-                          </AvatarFallback>
-                        </Avatar>
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-medium">
-                            {p.nickname}
-                          </p>
-                          <p className="truncate text-[11px] text-[#8696a0]">
-                            {alreadyInvitedByMe
-                              ? "Invito già inviato"
-                              : otherTeam
-                                ? `In ${otherTeam.name}`
-                                : "Senza squadra"}
-                          </p>
+                            {alreadyInvitedByMe ? "Inviato" : "+ Invita"}
+                          </button>
                         </div>
-                      </div>
-                      <Button
-                        type="button"
-                        size="sm"
-                        disabled={busyId === p.id || alreadyInvitedByMe}
-                        onClick={() => handleInvite(p)}
-                        className="h-8 bg-[#00a884] text-[#0b141a] hover:bg-[#00c49a] font-semibold shrink-0 disabled:opacity-50"
-                      >
-                        {alreadyInvitedByMe ? "Inviato" : "Invita"}
-                      </Button>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-          </DialogContent>
-        </Dialog>
+                      );
+                    })
+                  )}
+                </div>
+              </DialogContent>
+            </Dialog>
           </div>
         </ScrollArea>
       )}

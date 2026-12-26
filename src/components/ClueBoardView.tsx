@@ -1,15 +1,14 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Search, UserPlus, Check, Crown, Send, X } from "lucide-react";
+import { Search, Check, Crown, Send, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { getAvatarColor, getInitials } from "@/lib/avatar";
+import { getAvatarStyle, getInitials } from "@/lib/avatar";
 import { sendInvite, updatePlayerClue } from "@/lib/gameLogic";
 import type { PlayerDoc, TeamDoc } from "@/types/game";
 import { cn } from "@/lib/utils";
@@ -38,7 +37,6 @@ export function ClueBoardView({
 
   const hasPublishedClue = Boolean(currentPlayer.clue?.trim());
 
-  // Sincronizza l'input quando l'indizio viene resettato (es. nuova partita)
   useEffect(() => {
     if (!currentPlayer.clue) {
       setClueInput("");
@@ -66,7 +64,6 @@ export function ClueBoardView({
       ? players.filter((p) => p.nickname.toLowerCase().includes(q))
       : players;
 
-    // La propria card sempre per prima per trovarsi subito
     return [...filtered].sort((a, b) => {
       if (a.id === currentPlayer.id) return -1;
       if (b.id === currentPlayer.id) return 1;
@@ -117,8 +114,8 @@ export function ClueBoardView({
 
   return (
     <div className="flex flex-1 min-h-0 flex-col">
-      {/* Barra fissa in alto: proprio indizio + filtro ricerca */}
-      <div className="shrink-0 border-b border-[#2a3942] bg-[#111b21] px-3 py-2.5 flex flex-col gap-2">
+      {/* Barra fissa stile "Messaggio Fissato" Telegram */}
+      <div className="shrink-0 border-b border-[#242F3D] bg-[#17212B] p-3 flex flex-col gap-2">
         <form onSubmit={handleSubmitClue} className="flex flex-col gap-1.5">
           <div className="flex items-center gap-2">
             <Input
@@ -128,31 +125,31 @@ export function ClueBoardView({
               }
               onFocus={() => onInputFocusChange?.(true)}
               onBlur={() => onInputFocusChange?.(false)}
-              placeholder="Scrivi il tuo indizio (senza dire la parola)…"
+              placeholder="Il tuo indizio (max 80 caratteri)…"
               maxLength={MAX_CLUE_LENGTH}
-              className="flex-1 h-11 rounded-xl bg-[#202c33] border-[#2a3942] text-base text-[#e9edef] placeholder:text-[#8696a0] focus-visible:ring-[#00a884]"
+              className="flex-1 h-10 rounded-full bg-[#0E1621] border-[#242F3D] px-4 text-base text-[#F5F5F5] placeholder:text-[#7F91A4] focus-visible:ring-[#2AABEE]"
             />
             <Button
               type="submit"
               disabled={!clueInput.trim() || saving}
               onMouseDown={(e) => e.preventDefault()}
-              className="h-11 shrink-0 rounded-xl bg-[#00a884] text-[#0b141a] hover:bg-[#00c49a] font-bold px-3.5 disabled:opacity-45"
+              className="h-10 shrink-0 rounded-full bg-[#2AABEE] text-white hover:bg-[#229ED9] font-semibold px-3.5 disabled:opacity-45"
             >
-              <Send className="size-4 mr-1.5" />
+              <Send className="size-3.5 mr-1.5" />
               {hasPublishedClue ? "Aggiorna" : "Pubblica"}
             </Button>
           </div>
-          <div className="flex items-center justify-between px-0.5 text-[11px] text-[#8696a0]">
+          <div className="flex items-center justify-between px-1 text-[11px] text-[#7F91A4] tabular-nums">
             <span>
               Indizi pubblicati:{" "}
-              <strong className="text-[#e9edef]">
+              <strong className="text-[#F5F5F5]">
                 {publishedCount}/{players.length}
               </strong>
             </span>
             <span
               className={cn(
                 "font-mono",
-                clueInput.length >= MAX_CLUE_LENGTH && "text-amber-400 font-semibold"
+                clueInput.length >= MAX_CLUE_LENGTH && "text-[#F5B041] font-semibold"
               )}
             >
               {clueInput.length}/{MAX_CLUE_LENGTH}
@@ -162,21 +159,21 @@ export function ClueBoardView({
 
         {showSearch && (
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 size-4 text-[#8696a0]" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 size-4 text-[#7F91A4]" />
             <Input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onFocus={() => onInputFocusChange?.(true)}
               onBlur={() => onInputFocusChange?.(false)}
               placeholder="Cerca giocatore per nome…"
-              className="h-10 rounded-xl bg-[#202c33] border-[#2a3942] pl-9 pr-9 text-base text-[#e9edef] placeholder:text-[#8696a0] focus-visible:ring-[#00a884]"
+              className="h-10 rounded-full bg-[#0E1621] border-[#242F3D] pl-9 pr-9 text-base text-[#F5F5F5] placeholder:text-[#7F91A4] focus-visible:ring-[#2AABEE]"
             />
             {searchQuery && (
               <button
                 type="button"
                 aria-label="Cancella ricerca"
                 onClick={() => setSearchQuery("")}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8696a0] hover:text-[#e9edef]"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#7F91A4] hover:text-[#F5F5F5]"
               >
                 <X className="size-4" />
               </button>
@@ -186,10 +183,10 @@ export function ClueBoardView({
       </div>
 
       {/* Bacheca scorrevole */}
-      <ScrollArea className="chat-wallpaper flex-1 min-h-0">
+      <ScrollArea className="chat-wallpaper flex-1 min-h-0 overscroll-contain">
         <div className="mx-auto w-full max-w-2xl p-3 pb-6">
           {orderedPlayers.length === 0 ? (
-            <div className="mx-auto mt-6 max-w-xs rounded-xl bg-[#182229] px-4 py-3 text-center text-xs text-[#8696a0]">
+            <div className="mx-auto mt-6 max-w-xs rounded-full bg-[#182533]/80 px-4 py-2 text-center text-xs text-[#7F91A4]">
               Nessun giocatore trovato con &ldquo;{searchQuery}&rdquo;.
             </div>
           ) : (
@@ -204,97 +201,88 @@ export function ClueBoardView({
                   isCaptain && !isMe && !p.isCaptain && !inMyTeam;
 
                 return (
-                  <Card
+                  <div
                     key={p.id}
                     className={cn(
-                      "py-3 gap-2 border transition-colors",
+                      "rounded-xl border p-3 flex flex-col gap-2 transition-colors",
                       isMe
-                        ? "bg-[#005c4b]/30 border-[#00a884]/70"
-                        : "bg-[#111b21]/95 border-[#2a3942]"
+                        ? "bg-[#2B5278]/35 border-[#2AABEE]/70"
+                        : "bg-[#17212B] border-[#242F3D]"
                     )}
                   >
-                    <CardContent className="px-3 flex flex-col gap-2">
-                      {/* Intestazione card */}
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <Avatar className="size-8 shrink-0">
-                            <AvatarFallback
-                              className={cn(
-                                "text-xs font-bold",
-                                getAvatarColor(p.id)
-                              )}
-                            >
-                              {getInitials(p.nickname)}
-                            </AvatarFallback>
-                          </Avatar>
-                          <div className="min-w-0">
-                            <p className="truncate text-sm font-semibold text-[#e9edef] leading-tight">
-                              {p.nickname}
-                              {isMe && (
-                                <span className="ml-1 text-[11px] font-normal text-[#00a884]">
-                                  (tu)
-                                </span>
-                              )}
-                            </p>
-                            {p.isCaptain && (
-                              <p className="flex items-center gap-0.5 text-[10px] font-semibold text-amber-400">
-                                <Crown className="size-2.5" /> Capo
-                              </p>
-                            )}
-                          </div>
-                        </div>
-
-                        {canInvite && (
-                          <Button
-                            type="button"
-                            size="sm"
-                            disabled={
-                              isMyTeamFull ||
-                              alreadyInvitedByMe ||
-                              invitingId === p.id
-                            }
-                            onClick={() => handleQuickInvite(p)}
-                            className={cn(
-                              "h-7 rounded-lg px-2.5 text-xs font-semibold shrink-0",
-                              alreadyInvitedByMe
-                                ? "bg-[#202c33] text-[#8696a0] border border-[#2a3942]"
-                                : "bg-[#00a884] text-[#0b141a] hover:bg-[#00c49a]"
-                            )}
+                    {/* Intestazione card */}
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <Avatar className="size-9 shrink-0">
+                          <AvatarFallback
+                            style={getAvatarStyle(p.id)}
+                            className="text-xs font-bold"
                           >
-                            {alreadyInvitedByMe ? (
-                              <>
-                                <Check className="size-3 mr-1" />
-                                Invitato
-                              </>
-                            ) : (
-                              <>
-                                <UserPlus className="size-3 mr-1" />
-                                + Invita
-                              </>
+                            {getInitials(p.nickname)}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="min-w-0">
+                          <p className="truncate text-[13px] font-semibold text-[#F5F5F5] leading-tight">
+                            {p.nickname}
+                            {isMe && (
+                              <span className="ml-1 text-[11px] font-normal text-[#2AABEE]">
+                                (tu)
+                              </span>
                             )}
-                          </Button>
-                        )}
-
-                        {isCaptain && !isMe && inMyTeam && (
-                          <Badge className="bg-[#00a884]/15 text-[#00a884] border-[#00a884]/30 text-[10px] shrink-0">
-                            In squadra
-                          </Badge>
-                        )}
+                          </p>
+                          {p.isCaptain && (
+                            <p className="flex items-center gap-0.5 text-[11px] font-semibold text-[#F5B041]">
+                              <Crown className="size-3" /> Capo
+                            </p>
+                          )}
+                        </div>
                       </div>
 
-                      {/* Corpo indizio */}
-                      <div
-                        className={cn(
-                          "rounded-lg px-2.5 py-2 text-sm leading-snug break-words",
-                          clueText
-                            ? "bg-[#202c33] text-[#e9edef] font-medium"
-                            : "bg-[#182229] text-[#8696a0] italic text-xs"
-                        )}
-                      >
-                        {clueText || "Nessun indizio ancora..."}
-                      </div>
-                    </CardContent>
-                  </Card>
+                      {canInvite && (
+                        <button
+                          type="button"
+                          disabled={
+                            isMyTeamFull ||
+                            alreadyInvitedByMe ||
+                            invitingId === p.id
+                          }
+                          onClick={() => handleQuickInvite(p)}
+                          className={cn(
+                            "rounded-full px-2.5 py-1 text-xs font-semibold shrink-0 transition-colors disabled:opacity-45",
+                            alreadyInvitedByMe
+                              ? "bg-[#1E2C3A] text-[#7F91A4] border border-[#242F3D]"
+                              : "bg-[#2AABEE]/15 text-[#2AABEE] hover:bg-[#2AABEE]/25"
+                          )}
+                        >
+                          {alreadyInvitedByMe ? (
+                            <span className="inline-flex items-center gap-1">
+                              <Check className="size-3" /> Invitato
+                            </span>
+                          ) : (
+                            "+ Invita"
+                          )}
+                        </button>
+                      )}
+
+                      {isCaptain && !isMe && inMyTeam && (
+                        <Badge className="bg-[#4DCD5E]/15 text-[#4DCD5E] border-[#4DCD5E]/30 text-[10px] shrink-0">
+                          In squadra
+                        </Badge>
+                      )}
+                    </div>
+
+                    {/* Corpo indizio */}
+                    <p
+                      className={cn(
+                        "leading-[1.35] break-words",
+                        clueText
+                          ? "text-[15px] text-[#F5F5F5]"
+                          : "text-[13px] text-[#7F91A4] italic"
+                      )}
+                    >
+                      {clueText || "Nessun indizio ancora..."}
+                    </p>
+                  </div>
                 );
               })}
             </div>

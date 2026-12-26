@@ -37,24 +37,24 @@
 
 :root,
 .dark {
-  --background: #0b141a;
-  --foreground: #e9edef;
-  --card: #111b21;
-  --card-foreground: #e9edef;
-  --popover: #202c33;
-  --popover-foreground: #e9edef;
-  --primary: #00a884;
-  --primary-foreground: #0b141a;
-  --secondary: #202c33;
-  --secondary-foreground: #e9edef;
-  --muted: #1f2c34;
-  --muted-foreground: #8696a0;
-  --accent: #2a3942;
-  --accent-foreground: #e9edef;
-  --destructive: #ef4444;
-  --border: #2a3942;
-  --input: #2a3942;
-  --ring: #00a884;
+  --background: #0E1621;
+  --foreground: #F5F5F5;
+  --card: #17212B;
+  --card-foreground: #F5F5F5;
+  --popover: #1E2C3A;
+  --popover-foreground: #F5F5F5;
+  --primary: #2AABEE;
+  --primary-foreground: #FFFFFF;
+  --secondary: #182533;
+  --secondary-foreground: #F5F5F5;
+  --muted: #182533;
+  --muted-foreground: #7F91A4;
+  --accent: #1E2C3A;
+  --accent-foreground: #F5F5F5;
+  --destructive: #E53935;
+  --border: #242F3D;
+  --input: #242F3D;
+  --ring: #2AABEE;
   --radius: 0.75rem;
 }
 
@@ -72,12 +72,12 @@
 }
 
 .chat-wallpaper {
-  background-color: #0b141a;
+  background-color: #0E1621;
   background-image:
-    radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    radial-gradient(rgba(0, 168, 132, 0.035) 1px, transparent 1px);
-  background-size: 24px 24px;
-  background-position: 0 0, 12px 12px;
+    radial-gradient(rgba(42, 171, 238, 0.03) 1px, transparent 1px),
+    radial-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+  background-size: 26px 26px;
+  background-position: 0 0, 13px 13px;
 }
 
 .no-select {

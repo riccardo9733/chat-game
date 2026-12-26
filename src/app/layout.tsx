@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Incognito Chat",
-  description: "Party game cooperativo a squadre segrete stile WhatsApp",
+  description: "Party game cooperativo a squadre segrete stile Telegram",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#075e54",
+  themeColor: "#17212B",
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
@@ -40,7 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="it"
       className={`${geistSans.variable} ${geistMono.variable} dark h-full antialiased`}
     >
-      <body className="min-h-[100dvh] bg-[#0b141a] text-[#e9edef] flex flex-col overflow-x-hidden">
+      <body className="min-h-[100dvh] bg-[#0E1621] text-[#F5F5F5] flex flex-col overflow-x-hidden">
         {children}
         <Toaster position="top-center" richColors closeButton />
       </body>

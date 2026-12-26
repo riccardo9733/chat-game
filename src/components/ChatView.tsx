@@ -5,7 +5,7 @@ import { Send } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { getSenderTextColor } from "@/lib/avatar";
+import { getPlayerHexColor } from "@/lib/avatar";
 import { sendChatMessage } from "@/lib/gameLogic";
 import type { MessageDoc } from "@/types/game";
 import { cn } from "@/lib/utils";
@@ -32,10 +32,10 @@ function renderMessageText(text: string, currentPlayerName: string) {
         <span
           key={idx}
           className={cn(
-            "font-semibold rounded px-0.5",
+            "font-semibold rounded px-1",
             isMe
-              ? "bg-amber-400/25 text-amber-200"
-              : "text-sky-300"
+              ? "bg-[#F5B041]/20 text-[#F5B041]"
+              : "bg-[#2AABEE]/15 text-[#64B5F6]"
           )}
         >
           {part}
@@ -77,7 +77,11 @@ export function ChatView({
 
   const handleMention = (senderName: string) => {
     const tag = `@${senderName} `;
-    setText((prev) => (prev.includes(tag) ? prev : `${prev}${prev && !prev.endsWith(" ") ? " " : ""}${tag}`));
+    setText((prev) =>
+      prev.includes(tag)
+        ? prev
+        : `${prev}${prev && !prev.endsWith(" ") ? " " : ""}${tag}`
+    );
     inputRef.current?.focus();
   };
 
@@ -106,16 +110,15 @@ export function ChatView({
   return (
     <div className="flex flex-1 min-h-0 flex-col">
       {/* Area messaggi scrollabile */}
-      <div className="chat-wallpaper flex-1 min-h-0 overflow-y-auto px-3 py-3 space-y-2">
+      <div className="chat-wallpaper flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 py-3 space-y-1.5">
         {messages.length === 0 ? (
-          <div className="mx-auto mt-6 max-w-xs rounded-xl bg-[#182229] px-4 py-3 text-center text-xs text-[#8696a0] shadow">
+          <div className="mx-auto mt-6 max-w-xs rounded-full bg-[#182533]/80 px-4 py-2 text-center text-xs text-[#7F91A4]">
             {emptyMessage ? (
               emptyMessage
             ) : (
               <>
-                Scrivi un indizio sulla tua parola segreta — senza dirla! Tocca
-                il nome di un giocatore per menzionarlo con{" "}
-                <span className="font-semibold text-[#00a884]">@Nome</span>.
+                Scrivi un indizio senza dire la parola. Tocca un nome per{" "}
+                <span className="font-semibold text-[#64B5F6]">@menzionare</span>.
               </>
             )}
           </div>
@@ -132,30 +135,28 @@ export function ChatView({
               >
                 <div
                   className={cn(
-                    "max-w-[82%] rounded-2xl px-3 py-2 shadow-sm break-words",
+                    "max-w-[82%] px-3 py-1.5 break-words",
                     isMine
-                      ? "bg-[#005c4b] text-[#e9edef] rounded-tr-sm"
-                      : "bg-[#202c33] text-[#e9edef] rounded-tl-sm"
+                      ? "ml-auto rounded-2xl rounded-br-sm bg-[#2B5278] text-[#F5F5F5]"
+                      : "mr-auto rounded-2xl rounded-bl-sm bg-[#182533] text-[#F5F5F5]"
                   )}
                 >
                   {!isMine && (
                     <button
                       type="button"
                       onClick={() => handleMention(msg.senderName)}
-                      className={cn(
-                        "mb-0.5 block text-left text-xs font-bold hover:underline",
-                        getSenderTextColor(msg.senderId)
-                      )}
+                      style={{ color: getPlayerHexColor(msg.senderId) }}
+                      className="mb-0.5 block text-left text-[13px] font-semibold leading-tight hover:underline"
                     >
                       {msg.senderName}
                     </button>
                   )}
-                  <p className="text-[15px] leading-snug whitespace-pre-wrap">
+                  <p className="text-[15px] leading-[1.35] whitespace-pre-wrap">
                     {renderMessageText(msg.text, currentPlayerName)}
+                    <span className="float-right ml-2 mt-1 text-[11px] leading-none text-[#7F91A4]/90 tabular-nums">
+                      {formatMessageTime(msg.createdAt)}
+                    </span>
                   </p>
-                  <div className="mt-0.5 text-right text-[10px] text-[#e9edef]/55">
-                    {formatMessageTime(msg.createdAt)}
-                  </div>
                 </div>
               </div>
             );
@@ -164,10 +165,10 @@ export function ChatView({
         <div ref={bottomRef} />
       </div>
 
-      {/* Barra input fissa */}
+      {/* Composer stile Telegram */}
       <form
         onSubmit={handleSend}
-        className="shrink-0 flex items-center gap-2 border-t border-[#2a3942] bg-[#202c33] px-3 py-2"
+        className="shrink-0 flex items-center gap-2 border-t border-[#242F3D] bg-[#17212B] px-3 py-2"
       >
         <Input
           ref={inputRef}
@@ -177,7 +178,7 @@ export function ChatView({
           onBlur={() => onInputFocusChange?.(false)}
           placeholder={placeholder}
           maxLength={240}
-          className="flex-1 h-11 rounded-full bg-[#2a3942] border-transparent text-base text-[#e9edef] placeholder:text-[#8696a0] px-4 focus-visible:ring-[#00a884]"
+          className="flex-1 h-10 rounded-full bg-[#0E1621] border-[#242F3D] text-base text-[#F5F5F5] placeholder:text-[#7F91A4] px-4 focus-visible:ring-[#2AABEE]"
         />
         <Button
           type="submit"
@@ -185,9 +186,9 @@ export function ChatView({
           disabled={!text.trim() || sending}
           onMouseDown={(e) => e.preventDefault()}
           aria-label="Invia messaggio"
-          className="size-11 shrink-0 rounded-full bg-[#00a884] text-[#0b141a] hover:bg-[#00c49a] disabled:opacity-40"
+          className="size-10 shrink-0 rounded-full bg-[#2AABEE] text-white hover:bg-[#229ED9] disabled:opacity-40"
         >
-          <Send className="size-5" />
+          <Send className="size-4" />
         </Button>
       </form>
     </div>

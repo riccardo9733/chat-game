@@ -93,7 +93,6 @@ function RoomPageContent() {
     };
   }, []);
 
-  // Sottoscrizioni real-time Firestore
   useEffect(() => {
     if (roomCode.length !== 6) {
       setNotFound(true);
@@ -166,7 +165,6 @@ function RoomPageContent() {
     };
   }, [roomCode]);
 
-  // Countdown live + passaggio automatico a LOST allo scadere
   useEffect(() => {
     if (!room || room.status !== "PLAYING" || !room.endsAt) {
       timeoutTriggeredRef.current = false;
@@ -190,7 +188,6 @@ function RoomPageContent() {
     return () => clearInterval(interval);
   }, [room, playerId, roomCode]);
 
-  // Notifica toast quando la verifica fallisce
   useEffect(() => {
     if (!room || room.status !== "PLAYING") {
       prevErrorCountRef.current = null;
@@ -244,8 +241,8 @@ function RoomPageContent() {
 
   if (loading) {
     return (
-      <div className="flex h-[100dvh] flex-col items-center justify-center gap-3 bg-[#0b141a] text-[#8696a0]">
-        <Loader2 className="size-8 animate-spin text-[#00a884]" />
+      <div className="flex h-[100dvh] flex-col items-center justify-center gap-3 bg-[#0E1621] text-[#7F91A4]">
+        <Loader2 className="size-8 animate-spin text-[#2AABEE]" />
         <p className="text-sm">Connessione alla stanza {roomCode}…</p>
       </div>
     );
@@ -253,20 +250,20 @@ function RoomPageContent() {
 
   if (notFound || !room) {
     return (
-      <div className="flex h-[100dvh] flex-col items-center justify-center gap-4 bg-[#0b141a] p-4 text-center">
-        <AlertTriangle className="size-10 text-amber-400" />
+      <div className="flex h-[100dvh] flex-col items-center justify-center gap-4 bg-[#0E1621] p-4 text-center">
+        <AlertTriangle className="size-10 text-[#F5B041]" />
         <div>
-          <h1 className="text-lg font-bold text-[#e9edef]">
+          <h1 className="text-lg font-semibold text-[#F5F5F5]">
             Stanza non trovata
           </h1>
-          <p className="mt-1 text-sm text-[#8696a0]">
+          <p className="mt-1 text-sm text-[#7F91A4]">
             Il codice <span className="font-mono font-semibold">{roomCode}</span>{" "}
             non esiste o è stato eliminato.
           </p>
         </div>
         <Button
           onClick={() => router.push("/")}
-          className="bg-[#00a884] text-[#0b141a] hover:bg-[#00c49a] font-semibold"
+          className="bg-[#2AABEE] text-white hover:bg-[#229ED9] font-semibold"
         >
           <ArrowLeft className="size-4 mr-2" />
           Torna alla Home
@@ -275,26 +272,25 @@ function RoomPageContent() {
     );
   }
 
-  // Se il giocatore apre direttamente il link /room/123456 senza essere ancora registrato
   if (!currentPlayer) {
     return (
       <div className="chat-wallpaper flex h-[100dvh] items-center justify-center p-4">
-        <Card className="w-full max-w-sm bg-[#111b21] border-[#2a3942] py-5">
+        <Card className="w-full max-w-sm bg-[#17212B] border-[#242F3D] py-5 shadow-none">
           <CardHeader className="px-5 pb-2">
-            <CardTitle className="text-base font-bold text-[#e9edef]">
+            <CardTitle className="text-base font-semibold text-[#F5F5F5]">
               Entra nella stanza {roomCode}
             </CardTitle>
           </CardHeader>
           <CardContent className="px-5">
             {room.status !== "LOBBY" ? (
               <div className="flex flex-col gap-3 text-center">
-                <p className="text-sm text-[#8696a0]">
+                <p className="text-sm text-[#7F91A4]">
                   Questa partita è già in corso. Torna alla Home per crearne una
                   nuova.
                 </p>
                 <Button
                   onClick={() => router.push("/")}
-                  className="bg-[#00a884] text-[#0b141a] hover:bg-[#00c49a] font-semibold"
+                  className="bg-[#2AABEE] text-white hover:bg-[#229ED9] font-semibold"
                 >
                   Torna alla Home
                 </Button>
@@ -306,12 +302,12 @@ function RoomPageContent() {
                   onChange={(e) => setNicknameDraft(e.target.value)}
                   placeholder="Il tuo nickname"
                   maxLength={20}
-                  className="h-12 rounded-xl bg-[#202c33] border-[#2a3942] text-base text-[#e9edef]"
+                  className="h-12 rounded-xl bg-[#0E1621] border-[#242F3D] text-base text-[#F5F5F5] focus-visible:ring-[#2AABEE]"
                 />
                 <Button
                   type="submit"
                   disabled={joining}
-                  className="h-11 rounded-xl bg-[#00a884] text-[#0b141a] hover:bg-[#00c49a] font-bold"
+                  className="h-11 rounded-xl bg-[#2AABEE] text-white hover:bg-[#229ED9] font-semibold"
                 >
                   {joining ? "Entro…" : "Entra ora"}
                 </Button>
@@ -323,7 +319,6 @@ function RoomPageContent() {
     );
   }
 
-  // LOBBY
   if (room.status === "LOBBY") {
     return (
       <LobbyView
@@ -335,7 +330,6 @@ function RoomPageContent() {
     );
   }
 
-  // FINE PARTITA
   if (
     room.status === "WON" ||
     room.status === "WON_TEAMS" ||
@@ -353,49 +347,36 @@ function RoomPageContent() {
     );
   }
 
-  // FASE DI GIOCO (PLAYING)
-  const lowTime = remainingMs <= 60_000;
+  // FASE DI GIOCO (PLAYING) — Header compatto h-14 stile Telegram Night
+  const lowTime = remainingMs < 30_000;
   const effectiveMode = getRoomMode(room);
   const isLiveMode = effectiveMode === "live";
   const generalMessages = messages.filter((m) => !m.teamId);
   const teamMessages = messages.filter((m) => Boolean(m.teamId));
+  const allReady = readyTeamsCount === teams.length && teams.length > 0;
 
   return (
     <div
       style={viewportStyle}
-      className="fixed inset-x-0 top-0 h-[100dvh] flex flex-col bg-[#0b141a] text-[#e9edef] overflow-hidden"
+      className="fixed inset-x-0 top-0 h-[100dvh] flex flex-col bg-[#0E1621] text-[#F5F5F5] overflow-hidden"
     >
-      {/* Header fisso */}
-      <header className="shrink-0 bg-[#202c33] border-b border-[#2a3942] px-3 pt-2.5 pb-2.5 flex flex-col gap-2">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Badge
-              className={cn(
-                "font-mono text-sm font-bold px-2.5 py-1 gap-1.5",
-                lowTime
-                  ? "bg-red-500/20 text-red-300 border-red-500/40 animate-pulse"
-                  : "bg-[#111b21] text-[#e9edef] border-[#2a3942]"
-              )}
-            >
-              <Clock className="size-3.5" />
-              {formatCountdown(remainingMs)}
-            </Badge>
-            <span className="text-xs text-[#8696a0] font-mono">
-              #{roomCode}
-            </span>
-          </div>
-
-          <Badge
+      {/* Header fisso singolo h-14: Timer | Parola (Occhio) | X/Y Pronte */}
+      <header className="shrink-0 h-14 bg-[#17212B] border-b border-[#242F3D] px-3 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5 min-w-0">
+          <Clock
             className={cn(
-              "text-xs font-semibold gap-1",
-              readyTeamsCount === teams.length && teams.length > 0
-                ? "bg-[#00a884]/20 text-[#00a884] border-[#00a884]/40"
-                : "bg-[#111b21] text-[#e9edef] border-[#2a3942]"
+              "size-4 shrink-0",
+              lowTime ? "text-[#E53935] animate-pulse" : "text-[#7F91A4]"
+            )}
+          />
+          <span
+            className={cn(
+              "font-mono text-base font-bold tabular-nums",
+              lowTime ? "text-[#E53935] animate-pulse" : "text-[#F5F5F5]"
             )}
           >
-            <Shield className="size-3" />
-            {readyTeamsCount}/{teams.length} pronte
-          </Badge>
+            {formatCountdown(remainingMs)}
+          </span>
         </div>
 
         <SecretWordButton
@@ -403,9 +384,21 @@ function RoomPageContent() {
           isCaptain={currentPlayer.isCaptain}
           isImpostor={Boolean(currentPlayer.isImpostor)}
         />
+
+        <Badge
+          className={cn(
+            "text-[11px] font-semibold gap-1 tabular-nums shrink-0",
+            allReady
+              ? "bg-[#4DCD5E]/15 text-[#4DCD5E] border-[#4DCD5E]/30"
+              : "bg-[#1E2C3A] text-[#F5F5F5] border-[#242F3D]"
+          )}
+        >
+          <Shield className="size-3" />
+          {readyTeamsCount}/{teams.length}
+        </Badge>
       </header>
 
-      {/* Tabs: Chat Generale | La Mia Squadra */}
+      {/* Tabs */}
       <Tabs
         value={activeTab}
         onValueChange={setActiveTab}
@@ -449,16 +442,16 @@ function RoomPageContent() {
           />
         </TabsContent>
 
-        {/* Bottom Tab Bar (nascosta mentre si digita in chat per non schiacciare lo schermo) */}
+        {/* Bottom Tab Bar h-14 (nascosta mentre si digita) */}
         <TabsList
           className={cn(
-            "shrink-0 grid grid-cols-2 w-full h-14 rounded-none border-t border-[#2a3942] bg-[#202c33] p-1 pb-[max(0.25rem,env(safe-area-inset-bottom))]",
+            "shrink-0 grid grid-cols-2 w-full h-14 rounded-none border-t border-[#242F3D] bg-[#17212B] p-1 pb-[max(0.25rem,env(safe-area-inset-bottom))]",
             isTyping && "hidden"
           )}
         >
           <TabsTrigger
             value="chat"
-            className="h-full rounded-xl gap-1.5 text-xs font-semibold data-[state=active]:bg-[#00a884]/15 data-[state=active]:text-[#00a884] text-[#8696a0]"
+            className="h-full rounded-xl gap-1.5 text-xs font-semibold data-[state=active]:bg-[#2AABEE]/15 data-[state=active]:text-[#2AABEE] text-[#7F91A4]"
           >
             {isLiveMode ? (
               <>
@@ -474,18 +467,17 @@ function RoomPageContent() {
           </TabsTrigger>
           <TabsTrigger
             value="team"
-            className="h-full rounded-xl gap-1.5 text-xs font-semibold data-[state=active]:bg-[#00a884]/15 data-[state=active]:text-[#00a884] text-[#8696a0] relative"
+            className="h-full rounded-xl gap-1.5 text-xs font-semibold data-[state=active]:bg-[#2AABEE]/15 data-[state=active]:text-[#2AABEE] text-[#7F91A4] relative"
           >
             <Shield className="size-4" />
             La Mia Squadra
-            {readyTeamsCount === teams.length && teams.length > 0 && (
-              <span className="size-2 rounded-full bg-[#00a884]" />
+            {allReady && (
+              <span className="size-2 rounded-full bg-[#4DCD5E]" />
             )}
           </TabsTrigger>
         </TabsList>
       </Tabs>
 
-      {/* Modale invito immediato */}
       <InviteModal
         roomCode={roomCode}
         playerId={currentPlayer.id}
@@ -500,8 +492,8 @@ export default function RoomPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex h-[100dvh] flex-col items-center justify-center gap-3 bg-[#0b141a] text-[#8696a0]">
-          <Loader2 className="size-8 animate-spin text-[#00a884]" />
+        <div className="flex h-[100dvh] flex-col items-center justify-center gap-3 bg-[#0E1621] text-[#7F91A4]">
+          <Loader2 className="size-8 animate-spin text-[#2AABEE]" />
           <p className="text-sm">Caricamento stanza…</p>
         </div>
       }

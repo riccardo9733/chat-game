@@ -1,11 +1,11 @@
 {
   "name": "Incognito Chat",
   "short_name": "Incognito",
-  "description": "Party game cooperativo a squadre segrete stile WhatsApp",
+  "description": "Party game cooperativo a squadre segrete stile Telegram",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0b141a",
-  "theme_color": "#075e54",
+  "background_color": "#0E1621",
+  "theme_color": "#17212B",
   "orientation": "portrait",
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },

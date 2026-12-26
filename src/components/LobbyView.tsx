@@ -20,7 +20,7 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "sonner";
-import { getAvatarColor, getInitials } from "@/lib/avatar";
+import { getAvatarStyle, getInitials } from "@/lib/avatar";
 import {
   getMaxImpostors,
   getRoomMode,
@@ -38,10 +38,10 @@ interface LobbyViewProps {
   currentPlayerId: string;
 }
 
-const DIFFICULTY_OPTIONS: { value: Difficulty; label: string; desc: string }[] = [
-  { value: "easy", label: "Facile", desc: "Parole ben distinte" },
-  { value: "medium", label: "Media", desc: "Categorie vicine" },
-  { value: "hard", label: "Difficile", desc: "Sinonimi sottili" },
+const DIFFICULTY_OPTIONS: { value: Difficulty; label: string }[] = [
+  { value: "easy", label: "Facile" },
+  { value: "medium", label: "Media" },
+  { value: "hard", label: "Difficile" },
 ];
 
 const TIMER_OPTIONS: { value: number; label: string }[] = [
@@ -50,11 +50,7 @@ const TIMER_OPTIONS: { value: number; label: string }[] = [
   { value: 600, label: "10 min" },
 ];
 
-const MODE_OPTIONS: {
-  value: GameMode;
-  label: string;
-  desc: string;
-}[] = [
+const MODE_OPTIONS: { value: GameMode; label: string; desc: string }[] = [
   {
     value: "live",
     label: "Dal Vivo (Bacheca)",
@@ -63,7 +59,7 @@ const MODE_OPTIONS: {
   {
     value: "chat",
     label: "Solo Chat",
-    desc: "Chat generale stile WhatsApp",
+    desc: "Chat generale stile Telegram",
   },
 ];
 
@@ -126,32 +122,34 @@ export function LobbyView({
   };
 
   return (
-    <div className="flex h-[100dvh] flex-col bg-[#0b141a] text-[#e9edef]">
+    <div className="flex h-[100dvh] flex-col bg-[#0E1621] text-[#F5F5F5]">
       {/* Header */}
-      <header className="shrink-0 bg-[#202c33] border-b border-[#2a3942] px-4 py-3 flex items-center justify-between">
+      <header className="shrink-0 h-14 bg-[#17212B] border-b border-[#242F3D] px-4 flex items-center justify-between">
         <div>
-          <p className="text-[11px] uppercase tracking-wider text-[#8696a0] font-medium">
+          <p className="text-[11px] uppercase tracking-wider text-[#7F91A4] font-medium leading-none">
             Incognito Chat · Lobby
           </p>
-          <h1 className="text-lg font-bold leading-tight">Stanza d&apos;attesa</h1>
+          <h1 className="text-lg font-semibold tracking-tight leading-tight mt-0.5">
+            Stanza d&apos;attesa
+          </h1>
         </div>
-        <Badge className="bg-[#00a884]/15 text-[#00a884] border-[#00a884]/30 gap-1">
+        <Badge className="bg-[#2AABEE]/15 text-[#2AABEE] border-[#2AABEE]/30 gap-1 tabular-nums">
           <Users className="size-3.5" />
           {players.length}
         </Badge>
       </header>
 
       {/* Main Content */}
-      <ScrollArea className="flex-1 min-h-0">
+      <ScrollArea className="flex-1 min-h-0 overscroll-contain">
         <div className="mx-auto flex w-full max-w-md flex-col gap-4 p-4 pb-8">
           {/* Codice Stanza */}
-          <Card className="bg-[#111b21] border-[#2a3942] py-4">
+          <Card className="bg-[#17212B] border-[#242F3D] py-4 shadow-none">
             <CardContent className="flex flex-col items-center gap-2 px-4">
-              <span className="text-xs uppercase tracking-widest text-[#8696a0]">
+              <span className="text-[11px] uppercase tracking-widest text-[#7F91A4]">
                 Codice stanza
               </span>
               <div className="flex items-center gap-3">
-                <span className="font-mono text-4xl font-extrabold tracking-[0.2em] text-[#00a884]">
+                <span className="font-mono text-3xl font-bold tracking-[0.2em] text-[#2AABEE] tabular-nums">
                   {roomCode}
                 </span>
                 <Button
@@ -160,34 +158,34 @@ export function LobbyView({
                   variant="outline"
                   onClick={handleCopy}
                   aria-label="Copia codice stanza"
-                  className="bg-[#202c33] border-[#2a3942] text-[#e9edef] hover:bg-[#2a3942]"
+                  className="bg-[#1E2C3A] border-[#242F3D] text-[#F5F5F5] hover:bg-[#242F3D]"
                 >
                   {copied ? (
-                    <Check className="size-4 text-[#00a884]" />
+                    <Check className="size-4 text-[#4DCD5E]" />
                   ) : (
                     <Copy className="size-4" />
                   )}
                 </Button>
               </div>
-              <p className="text-xs text-[#8696a0] text-center">
-                Condividi questo codice con gli altri giocatori per farli entrare.
+              <p className="text-xs text-[#7F91A4] text-center">
+                Condividi questo codice per far entrare gli altri giocatori.
               </p>
             </CardContent>
           </Card>
 
           {/* Pannello Host */}
           {isHost ? (
-            <Card className="bg-[#111b21] border-[#2a3942] py-4 gap-4">
+            <Card className="bg-[#17212B] border-[#242F3D] py-4 gap-4 shadow-none">
               <CardHeader className="px-4 pb-0">
-                <CardTitle className="flex items-center gap-2 text-sm font-semibold text-[#e9edef]">
-                  <Settings2 className="size-4 text-[#00a884]" />
+                <CardTitle className="flex items-center gap-2 text-sm font-semibold text-[#F5F5F5]">
+                  <Settings2 className="size-4 text-[#2AABEE]" />
                   Impostazioni partita (Host)
                 </CardTitle>
               </CardHeader>
               <CardContent className="px-4 flex flex-col gap-4">
                 {/* Modalità di gioco */}
                 <div className="flex flex-col gap-2">
-                  <span className="text-xs font-medium text-[#8696a0]">
+                  <span className="text-xs font-medium text-[#7F91A4]">
                     Modalità di gioco
                   </span>
                   <div className="grid grid-cols-1 gap-1.5">
@@ -201,8 +199,8 @@ export function LobbyView({
                           className={cn(
                             "flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left transition-colors",
                             active
-                              ? "border-[#00a884] bg-[#00a884]/15 text-[#e9edef]"
-                              : "border-[#2a3942] bg-[#202c33] text-[#8696a0] hover:text-[#e9edef]"
+                              ? "border-[#2AABEE] bg-[#2AABEE]/15 text-[#F5F5F5]"
+                              : "border-[#242F3D] bg-[#1E2C3A] text-[#7F91A4] hover:text-[#F5F5F5]"
                           )}
                         >
                           <div className="flex items-start gap-2.5 min-w-0">
@@ -210,14 +208,14 @@ export function LobbyView({
                               <ClipboardList
                                 className={cn(
                                   "size-4 shrink-0 mt-0.5",
-                                  active ? "text-[#00a884]" : "text-[#8696a0]"
+                                  active ? "text-[#2AABEE]" : "text-[#7F91A4]"
                                 )}
                               />
                             ) : (
                               <MessageCircle
                                 className={cn(
                                   "size-4 shrink-0 mt-0.5",
-                                  active ? "text-[#00a884]" : "text-[#8696a0]"
+                                  active ? "text-[#2AABEE]" : "text-[#7F91A4]"
                                 )}
                               />
                             )}
@@ -225,13 +223,13 @@ export function LobbyView({
                               <div className="text-sm font-semibold leading-tight">
                                 {opt.label}
                               </div>
-                              <div className="text-[11px] text-[#8696a0] mt-0.5">
+                              <div className="text-[11px] text-[#7F91A4] mt-0.5">
                                 {opt.desc}
                               </div>
                             </div>
                           </div>
                           {active && (
-                            <Check className="size-4 shrink-0 text-[#00a884]" />
+                            <Check className="size-4 shrink-0 text-[#2AABEE]" />
                           )}
                         </button>
                       );
@@ -241,11 +239,11 @@ export function LobbyView({
 
                 {/* Numero squadre */}
                 <div className="flex flex-col gap-2">
-                  <span className="text-xs font-medium text-[#8696a0]">
+                  <span className="text-xs font-medium text-[#7F91A4]">
                     Numero di squadre
                   </span>
                   {teamOptions.length === 0 ? (
-                    <p className="rounded-lg bg-[#202c33] px-3 py-2 text-xs text-amber-400">
+                    <p className="rounded-xl bg-[#1E2C3A] border border-[#242F3D] px-3 py-2 text-xs text-[#F5B041]">
                       Servono almeno 4 giocatori per scegliere le squadre.
                     </p>
                   ) : (
@@ -271,13 +269,13 @@ export function LobbyView({
                           className={cn(
                             "flex items-center justify-between rounded-xl border px-3 py-2 text-left text-sm transition-colors",
                             selectedTeamCount === option.teamCount
-                              ? "border-[#00a884] bg-[#00a884]/15 text-[#e9edef] font-semibold"
-                              : "border-[#2a3942] bg-[#202c33] text-[#8696a0] hover:text-[#e9edef]"
+                              ? "border-[#2AABEE] bg-[#2AABEE]/15 text-[#F5F5F5] font-semibold"
+                              : "border-[#242F3D] bg-[#1E2C3A] text-[#7F91A4] hover:text-[#F5F5F5]"
                           )}
                         >
                           <span>{option.label}</span>
                           {selectedTeamCount === option.teamCount && (
-                            <Check className="size-4 text-[#00a884]" />
+                            <Check className="size-4 text-[#2AABEE]" />
                           )}
                         </button>
                       ))}
@@ -288,10 +286,10 @@ export function LobbyView({
                 {/* Numero di Impostori */}
                 <div className="flex flex-col gap-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-[#8696a0] flex items-center gap-1">
+                    <span className="text-xs font-medium text-[#7F91A4] flex items-center gap-1">
                       <Skull className="size-3.5" /> Numero di Impostori
                     </span>
-                    <span className="text-[11px] font-mono text-[#8696a0]">
+                    <span className="text-[11px] font-mono text-[#7F91A4] tabular-nums">
                       max {maxImpostors}
                     </span>
                   </div>
@@ -305,16 +303,16 @@ export function LobbyView({
                           "min-w-11 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors",
                           currentImpostors === n
                             ? n === 0
-                              ? "border-[#00a884] bg-[#00a884]/15 text-[#e9edef]"
-                              : "border-red-500/70 bg-red-500/20 text-red-200"
-                            : "border-[#2a3942] bg-[#202c33] text-[#8696a0] hover:text-[#e9edef]"
+                              ? "border-[#2AABEE] bg-[#2AABEE]/15 text-[#F5F5F5]"
+                              : "border-[#E53935] bg-[#E53935]/20 text-[#F5F5F5]"
+                            : "border-[#242F3D] bg-[#1E2C3A] text-[#7F91A4] hover:text-[#F5F5F5]"
                         )}
                       >
-                        {n === 0 ? "0" : n}
+                        {n}
                       </button>
                     ))}
                   </div>
-                  <p className="text-[11px] text-[#8696a0]">
+                  <p className="text-[11px] text-[#7F91A4]">
                     {currentImpostors === 0
                       ? "Modalità 100% cooperativa: tutti hanno una parola."
                       : `${impostorLabel} senza parola che cercher${currentImpostors === 1 ? "à" : "anno"} di infiltrarsi nelle squadre.`}
@@ -323,7 +321,7 @@ export function LobbyView({
 
                 {/* Difficoltà */}
                 <div className="flex flex-col gap-2">
-                  <span className="text-xs font-medium text-[#8696a0] flex items-center gap-1">
+                  <span className="text-xs font-medium text-[#7F91A4] flex items-center gap-1">
                     <Sparkles className="size-3.5" /> Difficoltà parole
                   </span>
                   <div className="grid grid-cols-3 gap-1.5">
@@ -335,13 +333,13 @@ export function LobbyView({
                           handleConfigChange({ difficulty: opt.value })
                         }
                         className={cn(
-                          "rounded-xl border px-2 py-2 text-center transition-colors",
+                          "rounded-xl border px-2 py-2 text-center text-xs font-semibold transition-colors",
                           room.difficulty === opt.value
-                            ? "border-[#00a884] bg-[#00a884]/15 text-[#e9edef]"
-                            : "border-[#2a3942] bg-[#202c33] text-[#8696a0]"
+                            ? "border-[#2AABEE] bg-[#2AABEE]/15 text-[#F5F5F5]"
+                            : "border-[#242F3D] bg-[#1E2C3A] text-[#7F91A4]"
                         )}
                       >
-                        <div className="text-xs font-semibold">{opt.label}</div>
+                        {opt.label}
                       </button>
                     ))}
                   </div>
@@ -349,7 +347,7 @@ export function LobbyView({
 
                 {/* Timer */}
                 <div className="flex flex-col gap-2">
-                  <span className="text-xs font-medium text-[#8696a0] flex items-center gap-1">
+                  <span className="text-xs font-medium text-[#7F91A4] flex items-center gap-1">
                     <Clock className="size-3.5" /> Durata timer
                   </span>
                   <div className="grid grid-cols-3 gap-1.5">
@@ -361,10 +359,10 @@ export function LobbyView({
                           handleConfigChange({ timerSeconds: opt.value })
                         }
                         className={cn(
-                          "rounded-xl border px-2 py-2 text-center text-xs font-semibold transition-colors",
+                          "rounded-xl border px-2 py-2 text-center text-xs font-semibold transition-colors tabular-nums",
                           room.timerSeconds === opt.value
-                            ? "border-[#00a884] bg-[#00a884]/15 text-[#e9edef]"
-                            : "border-[#2a3942] bg-[#202c33] text-[#8696a0]"
+                            ? "border-[#2AABEE] bg-[#2AABEE]/15 text-[#F5F5F5]"
+                            : "border-[#242F3D] bg-[#1E2C3A] text-[#7F91A4]"
                         )}
                       >
                         {opt.label}
@@ -375,9 +373,9 @@ export function LobbyView({
               </CardContent>
             </Card>
           ) : (
-            <div className="rounded-xl border border-[#2a3942] bg-[#111b21] px-4 py-3 flex flex-col items-center gap-2 text-center text-sm text-[#8696a0]">
+            <div className="rounded-xl border border-[#242F3D] bg-[#17212B] px-4 py-3 flex flex-col items-center gap-2 text-center text-sm text-[#7F91A4]">
               <div className="flex flex-wrap items-center justify-center gap-2">
-                <Badge className="bg-[#00a884]/15 text-[#00a884] border-[#00a884]/30 gap-1.5 py-1 px-2.5">
+                <Badge className="bg-[#2AABEE]/15 text-[#2AABEE] border-[#2AABEE]/30 gap-1.5 py-1 px-2.5">
                   {currentMode === "live" ? (
                     <>
                       <ClipboardList className="size-3.5" />
@@ -394,8 +392,8 @@ export function LobbyView({
                   className={cn(
                     "gap-1.5 py-1 px-2.5",
                     currentImpostors > 0
-                      ? "bg-red-500/15 text-red-300 border-red-500/30"
-                      : "bg-[#202c33] text-[#8696a0] border-[#2a3942]"
+                      ? "bg-[#E53935]/15 text-[#E53935] border-[#E53935]/30"
+                      : "bg-[#1E2C3A] text-[#7F91A4] border-[#242F3D]"
                   )}
                 >
                   <Skull className="size-3.5" />
@@ -406,45 +404,43 @@ export function LobbyView({
             </div>
           )}
 
-          {/* Lista giocatori */}
-          <Card className="bg-[#111b21] border-[#2a3942] py-4 gap-3">
-            <CardHeader className="px-4 pb-0">
+          {/* Lista giocatori stile Telegram */}
+          <Card className="bg-[#17212B] border-[#242F3D] py-0 gap-0 overflow-hidden shadow-none">
+            <CardHeader className="px-4 py-3 border-b border-[#242F3D]/60">
               <CardTitle className="flex items-center justify-between text-sm font-semibold">
                 <span>Giocatori connessi</span>
-                <span className="text-xs font-normal text-[#8696a0]">
+                <span className="text-[11px] font-normal text-[#7F91A4] tabular-nums">
                   {players.length} / min 4
                 </span>
               </CardTitle>
             </CardHeader>
-            <CardContent className="px-4 flex flex-col gap-2">
+            <CardContent className="p-0">
               {players.map((p) => (
                 <div
                   key={p.id}
                   className={cn(
-                    "flex items-center justify-between rounded-xl px-3 py-2 bg-[#202c33]",
-                    p.id === currentPlayerId && "ring-1 ring-[#00a884]/50"
+                    "flex items-center justify-between px-3 py-2.5 border-b border-[#242F3D]/60 last:border-b-0",
+                    p.id === currentPlayerId && "bg-[#2B5278]/20"
                   )}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <Avatar className="size-9 shrink-0">
                       <AvatarFallback
-                        className={cn(
-                          "text-xs font-bold",
-                          getAvatarColor(p.id)
-                        )}
+                        style={getAvatarStyle(p.id)}
+                        className="text-xs font-bold"
                       >
                         {getInitials(p.nickname)}
                       </AvatarFallback>
                     </Avatar>
-                    <span className="truncate text-sm font-medium text-[#e9edef]">
+                    <span className="truncate text-sm font-medium text-[#F5F5F5]">
                       {p.nickname}
                       {p.id === currentPlayerId && (
-                        <span className="ml-1.5 text-xs text-[#8696a0]">(tu)</span>
+                        <span className="ml-1.5 text-xs text-[#2AABEE]">(tu)</span>
                       )}
                     </span>
                   </div>
                   {p.id === room.hostId && (
-                    <Badge className="bg-amber-500/15 text-amber-400 border-amber-500/30 gap-1 shrink-0">
+                    <Badge className="bg-[#F5B041]/15 text-[#F5B041] border-[#F5B041]/30 gap-1 shrink-0">
                       <Crown className="size-3" />
                       Host
                     </Badge>
@@ -458,13 +454,13 @@ export function LobbyView({
 
       {/* Footer fisso per Host */}
       {isHost && (
-        <div className="shrink-0 border-t border-[#2a3942] bg-[#202c33] p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <div className="shrink-0 border-t border-[#242F3D] bg-[#17212B] p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <div className="mx-auto max-w-md">
             <Button
               type="button"
               disabled={!canStart || starting}
               onClick={handleStart}
-              className="w-full h-12 rounded-xl bg-[#00a884] text-[#0b141a] hover:bg-[#00c49a] font-bold text-base"
+              className="w-full h-12 rounded-xl bg-[#2AABEE] text-white hover:bg-[#229ED9] font-semibold text-base disabled:opacity-45"
             >
               <Play className="size-5 mr-2 fill-current" />
               {starting

@@ -15,17 +15,17 @@ const Toaster = ({ ...props }: ToasterProps) => {
       theme="dark"
       className="toaster group"
       icons={{
-        success: <CircleCheckIcon className="size-4 text-emerald-400" />,
-        info: <InfoIcon className="size-4 text-sky-400" />,
-        warning: <TriangleAlertIcon className="size-4 text-amber-400" />,
-        error: <OctagonXIcon className="size-4 text-red-400" />,
-        loading: <Loader2Icon className="size-4 animate-spin text-[#00a884]" />,
+        success: <CircleCheckIcon className="size-4 text-[#4DCD5E]" />,
+        info: <InfoIcon className="size-4 text-[#2AABEE]" />,
+        warning: <TriangleAlertIcon className="size-4 text-[#F5B041]" />,
+        error: <OctagonXIcon className="size-4 text-[#E53935]" />,
+        loading: <Loader2Icon className="size-4 animate-spin text-[#2AABEE]" />,
       }}
       style={
         {
-          "--normal-bg": "#202c33",
-          "--normal-text": "#e9edef",
-          "--normal-border": "#2a3942",
+          "--normal-bg": "#1E2C3A",
+          "--normal-text": "#F5F5F5",
+          "--normal-border": "#242F3D",
           "--border-radius": "0.75rem",
         } as React.CSSProperties
       }

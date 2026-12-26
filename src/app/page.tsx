@@ -102,22 +102,22 @@ export default function HomePage() {
       <div className="w-full max-w-sm flex flex-col gap-4">
         {/* Branding */}
         <div className="flex flex-col items-center text-center gap-2 mb-1">
-          <div className="flex size-16 items-center justify-center rounded-2xl bg-[#00a884] text-[#0b141a] shadow-lg shadow-[#00a884]/25">
+          <div className="flex size-16 items-center justify-center rounded-2xl bg-[#2AABEE] text-white">
             <MessageSquareLock className="size-9" />
           </div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-[#e9edef]">
+          <h1 className="text-3xl font-bold tracking-tight text-[#F5F5F5]">
             Incognito Chat
           </h1>
-          <p className="text-sm text-[#8696a0] max-w-xs">
-            Trova la tua squadra segreta chattando con indizi prima che scada il
+          <p className="text-sm text-[#7F91A4] max-w-xs">
+            Trova la tua squadra segreta con indizi e bluff prima che scada il
             tempo. Da 4 a 20+ giocatori.
           </p>
         </div>
 
         {/* Avviso configurazione Firebase */}
         {!isFirebaseConfigured && (
-          <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-200">
-            <AlertTriangle className="size-4 shrink-0 text-amber-400 mt-0.5" />
+          <div className="flex items-start gap-2.5 rounded-xl border border-[#F5B041]/40 bg-[#F5B041]/10 p-3 text-xs text-[#F5B041]">
+            <AlertTriangle className="size-4 shrink-0 mt-0.5" />
             <p>
               Variabili Firebase mancanti. Copia{" "}
               <code className="font-mono font-semibold">.env.local.example</code>{" "}
@@ -128,19 +128,19 @@ export default function HomePage() {
         )}
 
         {/* Step 1: Nickname valido per entrambe le azioni */}
-        <Card className="bg-[#111b21]/95 border-[#2a3942] shadow-xl py-4 gap-3">
+        <Card className="bg-[#17212B] border-[#242F3D] py-4 gap-3 shadow-none">
           <CardHeader className="px-5 pb-0">
             <div className="flex items-center gap-2">
-              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#00a884] text-xs font-extrabold text-[#0b141a]">
+              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#2AABEE] text-xs font-bold text-white">
                 1
               </span>
-              <CardTitle className="text-base font-bold text-[#e9edef]">
+              <CardTitle className="text-base font-semibold text-[#F5F5F5]">
                 Il tuo nickname
               </CardTitle>
             </div>
-            <CardDescription className="text-xs text-[#8696a0] pl-8">
-              Serve sia per <strong className="text-[#e9edef]">creare</strong> che
-              per <strong className="text-[#e9edef]">entrare</strong> in una stanza.
+            <CardDescription className="text-xs text-[#7F91A4] pl-8">
+              Serve sia per <strong className="text-[#F5F5F5]">creare</strong> che
+              per <strong className="text-[#F5F5F5]">entrare</strong> in una stanza.
             </CardDescription>
           </CardHeader>
 
@@ -160,14 +160,14 @@ export default function HomePage() {
               autoComplete="nickname"
               aria-invalid={nicknameError}
               className={cn(
-                "h-12 rounded-xl bg-[#202c33] text-base text-[#e9edef] placeholder:text-[#8696a0] focus-visible:ring-[#00a884]",
+                "h-12 rounded-xl bg-[#0E1621] text-base text-[#F5F5F5] placeholder:text-[#7F91A4] focus-visible:ring-[#2AABEE]",
                 nicknameError
-                  ? "border-red-500 ring-1 ring-red-500"
-                  : "border-[#2a3942]"
+                  ? "border-[#E53935] ring-1 ring-[#E53935]"
+                  : "border-[#242F3D]"
               )}
             />
             {nicknameError && (
-              <p className="text-xs font-medium text-red-400">
+              <p className="text-xs font-medium text-[#E53935]">
                 Inserisci un nickname per continuare.
               </p>
             )}
@@ -175,20 +175,20 @@ export default function HomePage() {
         </Card>
 
         {/* Step 2: Crea o Entra */}
-        <Card className="bg-[#111b21]/95 border-[#2a3942] shadow-xl py-4 gap-4">
+        <Card className="bg-[#17212B] border-[#242F3D] py-4 gap-4 shadow-none">
           <CardHeader className="px-5 pb-0">
             <div className="flex items-center gap-2">
               <span
                 className={cn(
-                  "flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-extrabold transition-colors",
+                  "flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold transition-colors",
                   hasNickname
-                    ? "bg-[#00a884] text-[#0b141a]"
-                    : "bg-[#2a3942] text-[#8696a0]"
+                    ? "bg-[#2AABEE] text-white"
+                    : "bg-[#242F3D] text-[#7F91A4]"
                 )}
               >
                 2
               </span>
-              <CardTitle className="text-base font-bold text-[#e9edef]">
+              <CardTitle className="text-base font-semibold text-[#F5F5F5]">
                 Crea o entra in una stanza
               </CardTitle>
             </div>
@@ -200,7 +200,7 @@ export default function HomePage() {
               type="button"
               disabled={busy !== null}
               onClick={handleCreate}
-              className="w-full h-12 rounded-xl bg-[#00a884] text-[#0b141a] hover:bg-[#00c49a] font-bold text-base"
+              className="w-full h-12 rounded-xl bg-[#2AABEE] text-white hover:bg-[#229ED9] font-semibold text-base"
             >
               <Plus className="size-5 mr-2" />
               {busy === "create" ? "Creazione in corso…" : "Crea Nuova Stanza"}
@@ -208,11 +208,11 @@ export default function HomePage() {
 
             {/* Separatore */}
             <div className="relative flex items-center">
-              <div className="flex-grow border-t border-[#2a3942]" />
-              <span className="mx-3 shrink-0 text-[11px] uppercase tracking-wider text-[#8696a0]">
+              <div className="flex-grow border-t border-[#242F3D]" />
+              <span className="mx-3 shrink-0 text-[11px] uppercase tracking-wider text-[#7F91A4]">
                 oppure
               </span>
-              <div className="flex-grow border-t border-[#2a3942]" />
+              <div className="flex-grow border-t border-[#242F3D]" />
             </div>
 
             {/* Entra in stanza */}
@@ -224,15 +224,15 @@ export default function HomePage() {
                 onChange={(e) => setRoomCode(normalizeRoomCode(e.target.value))}
                 placeholder="Codice 6 cifre (es. 482910)"
                 maxLength={6}
-                className="h-12 rounded-xl bg-[#202c33] border-[#2a3942] text-center font-mono text-base tracking-[0.2em] text-[#e9edef] placeholder:tracking-normal placeholder:font-sans placeholder:text-[#8696a0] focus-visible:ring-[#00a884]"
+                className="h-12 rounded-xl bg-[#0E1621] border-[#242F3D] text-center font-mono text-base tracking-[0.2em] text-[#F5F5F5] placeholder:tracking-normal placeholder:font-sans placeholder:text-[#7F91A4] focus-visible:ring-[#2AABEE]"
               />
               <Button
                 type="submit"
                 variant="outline"
                 disabled={busy !== null}
-                className="w-full h-11 rounded-xl bg-[#202c33] border-[#2a3942] text-[#e9edef] hover:bg-[#2a3942] font-semibold text-base"
+                className="w-full h-11 rounded-xl bg-[#1E2C3A] border-[#242F3D] text-[#F5F5F5] hover:bg-[#242F3D] font-semibold text-base"
               >
-                <LogIn className="size-4 mr-2" />
+                <LogIn className="size-4 mr-2 text-[#2AABEE]" />
                 {busy === "join" ? "Connessione…" : "Entra in Stanza"}
               </Button>
             </form>
