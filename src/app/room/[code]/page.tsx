@@ -55,6 +55,8 @@ function RoomPageContent() {
   const [notFound, setNotFound] = useState(false);
   const [joining, setJoining] = useState(false);
   const [activeTab, setActiveTab] = useState("chat");
+  const [isTyping, setIsTyping] = useState(false);
+  const [viewportStyle, setViewportStyle] = useState<React.CSSProperties | undefined>(undefined);
   const [remainingMs, setRemainingMs] = useState<number>(0);
 
   const timeoutTriggeredRef = useRef(false);
@@ -63,6 +65,25 @@ function RoomPageContent() {
   useEffect(() => {
     setPlayerId(getOrCreatePlayerId());
     setNicknameDraft(getSavedNickname());
+  }, []);
+
+  // Sincronizza l'altezza del contenitore con la visualViewport quando si apre la tastiera mobile
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.visualViewport) return;
+    const vv = window.visualViewport;
+    const updateViewport = () => {
+      setViewportStyle({
+        height: `${vv.height}px`,
+        top: `${vv.offsetTop}px`,
+      });
+    };
+    updateViewport();
+    vv.addEventListener("resize", updateViewport);
+    vv.addEventListener("scroll", updateViewport);
+    return () => {
+      vv.removeEventListener("resize", updateViewport);
+      vv.removeEventListener("scroll", updateViewport);
+    };
   }, []);
 
   // Sottoscrizioni real-time Firestore
@@ -327,7 +348,10 @@ function RoomPageContent() {
   const lowTime = remainingMs <= 60_000;
 
   return (
-    <div className="flex h-[100dvh] flex-col bg-[#0b141a] text-[#e9edef] overflow-hidden">
+    <div
+      style={viewportStyle}
+      className="fixed inset-x-0 top-0 h-[100dvh] flex flex-col bg-[#0b141a] text-[#e9edef] overflow-hidden"
+    >
       {/* Header fisso */}
       <header className="shrink-0 bg-[#202c33] border-b border-[#2a3942] px-3 pt-2.5 pb-2.5 flex flex-col gap-2">
         <div className="flex items-center justify-between gap-2">
@@ -382,6 +406,7 @@ function RoomPageContent() {
             currentPlayerId={currentPlayer.id}
             currentPlayerName={currentPlayer.nickname}
             messages={messages}
+            onInputFocusChange={setIsTyping}
           />
         </TabsContent>
 
@@ -398,8 +423,13 @@ function RoomPageContent() {
           />
         </TabsContent>
 
-        {/* Bottom Tab Bar */}
-        <TabsList className="shrink-0 grid grid-cols-2 w-full h-14 rounded-none border-t border-[#2a3942] bg-[#202c33] p-1 pb-[max(0.25rem,env(safe-area-inset-bottom))]">
+        {/* Bottom Tab Bar (nascosta mentre si digita in chat per non schiacciare lo schermo) */}
+        <TabsList
+          className={cn(
+            "shrink-0 grid grid-cols-2 w-full h-14 rounded-none border-t border-[#2a3942] bg-[#202c33] p-1 pb-[max(0.25rem,env(safe-area-inset-bottom))]",
+            isTyping && activeTab === "chat" && "hidden"
+          )}
+        >
           <TabsTrigger
             value="chat"
             className="h-full rounded-xl gap-1.5 text-xs font-semibold data-[state=active]:bg-[#00a884]/15 data-[state=active]:text-[#00a884] text-[#8696a0]"

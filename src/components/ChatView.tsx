@@ -15,6 +15,7 @@ interface ChatViewProps {
   currentPlayerId: string;
   currentPlayerName: string;
   messages: MessageDoc[];
+  onInputFocusChange?: (focused: boolean) => void;
 }
 
 function renderMessageText(text: string, currentPlayerName: string) {
@@ -57,6 +58,7 @@ export function ChatView({
   currentPlayerId,
   currentPlayerName,
   messages,
+  onInputFocusChange,
 }: ChatViewProps) {
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
@@ -153,6 +155,8 @@ export function ChatView({
           ref={inputRef}
           value={text}
           onChange={(e) => setText(e.target.value)}
+          onFocus={() => onInputFocusChange?.(true)}
+          onBlur={() => onInputFocusChange?.(false)}
           placeholder="Scrivi un indizio…"
           maxLength={240}
           className="flex-1 h-11 rounded-full bg-[#2a3942] border-transparent text-base text-[#e9edef] placeholder:text-[#8696a0] px-4 focus-visible:ring-[#00a884]"
@@ -161,6 +165,7 @@ export function ChatView({
           type="submit"
           size="icon"
           disabled={!text.trim() || sending}
+          onMouseDown={(e) => e.preventDefault()}
           aria-label="Invia messaggio"
           className="size-11 shrink-0 rounded-full bg-[#00a884] text-[#0b141a] hover:bg-[#00c49a] disabled:opacity-40"
         >
