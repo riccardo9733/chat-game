@@ -10,15 +10,13 @@ import {
   query,
 } from "firebase/firestore";
 import {
-  MessageCircle,
-  ClipboardList,
   Shield,
   Clock,
   ArrowLeft,
   Loader2,
   AlertTriangle,
+  ChevronRight,
 } from "lucide-react";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -38,14 +36,17 @@ import {
   saveNickname,
 } from "@/lib/playerSession";
 import { LobbyView } from "@/components/LobbyView";
+import { ChatListView } from "@/components/ChatListView";
 import { ChatView } from "@/components/ChatView";
 import { ClueBoardView } from "@/components/ClueBoardView";
-import { TeamView } from "@/components/TeamView";
+import { KickVoteBanner, TeamView } from "@/components/TeamView";
 import { SecretWordButton } from "@/components/SecretWordButton";
 import { InviteModal } from "@/components/InviteModal";
 import { EndGameView } from "@/components/EndGameView";
 import type { MessageDoc, PlayerDoc, RoomDoc, TeamDoc } from "@/types/game";
 import { cn } from "@/lib/utils";
+
+type PlayingView = "list" | "general" | "team" | "teamInfo";
 
 function RoomPageContent() {
   const params = useParams<{ code: string }>();
@@ -61,8 +62,9 @@ function RoomPageContent() {
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [joining, setJoining] = useState(false);
-  const [activeTab, setActiveTab] = useState("chat");
-  const [isTyping, setIsTyping] = useState(false);
+  const [activeView, setActiveView] = useState<PlayingView>("list");
+  const [seenGeneralCount, setSeenGeneralCount] = useState(0);
+  const [seenTeamCount, setSeenTeamCount] = useState(0);
   const [viewportStyle, setViewportStyle] = useState<React.CSSProperties | undefined>(undefined);
   const [remainingMs, setRemainingMs] = useState<number>(0);
 
@@ -210,10 +212,44 @@ function RoomPageContent() {
     [players, playerId]
   );
 
-  const currentTeamName = useMemo(() => {
-    if (!currentPlayer?.currentTeamId) return null;
-    return teams.find((t) => t.id === currentPlayer.currentTeamId)?.name ?? null;
+  const myTeam = useMemo(() => {
+    if (!currentPlayer) return null;
+    if (currentPlayer.currentTeamId) {
+      return teams.find((t) => t.id === currentPlayer.currentTeamId) ?? null;
+    }
+    return teams.find((t) => t.memberIds.includes(currentPlayer.id)) ?? null;
   }, [currentPlayer, teams]);
+
+  const generalMessages = useMemo(
+    () => messages.filter((m) => !m.teamId),
+    [messages]
+  );
+  const teamMessages = useMemo(
+    () => messages.filter((m) => Boolean(m.teamId)),
+    [messages]
+  );
+  const myTeamMessages = useMemo(
+    () => (myTeam ? teamMessages.filter((m) => m.teamId === myTeam.id) : []),
+    [myTeam, teamMessages]
+  );
+
+  useEffect(() => {
+    if (activeView === "general") {
+      setSeenGeneralCount(generalMessages.length);
+    }
+  }, [activeView, generalMessages.length]);
+
+  useEffect(() => {
+    if (activeView === "team") {
+      setSeenTeamCount(myTeamMessages.length);
+    }
+  }, [activeView, myTeamMessages.length]);
+
+  useEffect(() => {
+    if (!myTeam && activeView === "team") {
+      setActiveView("list");
+    }
+  }, [myTeam, activeView]);
 
   const readyTeamsCount = useMemo(
     () => teams.filter((t) => t.memberIds.length === t.targetSize).length,
@@ -347,142 +383,217 @@ function RoomPageContent() {
     );
   }
 
-  // FASE DI GIOCO (PLAYING) — Header compatto h-14 stile Telegram Night
+  // FASE DI GIOCO (PLAYING) — Navigazione nativa stile Telegram
   const lowTime = remainingMs < 30_000;
   const effectiveMode = getRoomMode(room);
   const isLiveMode = effectiveMode === "live";
-  const generalMessages = messages.filter((m) => !m.teamId);
-  const teamMessages = messages.filter((m) => Boolean(m.teamId));
   const allReady = readyTeamsCount === teams.length && teams.length > 0;
+  const generalUnread =
+    activeView === "general"
+      ? 0
+      : Math.max(0, generalMessages.length - seenGeneralCount);
+  const teamUnread =
+    activeView === "team"
+      ? 0
+      : Math.max(0, myTeamMessages.length - seenTeamCount);
 
   return (
     <div
       style={viewportStyle}
       className="fixed inset-x-0 top-0 h-[100dvh] flex flex-col bg-[#0E1621] text-[#F5F5F5] overflow-hidden"
     >
-      {/* Header fisso singolo h-14: Timer | Parola (Occhio) | X/Y Pronte */}
-      <header className="shrink-0 h-14 bg-[#17212B] border-b border-[#242F3D] px-3 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 min-w-0">
-          <Clock
-            className={cn(
-              "size-4 shrink-0",
-              lowTime ? "text-[#E53935] animate-pulse" : "text-[#7F91A4]"
-            )}
-          />
-          <span
-            className={cn(
-              "font-mono text-base font-bold tabular-nums",
-              lowTime ? "text-[#E53935] animate-pulse" : "text-[#F5F5F5]"
-            )}
-          >
-            {formatCountdown(remainingMs)}
-          </span>
-        </div>
+      {/* Header fisso h-14 contestuale stile Telegram */}
+      <header className="shrink-0 h-14 bg-[#17212B] border-b border-[#242F3D] px-2.5 flex items-center justify-between gap-2">
+        {activeView === "list" ? (
+          <>
+            <div className="flex items-center gap-1.5 min-w-0 pl-1">
+              <Clock
+                className={cn(
+                  "size-4 shrink-0",
+                  lowTime ? "text-[#E53935] animate-pulse" : "text-[#7F91A4]"
+                )}
+              />
+              <span
+                className={cn(
+                  "font-mono text-base font-bold tabular-nums",
+                  lowTime ? "text-[#E53935] animate-pulse" : "text-[#F5F5F5]"
+                )}
+              >
+                {formatCountdown(remainingMs)}
+              </span>
+            </div>
 
-        <SecretWordButton
-          secretWord={currentPlayer.secretWord}
-          isCaptain={currentPlayer.isCaptain}
-          isImpostor={Boolean(currentPlayer.isImpostor)}
-        />
+            <SecretWordButton
+              secretWord={currentPlayer.secretWord}
+              isCaptain={currentPlayer.isCaptain}
+              isImpostor={Boolean(currentPlayer.isImpostor)}
+            />
 
-        <Badge
-          className={cn(
-            "text-[11px] font-semibold gap-1 tabular-nums shrink-0",
-            allReady
-              ? "bg-[#4DCD5E]/15 text-[#4DCD5E] border-[#4DCD5E]/30"
-              : "bg-[#1E2C3A] text-[#F5F5F5] border-[#242F3D]"
-          )}
-        >
-          <Shield className="size-3" />
-          {readyTeamsCount}/{teams.length}
-        </Badge>
+            <Badge
+              className={cn(
+                "text-[11px] font-semibold gap-1 tabular-nums shrink-0",
+                allReady
+                  ? "bg-[#4DCD5E]/15 text-[#4DCD5E] border-[#4DCD5E]/30"
+                  : "bg-[#1E2C3A] text-[#F5F5F5] border-[#242F3D]"
+              )}
+            >
+              <Shield className="size-3" />
+              {readyTeamsCount}/{teams.length}
+            </Badge>
+          </>
+        ) : (
+          <>
+            <div className="flex items-center gap-1.5 min-w-0 flex-1">
+              <button
+                type="button"
+                onClick={() =>
+                  setActiveView(
+                    activeView === "teamInfo" && myTeam ? "team" : "list"
+                  )
+                }
+                aria-label="Indietro"
+                className="flex size-9 shrink-0 items-center justify-center rounded-full text-[#F5F5F5] hover:bg-[#1E2C3A]"
+              >
+                <ArrowLeft className="size-5" />
+              </button>
+
+              {activeView === "team" && myTeam ? (
+                <button
+                  type="button"
+                  onClick={() => setActiveView("teamInfo")}
+                  className="min-w-0 flex-1 text-left rounded-lg px-1.5 py-0.5 hover:bg-[#1E2C3A] transition-colors"
+                >
+                  <div className="flex items-center gap-1 min-w-0">
+                    <span className="truncate text-[15px] font-semibold text-[#F5F5F5] leading-tight">
+                      {myTeam.name}
+                    </span>
+                    <ChevronRight className="size-3.5 shrink-0 text-[#7F91A4]" />
+                  </div>
+                  <p className="truncate text-[11px] text-[#7F91A4] leading-tight tabular-nums">
+                    {myTeam.memberIds.length}/{myTeam.targetSize} · Tocca per info
+                  </p>
+                </button>
+              ) : activeView === "teamInfo" ? (
+                <div className="min-w-0 px-1">
+                  <p className="truncate text-[15px] font-semibold text-[#F5F5F5] leading-tight">
+                    Info Squadra
+                  </p>
+                  <p className="truncate text-[11px] text-[#7F91A4] leading-tight">
+                    {myTeam ? myTeam.name : "Stato squadre"}
+                  </p>
+                </div>
+              ) : (
+                <div className="min-w-0 px-1">
+                  <p className="truncate text-[15px] font-semibold text-[#F5F5F5] leading-tight">
+                    {isLiveMode ? "Bacheca Indizi" : "Chat Generale"}
+                  </p>
+                  <p className="truncate text-[11px] text-[#7F91A4] leading-tight tabular-nums">
+                    {players.length} giocatori
+                  </p>
+                </div>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <span
+                className={cn(
+                  "font-mono text-xs font-bold tabular-nums",
+                  lowTime ? "text-[#E53935] animate-pulse" : "text-[#7F91A4]"
+                )}
+              >
+                {formatCountdown(remainingMs)}
+              </span>
+              <SecretWordButton
+                secretWord={currentPlayer.secretWord}
+                isCaptain={currentPlayer.isCaptain}
+                isImpostor={Boolean(currentPlayer.isImpostor)}
+              />
+            </div>
+          </>
+        )}
       </header>
 
-      {/* Tabs */}
-      <Tabs
-        value={activeTab}
-        onValueChange={setActiveTab}
-        className="flex flex-1 min-h-0 flex-col gap-0"
-      >
-        <TabsContent
-          value="chat"
-          className="mt-0 flex flex-1 min-h-0 flex-col data-[state=inactive]:hidden"
-        >
-          {isLiveMode ? (
-            <ClueBoardView
-              roomCode={roomCode}
-              currentPlayer={currentPlayer}
-              players={players}
-              teams={teams}
-              onInputFocusChange={setIsTyping}
-            />
-          ) : (
-            <ChatView
-              roomCode={roomCode}
-              currentPlayerId={currentPlayer.id}
-              currentPlayerName={currentPlayer.nickname}
-              messages={generalMessages}
-              onInputFocusChange={setIsTyping}
-            />
-          )}
-        </TabsContent>
+      {/* Corpo vista attiva */}
+      {activeView === "list" && (
+        <ChatListView
+          roomCode={roomCode}
+          room={room}
+          currentPlayer={currentPlayer}
+          players={players}
+          teams={teams}
+          isLiveMode={isLiveMode}
+          generalMessages={generalMessages}
+          teamMessages={teamMessages}
+          myTeam={myTeam}
+          generalUnread={generalUnread}
+          teamUnread={teamUnread}
+          onOpenGeneral={() => {
+            setSeenGeneralCount(generalMessages.length);
+            setActiveView("general");
+          }}
+          onOpenTeamChat={() => {
+            setSeenTeamCount(myTeamMessages.length);
+            setActiveView("team");
+          }}
+          onOpenTeamInfo={() => setActiveView("teamInfo")}
+        />
+      )}
 
-        <TabsContent
-          value="team"
-          className="mt-0 flex flex-1 min-h-0 flex-col data-[state=inactive]:hidden"
-        >
-          <TeamView
+      {activeView === "general" &&
+        (isLiveMode ? (
+          <ClueBoardView
             roomCode={roomCode}
-            room={room}
             currentPlayer={currentPlayer}
             players={players}
             teams={teams}
-            teamMessages={teamMessages}
-            onInputFocusChange={setIsTyping}
           />
-        </TabsContent>
+        ) : (
+          <ChatView
+            roomCode={roomCode}
+            currentPlayerId={currentPlayer.id}
+            currentPlayerName={currentPlayer.nickname}
+            messages={generalMessages}
+          />
+        ))}
 
-        {/* Bottom Tab Bar h-14 (nascosta mentre si digita) */}
-        <TabsList
-          className={cn(
-            "shrink-0 grid grid-cols-2 w-full h-14 rounded-none border-t border-[#242F3D] bg-[#17212B] p-1 pb-[max(0.25rem,env(safe-area-inset-bottom))]",
-            isTyping && "hidden"
+      {activeView === "team" && myTeam && (
+        <div className="flex flex-1 min-h-0 flex-col">
+          {myTeam.activeKickVote && (
+            <div className="shrink-0 px-3 pt-2 bg-[#0E1621]">
+              <KickVoteBanner
+                roomCode={roomCode}
+                team={myTeam}
+                currentPlayer={currentPlayer}
+              />
+            </div>
           )}
-        >
-          <TabsTrigger
-            value="chat"
-            className="h-full rounded-xl gap-1.5 text-xs font-semibold data-[state=active]:bg-[#2AABEE]/15 data-[state=active]:text-[#2AABEE] text-[#7F91A4]"
-          >
-            {isLiveMode ? (
-              <>
-                <ClipboardList className="size-4" />
-                Bacheca
-              </>
-            ) : (
-              <>
-                <MessageCircle className="size-4" />
-                Chat
-              </>
-            )}
-          </TabsTrigger>
-          <TabsTrigger
-            value="team"
-            className="h-full rounded-xl gap-1.5 text-xs font-semibold data-[state=active]:bg-[#2AABEE]/15 data-[state=active]:text-[#2AABEE] text-[#7F91A4] relative"
-          >
-            <Shield className="size-4" />
-            La Mia Squadra
-            {allReady && (
-              <span className="size-2 rounded-full bg-[#4DCD5E]" />
-            )}
-          </TabsTrigger>
-        </TabsList>
-      </Tabs>
+          <ChatView
+            roomCode={roomCode}
+            currentPlayerId={currentPlayer.id}
+            currentPlayerName={currentPlayer.nickname}
+            messages={myTeamMessages}
+            teamId={myTeam.id}
+            placeholder={`Scrivi a ${myTeam.name}…`}
+            emptyMessage={`Chat privata di ${myTeam.name}: tocca il titolo in alto per gestire membri, inviti e votazioni.`}
+          />
+        </div>
+      )}
+
+      {activeView === "teamInfo" && (
+        <TeamView
+          roomCode={roomCode}
+          room={room}
+          currentPlayer={currentPlayer}
+          players={players}
+          teams={teams}
+        />
+      )}
 
       <InviteModal
         roomCode={roomCode}
         playerId={currentPlayer.id}
         pendingInvite={currentPlayer.pendingInvite}
-        currentTeamName={currentTeamName}
+        currentTeamName={myTeam?.name ?? null}
       />
     </div>
   );
