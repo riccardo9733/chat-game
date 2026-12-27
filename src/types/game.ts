@@ -1,4 +1,10 @@
 import type { Timestamp } from "firebase/firestore";
+import type {
+  AmongPlayerState,
+  AmongSettings,
+  AmongState,
+  GameType,
+} from "@/types/amongChat";
 
 export type RoomStatus =
   | "LOBBY"
@@ -18,6 +24,7 @@ export interface PendingInvite {
 
 export interface RoomDoc {
   status: RoomStatus;
+  gameType?: GameType;
   mode?: GameMode;
   hostId: string;
   difficulty: Difficulty;
@@ -29,6 +36,8 @@ export interface RoomDoc {
   wordSetUsed: string[];
   createdAt: Timestamp;
   lastActivityAt?: Timestamp;
+  amongSettings?: AmongSettings;
+  among?: AmongState | null;
 }
 
 export interface PlayerDoc {
@@ -44,6 +53,7 @@ export interface PlayerDoc {
   clue?: string | null;
   clueUpdatedAt?: Timestamp | null;
   joinedAt: Timestamp | null;
+  among?: AmongPlayerState | null;
 }
 
 export interface KickVote {

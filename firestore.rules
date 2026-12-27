@@ -13,6 +13,12 @@ service cloud.firestore {
       match /messages/{messageId} {
         allow read, write: if true;
       }
+      match /amongMessages/{messageId} {
+        allow read, write: if true;
+      }
+      match /amongLogs/{logId} {
+        allow read, write: if true;
+      }
     }
   }
 }

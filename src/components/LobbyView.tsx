@@ -15,6 +15,8 @@ import {
   MessageCircle,
   Skull,
   LogOut,
+  MessageSquareLock,
+  Radio,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -39,6 +41,15 @@ import {
   startGame,
   updateRoomConfig,
 } from "@/lib/gameLogic";
+import {
+  getEffectiveAmongSettings,
+  getEffectiveGameType,
+  getMaxAmongImpostors,
+  startAmongGame,
+  updateAmongSettings,
+  updateGameType,
+} from "@/lib/amongChatLogic";
+import type { GameType } from "@/types/amongChat";
 import type { Difficulty, GameMode, PlayerDoc, RoomDoc } from "@/types/game";
 import { cn } from "@/lib/utils";
 
@@ -98,6 +109,10 @@ export function LobbyView({
   };
 
   const isHost = room.hostId === currentPlayerId;
+  const gameType = getEffectiveGameType(room);
+  const isAmong = gameType === "amongchat";
+  const amongSettings = getEffectiveAmongSettings(room, players.length);
+  const maxAmongImpostors = getMaxAmongImpostors(players.length);
   const currentMode = getRoomMode(room);
   const teamOptions = getValidTeamCounts(players.length);
   const selectedTeamCount = teamOptions.some((o) => o.teamCount === room.teamCount)
@@ -136,10 +151,37 @@ export function LobbyView({
     }
   };
 
+  const handleGameTypeChange = async (nextType: GameType) => {
+    if (nextType === gameType) return;
+    try {
+      await updateGameType(roomCode, nextType, players.length);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Errore cambio gioco.");
+    }
+  };
+
+  const handleAmongConfigChange = async (
+    updates: Partial<{
+      impostorCount: number;
+      discussionSeconds: number;
+      revealRoleOnEject: boolean;
+    }>
+  ) => {
+    try {
+      await updateAmongSettings(roomCode, updates, players.length);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Errore aggiornamento.");
+    }
+  };
+
   const handleStart = async () => {
     setStarting(true);
     try {
-      await startGame(roomCode);
+      if (isAmong) {
+        await startAmongGame(roomCode);
+      } else {
+        await startGame(roomCode);
+      }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Impossibile avviare la partita.");
       setStarting(false);
@@ -161,7 +203,7 @@ export function LobbyView({
           </button>
           <div className="min-w-0">
             <p className="text-[10px] uppercase tracking-wider text-[#7F91A4] font-medium leading-none">
-              Incognito Chat · Lobby
+              {isAmong ? "Among Chat" : "Incognito Chat"} · Lobby
             </p>
             <h1 className="text-base font-semibold tracking-tight leading-tight mt-0.5 truncate">
               Stanza d&apos;attesa
@@ -197,7 +239,27 @@ export function LobbyView({
                 >
                   {copied ? (
                     <Check className="size-4 text-[#4DCD5E]" />
-                  ) : (
+                  ) : isAmong ? (
+            <div className="rounded-xl border border-[#242F3D] bg-[#17212B] px-4 py-3 flex flex-col items-center gap-2 text-center text-sm text-[#7F91A4]">
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <Badge className="bg-[#E53935]/15 text-[#FF8A80] border-[#E53935]/30 gap-1.5 py-1 px-2.5">
+                  <Skull className="size-3.5" />
+                  {amongSettings.impostorCount}{" "}
+                  {amongSettings.impostorCount === 1
+                    ? "Impostore"
+                    : "Impostori"}
+                </Badge>
+                <Badge className="bg-[#2AABEE]/15 text-[#2AABEE] border-[#2AABEE]/30 gap-1.5 py-1 px-2.5 tabular-nums">
+                  <Clock className="size-3.5" />
+                  Meeting {amongSettings.discussionSeconds}s
+                </Badge>
+                <Badge className="bg-[#1E2C3A] text-[#F5F5F5] border-[#242F3D] py-1 px-2.5">
+                  Rivela ruolo: {amongSettings.revealRoleOnEject ? "Sì" : "No"}
+                </Badge>
+              </div>
+              <span>In attesa che l&apos;Host avvii la partita…</span>
+            </div>
+          ) : (
                     <Copy className="size-4" />
                   )}
                 </Button>
@@ -208,8 +270,169 @@ export function LobbyView({
             </CardContent>
           </Card>
 
+          {/* Selettore Gioco (Multi-Gioco) */}
+          <div className="grid grid-cols-2 gap-2">
+            {(
+              [
+                {
+                  id: "incognito" as GameType,
+                  title: "Incognito Chat",
+                  desc: "Parole segrete e squadre",
+                  icon: MessageSquareLock,
+                },
+                {
+                  id: "amongchat" as GameType,
+                  title: "Among Chat",
+                  desc: "Task, sabotaggi e meeting",
+                  icon: Radio,
+                },
+              ] as const
+            ).map((g) => {
+              const Icon = g.icon;
+              const active = gameType === g.id;
+              return (
+                <button
+                  key={g.id}
+                  type="button"
+                  disabled={!isHost}
+                  onClick={() => handleGameTypeChange(g.id)}
+                  className={cn(
+                    "flex flex-col items-start gap-1 rounded-xl border p-3 text-left transition-colors",
+                    active
+                      ? "border-[#2AABEE] bg-[#2AABEE]/15 text-[#F5F5F5]"
+                      : "border-[#242F3D] bg-[#17212B] text-[#7F91A4]",
+                    isHost && !active && "hover:text-[#F5F5F5]",
+                    !isHost && "cursor-default"
+                  )}
+                >
+                  <div className="flex w-full items-center justify-between">
+                    <Icon
+                      className={cn(
+                        "size-4",
+                        active ? "text-[#2AABEE]" : "text-[#7F91A4]"
+                      )}
+                    />
+                    {active && <Check className="size-3.5 text-[#2AABEE]" />}
+                  </div>
+                  <span className="text-sm font-semibold leading-tight">
+                    {g.title}
+                  </span>
+                  <span className="text-[10px] text-[#7F91A4] leading-tight">
+                    {g.desc}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
           {/* Pannello Host */}
-          {isHost ? (
+          {isHost && isAmong ? (
+            <Card className="bg-[#17212B] border-[#242F3D] py-4 gap-4 shadow-none">
+              <CardHeader className="px-4 pb-0">
+                <CardTitle className="flex items-center gap-2 text-sm font-semibold text-[#F5F5F5]">
+                  <Settings2 className="size-4 text-[#2AABEE]" />
+                  Impostazioni Among Chat (Host)
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="px-4 flex flex-col gap-4">
+                {/* Impostori */}
+                <div className="flex flex-col gap-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-medium text-[#7F91A4] flex items-center gap-1">
+                      <Skull className="size-3.5" /> Impostori
+                    </span>
+                    <span className="text-[11px] font-mono text-[#7F91A4] tabular-nums">
+                      max {maxAmongImpostors}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {Array.from({ length: maxAmongImpostors }, (_, idx) => {
+                      const n = idx + 1;
+                      return (
+                        <button
+                          key={n}
+                          type="button"
+                          onClick={() =>
+                            handleAmongConfigChange({ impostorCount: n })
+                          }
+                          className={cn(
+                            "min-w-11 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors",
+                            amongSettings.impostorCount === n
+                              ? "border-[#E53935] bg-[#E53935]/20 text-[#F5F5F5]"
+                              : "border-[#242F3D] bg-[#1E2C3A] text-[#7F91A4] hover:text-[#F5F5F5]"
+                          )}
+                        >
+                          {n}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Tempo Discussione Meeting */}
+                <div className="flex flex-col gap-2">
+                  <span className="text-xs font-medium text-[#7F91A4] flex items-center gap-1">
+                    <Clock className="size-3.5" /> Tempo Discussione Meeting
+                  </span>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {[45, 60, 90].map((sec) => (
+                      <button
+                        key={sec}
+                        type="button"
+                        onClick={() =>
+                          handleAmongConfigChange({ discussionSeconds: sec })
+                        }
+                        className={cn(
+                          "rounded-xl border px-2 py-2 text-center text-xs font-semibold transition-colors tabular-nums",
+                          amongSettings.discussionSeconds === sec
+                            ? "border-[#2AABEE] bg-[#2AABEE]/15 text-[#F5F5F5]"
+                            : "border-[#242F3D] bg-[#1E2C3A] text-[#7F91A4]"
+                        )}
+                      >
+                        {sec}s
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Rivela ruolo all'espulsione */}
+                <div className="flex items-center justify-between rounded-xl border border-[#242F3D] bg-[#1E2C3A] px-3 py-2.5">
+                  <div>
+                    <p className="text-xs font-semibold text-[#F5F5F5]">
+                      Rivela ruolo all&apos;espulsione
+                    </p>
+                    <p className="text-[10px] text-[#7F91A4]">
+                      Mostra se chi viene espulso era Impostore
+                    </p>
+                  </div>
+                  <div className="flex gap-1">
+                    {[
+                      { val: true, label: "Sì" },
+                      { val: false, label: "No" },
+                    ].map((opt) => (
+                      <button
+                        key={String(opt.val)}
+                        type="button"
+                        onClick={() =>
+                          handleAmongConfigChange({
+                            revealRoleOnEject: opt.val,
+                          })
+                        }
+                        className={cn(
+                          "rounded-lg border px-2.5 py-1 text-xs font-semibold",
+                          amongSettings.revealRoleOnEject === opt.val
+                            ? "border-[#2AABEE] bg-[#2AABEE]/20 text-[#F5F5F5]"
+                            : "border-[#242F3D] bg-[#0E1621] text-[#7F91A4]"
+                        )}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ) : isHost ? (
             <Card className="bg-[#17212B] border-[#242F3D] py-4 gap-4 shadow-none">
               <CardHeader className="px-4 pb-0">
                 <CardTitle className="flex items-center gap-2 text-sm font-semibold text-[#F5F5F5]">
@@ -407,6 +630,26 @@ export function LobbyView({
                 </div>
               </CardContent>
             </Card>
+          ) : isAmong ? (
+            <div className="rounded-xl border border-[#242F3D] bg-[#17212B] px-4 py-3 flex flex-col items-center gap-2 text-center text-sm text-[#7F91A4]">
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <Badge className="bg-[#E53935]/15 text-[#FF8A80] border-[#E53935]/30 gap-1.5 py-1 px-2.5">
+                  <Skull className="size-3.5" />
+                  {amongSettings.impostorCount}{" "}
+                  {amongSettings.impostorCount === 1
+                    ? "Impostore"
+                    : "Impostori"}
+                </Badge>
+                <Badge className="bg-[#2AABEE]/15 text-[#2AABEE] border-[#2AABEE]/30 gap-1.5 py-1 px-2.5 tabular-nums">
+                  <Clock className="size-3.5" />
+                  Meeting {amongSettings.discussionSeconds}s
+                </Badge>
+                <Badge className="bg-[#1E2C3A] text-[#F5F5F5] border-[#242F3D] py-1 px-2.5">
+                  Rivela ruolo: {amongSettings.revealRoleOnEject ? "Sì" : "No"}
+                </Badge>
+              </div>
+              <span>In attesa che l&apos;Host avvii la partita…</span>
+            </div>
           ) : (
             <div className="rounded-xl border border-[#242F3D] bg-[#17212B] px-4 py-3 flex flex-col items-center gap-2 text-center text-sm text-[#7F91A4]">
               <div className="flex flex-wrap items-center justify-center gap-2">

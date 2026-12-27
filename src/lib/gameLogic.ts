@@ -179,6 +179,7 @@ export async function createRoom(hostId: string, nickname: string): Promise<stri
 
   batch.set(roomRef, {
     status: "LOBBY",
+    gameType: "incognito",
     mode: "live" as GameMode,
     hostId,
     difficulty: "easy" as Difficulty,

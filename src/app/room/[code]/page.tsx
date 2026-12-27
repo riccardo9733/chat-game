@@ -56,6 +56,8 @@ import { KickVoteBanner, TeamView } from "@/components/TeamView";
 import { SecretWordButton } from "@/components/SecretWordButton";
 import { InviteModal } from "@/components/InviteModal";
 import { EndGameView } from "@/components/EndGameView";
+import { AmongChatGame } from "@/components/amongchat/AmongChatGame";
+import { AmongEndGameView } from "@/components/amongchat/AmongEndGameView";
 import type { MessageDoc, PlayerDoc, RoomDoc, TeamDoc } from "@/types/game";
 import { cn } from "@/lib/utils";
 
@@ -378,6 +380,29 @@ function RoomPageContent() {
         room={room}
         players={players}
         currentPlayerId={currentPlayer.id}
+      />
+    );
+  }
+
+  if (room.gameType === "amongchat") {
+    if (room.among?.winner) {
+      return (
+        <AmongEndGameView
+          key="among-endgame"
+          roomCode={roomCode}
+          room={room}
+          players={players}
+          currentPlayerId={currentPlayer.id}
+        />
+      );
+    }
+    return (
+      <AmongChatGame
+        key="among-playing"
+        roomCode={roomCode}
+        room={room}
+        players={players}
+        currentPlayer={currentPlayer}
       />
     );
   }
