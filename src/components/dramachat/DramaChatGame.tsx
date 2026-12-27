@@ -9,15 +9,15 @@ import {
   query,
 } from "firebase/firestore";
 import {
-  Clock,
+  ArrowLeft,
   Gavel,
   Info,
   Lightbulb,
   LogOut,
+  MoreVertical,
   RotateCcw,
-  ShieldAlert,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -29,7 +29,7 @@ import {
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { db } from "@/lib/firebase";
-import { formatCountdown } from "@/lib/avatar";
+import { formatCountdown, getAvatarStyle, getInitials } from "@/lib/avatar";
 import { leaveRoom } from "@/lib/gameLogic";
 import {
   handleDramaTimeUp,
@@ -46,7 +46,10 @@ import {
 } from "@/types/dramaChat";
 import type { PlayerDoc, RoomDoc } from "@/types/game";
 import { DramaChatView } from "@/components/dramachat/DramaChatView";
-import { CaseRecapModal } from "@/components/dramachat/CaseRecapModal";
+import {
+  CaseRecapModal,
+  type CaseInfoTab,
+} from "@/components/dramachat/CaseRecapModal";
 import { cn } from "@/lib/utils";
 
 interface DramaChatGameProps {
@@ -68,6 +71,8 @@ export function DramaChatGame({
   const [hintCooldownSec, setHintCooldownSec] = useState(0);
   const [solveOpen, setSolveOpen] = useState(false);
   const [recapOpen, setRecapOpen] = useState(false);
+  const [recapTab, setRecapTab] = useState<CaseInfoTab>("membri");
+  const [menuOpen, setMenuOpen] = useState(false);
   const [theoryDraft, setTheoryDraft] = useState("");
   const [solveBusy, setSolveBusy] = useState(false);
   const [exitOpen, setExitOpen] = useState(false);
@@ -177,8 +182,6 @@ export function DramaChatGame({
   if (!drama) return null;
 
   const allClues = Object.values(drama.clues);
-  const revealedCount = allClues.filter((c) => c.status !== "LOCKED").length;
-  const totalClues = allClues.length;
   const unlockedCountForMe = allClues.filter(
     (c) => c.ownerId === currentPlayer.id && c.status === "UNLOCKED"
   ).length;
@@ -308,89 +311,138 @@ export function DramaChatGame({
     }
   };
 
+  const openInfo = (tab: CaseInfoTab = "membri") => {
+    setMenuOpen(false);
+    setRecapTab(tab);
+    setRecapOpen(true);
+  };
+
   return (
     <div
       style={viewportStyle}
       className="fixed inset-x-0 top-0 h-[100dvh] flex flex-col bg-[#0E1621] text-[#F5F5F5] overflow-hidden"
     >
-      {/* Header fisso h-14 */}
-      <header className="shrink-0 h-14 bg-[#17212B] border-b border-[#242F3D] px-2 flex items-center justify-between gap-1.5">
-        <div className="flex items-center gap-1 min-w-0">
-          <button
-            type="button"
-            onClick={() => setExitOpen(true)}
-            aria-label="Esci dalla partita"
-            className="flex size-8 shrink-0 items-center justify-center rounded-full text-[#7F91A4] hover:bg-[#1E2C3A] hover:text-[#F5F5F5]"
-          >
-            <LogOut className="size-4" />
-          </button>
-          <div className="flex items-center gap-1">
-            <Clock
-              className={cn(
-                "size-3.5 shrink-0",
-                lowTime ? "text-[#E53935] animate-pulse" : "text-[#7F91A4]"
-              )}
+      {/* Header pulito stile Telegram */}
+      <header className="relative shrink-0 h-14 bg-[#17212B] border-b border-[#242F3D] px-1.5 flex items-center gap-1">
+        <button
+          type="button"
+          onClick={() => setExitOpen(true)}
+          aria-label="Esci dalla partita"
+          className="flex size-10 shrink-0 items-center justify-center rounded-full text-[#F5F5F5] hover:bg-[#1E2C3A] transition-colors"
+        >
+          <ArrowLeft className="size-5" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => openInfo("membri")}
+          className="flex flex-1 min-w-0 items-center gap-2.5 rounded-xl px-1.5 py-1 text-left hover:bg-[#1E2C3A]/70 transition-colors"
+          aria-label={`Apri info di ${drama.caseTitle}`}
+        >
+          <div className="relative shrink-0">
+            <Avatar className="size-9">
+              <AvatarFallback
+                style={getAvatarStyle(drama.caseId)}
+                className="text-xs font-bold"
+              >
+                {getInitials(drama.caseTitle)}
+              </AvatarFallback>
+            </Avatar>
+            {unlockedCountForMe > 0 && (
+              <span className="absolute -right-0.5 -top-0.5 size-3 rounded-full bg-[#4DCD5E] ring-2 ring-[#17212B]" />
+            )}
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[15px] font-semibold text-[#F5F5F5] leading-tight">
+              {drama.caseTitle}
+            </p>
+            <p className="truncate text-xs text-[#7F91A4] leading-tight mt-0.5 flex items-center gap-1">
+              <span>{drama.cast.length} membri</span>
+              <span>·</span>
+              <span
+                className={cn(
+                  "tabular-nums",
+                  lowTime && "text-[#E53935] font-semibold animate-pulse"
+                )}
+              >
+                {formatCountdown(remainingMs)}
+              </span>
+            </p>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setMenuOpen((prev) => !prev)}
+          aria-label="Opzioni chat"
+          aria-expanded={menuOpen}
+          className="flex size-10 shrink-0 items-center justify-center rounded-full text-[#7F91A4] hover:bg-[#1E2C3A] hover:text-[#F5F5F5] transition-colors"
+        >
+          <MoreVertical className="size-5" />
+        </button>
+
+        {menuOpen && (
+          <>
+            <div
+              className="fixed inset-0 z-30"
+              onClick={() => setMenuOpen(false)}
             />
-            <span
-              className={cn(
-                "font-mono text-sm font-bold tabular-nums",
-                lowTime ? "text-[#E53935] animate-pulse" : "text-[#F5F5F5]"
+            <div className="absolute right-2 top-13 z-40 w-52 rounded-xl bg-[#1E2C3A] border border-[#242F3D] py-1.5 shadow-xl">
+              <button
+                type="button"
+                onClick={() => openInfo("membri")}
+                className="flex w-full items-center gap-3 px-3.5 py-2.5 text-sm text-[#F5F5F5] hover:bg-[#243447] transition-colors"
+              >
+                <Info className="size-4 text-[#7F91A4]" />
+                <span>Info chat</span>
+              </button>
+              {isHost && (
+                <>
+                  <button
+                    type="button"
+                    disabled={
+                      drama.hintsLeft <= 0 || hintCooldownSec > 0 || hintBusy
+                    }
+                    onClick={() => {
+                      setMenuOpen(false);
+                      handleRequestHint();
+                    }}
+                    className="flex w-full items-center gap-3 px-3.5 py-2.5 text-sm text-[#F5F5F5] hover:bg-[#243447] transition-colors disabled:opacity-45"
+                  >
+                    <Lightbulb className="size-4 text-[#F5B041]" />
+                    <span className="tabular-nums">
+                      {hintCooldownSec > 0
+                        ? `Dritta (${hintCooldownSec}s)`
+                        : `Chiedi dritta (${drama.hintsLeft})`}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      setSolveOpen(true);
+                    }}
+                    className="flex w-full items-center gap-3 px-3.5 py-2.5 text-sm text-[#2AABEE] font-medium hover:bg-[#243447] transition-colors"
+                  >
+                    <Gavel className="size-4" />
+                    <span>Chiudi il caso</span>
+                  </button>
+                </>
               )}
-            >
-              {formatCountdown(remainingMs)}
-            </span>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-1 shrink-0">
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            onClick={() => setRecapOpen(true)}
-            className="h-8 px-2 rounded-lg bg-[#1E2C3A] border-[#242F3D] text-[#F5F5F5] hover:bg-[#242F3D] text-[11px] font-semibold gap-1"
-            title="Info chat, indizi e cast"
-          >
-            <Info className="size-3.5 text-[#2AABEE]" />
-            Info
-          </Button>
-          <Badge className="bg-[#1E2C3A] text-[#F5B041] border-[#F5B041]/30 text-[10px] px-1.5 py-0.5 tabular-nums gap-1">
-            <ShieldAlert className="size-3" />
-            {drama.attemptsLeft}/{DRAMA_CONSTANTS.MAX_ATTEMPTS}
-          </Badge>
-          <Badge className="bg-[#1E2C3A] text-[#4DCD5E] border-[#4DCD5E]/30 text-[10px] px-1.5 py-0.5 tabular-nums">
-            {revealedCount}/{totalClues}
-          </Badge>
-        </div>
-
-        {isHost && (
-          <div className="flex items-center gap-1 shrink-0">
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              disabled={
-                drama.hintsLeft <= 0 || hintCooldownSec > 0 || hintBusy
-              }
-              onClick={handleRequestHint}
-              className="h-8 px-2 rounded-lg bg-[#1E2C3A] border-[#242F3D] text-[#F5B041] hover:bg-[#242F3D] text-[11px] font-semibold gap-1 disabled:opacity-45"
-              title="Pubblica una dritta anti-stallo"
-            >
-              <Lightbulb className="size-3.5" />
-              {hintCooldownSec > 0
-                ? `${hintCooldownSec}s`
-                : `Dritta (${drama.hintsLeft})`}
-            </Button>
-            <Button
-              type="button"
-              size="sm"
-              onClick={() => setSolveOpen(true)}
-              className="h-8 px-2.5 rounded-lg bg-[#2AABEE] text-white hover:bg-[#229ED9] text-[11px] font-semibold gap-1"
-            >
-              <Gavel className="size-3.5" />
-              Chiudi
-            </Button>
-          </div>
+              <div className="my-1 border-t border-[#242F3D]" />
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setExitOpen(true);
+                }}
+                className="flex w-full items-center gap-3 px-3.5 py-2.5 text-sm text-[#FF8A80] hover:bg-[#243447] transition-colors"
+              >
+                <LogOut className="size-4" />
+                <span>Esci dalla stanza</span>
+              </button>
+            </div>
+          </>
         )}
       </header>
 
@@ -401,19 +453,29 @@ export function DramaChatGame({
         unlockedCountForMe={unlockedCountForMe}
         sending={sending}
         onSendMessage={handleSend}
-        onOpenMyClues={() => setRecapOpen(true)}
+        onOpenMyClues={() => openInfo("indizi")}
       />
 
-      {/* Modale Info Chat (Caso, Ruolo, Indizi, Cast, Prove) */}
+      {/* Info Chat a tutto schermo stile Telegram */}
       {recapOpen && (
         <CaseRecapModal
+          key={recapTab}
           open={recapOpen}
           onOpenChange={setRecapOpen}
           drama={drama}
           messages={messages}
           currentPlayerId={currentPlayer.id}
+          hostId={room.hostId}
+          isHost={isHost}
+          remainingMs={remainingMs}
+          hintCooldownSec={hintCooldownSec}
+          hintBusy={hintBusy}
+          initialTab={recapTab}
           onShareClue={handleShareClue}
           onManualUnlockClue={handleManualUnlockClue}
+          onRequestHint={handleRequestHint}
+          onOpenSolve={() => setSolveOpen(true)}
+          onOpenExit={() => setExitOpen(true)}
         />
       )}
 
