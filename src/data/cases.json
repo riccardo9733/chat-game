@@ -1347,5 +1347,289 @@
       "{{P3}} ha tradito l'agenzia perché Lorenzo Valli gli aveva offerto il ruolo di Client Director allo Studio Valli a condizione di fargli vincere la gara Solaria."
     ],
     "fullSolution": "Il responsabile della fuga di notizie è {{P3}}, l'Account Manager. Sebbene il download delle 21:15 sul server risulti fatto con l'account di {{P2}} e il suo caffè di martedì con Lorenzo Valli sembri incriminarlo, {{P2}} è innocente: aveva solo rifiutato un'offerta di lavoro e ieri sera era a cena con la sorella, ma la mattina alle 12:30 aveva dimenticato aperto il proprio login sul computer della sala riunioni. I log tecnici di {{P4}} dimostrano che il file Solaria_Definitivo.pdf è stato scaricato proprio da PC-Riunioni su una chiavetta USB alle 21:15-21:16, nello stesso intervallo in cui lo smartphone di {{P3}} si è riconnesso al Wi-Fi aziendale (21:08-21:20). Essendo l'unico oltre alla direttrice Chiara ad avere le chiavi della sala riunioni chiusa alle 19:00, {{P3}} è tornato di nascosto dopo aver finto di andare a casa con {{P1}} alle 19:30 e ha consegnato la chiavetta a Lorenzo Valli alle 21:40 per assicurarsi il contratto da Client Director allo Studio Valli."
+  },
+  {
+    "id": "la-colletta-di-enzo",
+    "title": "La Colletta di Enzo",
+    "category": "Sparizione",
+    "minPlayers": 4,
+    "maxPlayers": 6,
+    "culpritType": "internal",
+    "synopsis": "Ieri sera nell'androne della Scala B i condomini hanno organizzato un breve brindisi d'addio per Enzo, lo storico portiere appena andato in pensione. {{P1}} aveva raccolto 720 euro in contanti per regalargli un buono viaggio e, dovendo correre a cena, aveva lasciato la busta chiusa nel cassetto della guardiola d'accordo con Enzo prima che lui se ne andasse col figlio Davide. Stamattina, riaprendo la guardiola per andare insieme in agenzia, {{P1}} ha trovato la busta aperta e completamente vuota, senza alcun segno di scasso.",
+    "roles": [
+      {
+        "slot": "P1",
+        "required": true,
+        "title": "Referente della Colletta (2° piano)",
+        "publicBio": "Abita al secondo piano, gestisce le piccole raccolte del palazzo e ha accesso base all'app del videocitofono come referente di scala. Ieri ha organizzato il brindisi per Enzo e ha tenuto i contanti fino alla chiusura della guardiola.",
+        "privateBriefing": "Ti senti responsabile della figuraccia con Enzo e sei certo che la busta sia sparita senza scasso. Hai ancora ben in mente i soldi che hai contato e hai accesso ai dati base del videocitofono, ma devi aspettare che qualcuno ti indirizzi sulle domande giuste."
+      },
+      {
+        "slot": "P2",
+        "required": true,
+        "title": "Vicino del Piano Terra (Interno 1)",
+        "publicBio": "Lavora spesso da casa nell'appartamento proprio di fronte all'androne, a pochi passi dalla guardiola e dal locale contatori. È quello che sente più facilmente chi entra, esce o scende le scale.",
+        "privateBriefing": "Dal tuo ingresso senti quasi tutto quello che succede nell'androne e davanti al locale contatori. Ieri sera sei uscito un attimo di casa per un imprevisto domestico, ma più tardi hai anche sentito movimenti strani che potresti chiarire se qualcuno te lo chiede."
+      },
+      {
+        "slot": "P3",
+        "required": true,
+        "title": "Tecnico del Palazzo (3° piano)",
+        "publicBio": "Lavora da casa al terzo piano, amministra il gruppo chat della scala e si occupa della manutenzione del router condominiale e del videocitofono smart installato nel locale contatori.",
+        "privateBriefing": "Conosci bene il funzionamento del locale contatori e del router che alimenta il videocitofono. In questo periodo sei sotto forte pressione personale e preferisci restare vago sui tuoi problemi finché qualcuno non porta in chat domande precise."
+      },
+      {
+        "slot": "P4",
+        "required": true,
+        "title": "Proprietaria del Cane (1° piano)",
+        "publicBio": "Abita al primo piano e porta fuori il cane a orari regolari mattina e sera. Conosce benissimo tutti i negozianti della via, inclusa la signora Carla della tabaccheria di fronte.",
+        "privateBriefing": "Le tue passeggiate quotidiane ti fanno incrociare spesso vicini e negozianti. Tra ieri sera e stamattina hai raccolto un paio di dettagli che potrebbero incastrare qualcuno, quindi ascolta con attenzione prima di collegare i pezzi."
+      },
+      {
+        "slot": "P5",
+        "required": false,
+        "title": "Nuova Inquilina (4° piano)",
+        "publicBio": "Si è trasferita all'ultimo piano da due mesi e ieri ha partecipato al brindisi per conoscere meglio i vicini, facendo avanti e indietro sulle scale per dare una mano.",
+        "privateBriefing": "Anche se vivi nel palazzo da poco, ieri facendo avanti e indietro sulle scale per il brindisi hai sentito qualcosa di insolito sul pianerottolo. Tienilo pronto per quando la chat si concentra sui comportamenti strani prima del brindisi."
+      },
+      {
+        "slot": "P6",
+        "required": false,
+        "title": "Pensionato Mattiniero (2° piano)",
+        "publicBio": "Abita di fronte a {{P1}}, si sveglia sempre prestissimo e scende ogni mattina a ritirare il giornale nell'androne. Conosce le abitudini e gli orari di tutti i condomini.",
+        "privateBriefing": "Conosci la routine mattutina di tutta la scala a memoria. Stamattina presto hai visto un movimento fuori dal comune nell'androne mentre prendevi il giornale."
+      }
+    ],
+    "initialMessages": [
+      {
+        "senderSlot": "P1",
+        "offsetMinutes": 9,
+        "text": {
+          "easy": "Ragazzi scusate l'orario, è successo un casino giù in guardiola.",
+          "hard": "Ragazzi scusate, abbiamo un problema serio giù."
+        }
+      },
+      {
+        "senderSlot": "P1",
+        "offsetMinutes": 9,
+        "text": {
+          "easy": "Dovevo andare in agenzia con Enzo per il buono viaggio, abbiamo aperto il cassetto e la busta della colletta è vuota. Spariti tutti i 720 euro.",
+          "hard": "La busta della colletta di Enzo è vuota. Spariti tutti i contanti."
+        }
+      },
+      {
+        "senderSlot": "P4",
+        "offsetMinutes": 8,
+        "text": {
+          "easy": "Ma come vuota?? Dai non scherzare, l'abbiamo vista tutti ieri sera al brindisi",
+          "hard": "Come vuota? Stai scherzando vero?"
+        }
+      },
+      {
+        "senderSlot": "P2",
+        "offsetMinutes": 7,
+        "text": {
+          "easy": "Aspetta, hanno forzato la porta della guardiola o il portone? Io dal piano terra non ho sentito spaccare niente",
+          "hard": "Hanno scassinato qualcosa? Non si è sentito nessun rumore"
+        }
+      },
+      {
+        "senderSlot": "P1",
+        "offsetMinutes": 6,
+        "text": {
+          "easy": "Niente di forzato, zero segni. La busta era stata aperta con calma e dentro ci hanno lasciato pure il biglietto firmato, una presa in giro.",
+          "hard": "Niente segni di scasso. Dentro hanno lasciato solo il biglietto d'auguri."
+        }
+      },
+      {
+        "senderSlot": "P3",
+        "offsetMinutes": 5,
+        "text": {
+          "easy": "Assurdo. Ma Enzo è sicuro di aver chiuso bene prima di andare via col figlio?",
+          "hard": "Pazzesco. Ma la guardiola era chiusa bene?"
+        }
+      },
+      {
+        "senderSlot": "P1",
+        "offsetMinutes": 4,
+        "text": {
+          "easy": "Sì sì, ha chiuso davanti a me prima di salire in macchina con Davide. Che figura di merda, Enzo ci è rimasto malissimo.",
+          "hard": "Sì, ha chiuso lui davanti a me. Enzo è distrutto, che figura."
+        }
+      },
+      {
+        "senderSlot": "P4",
+        "offsetMinutes": 3,
+        "text": {
+          "easy": "Ma scusa allora chi può essere entrato se non c'è scasso? Un estraneo da fuori la vedo dura...",
+          "hard": "Se non c'è scasso allora non è entrato uno a caso dalla strada."
+        }
+      },
+      {
+        "senderSlot": "P2",
+        "offsetMinutes": 2,
+        "text": {
+          "easy": "Calma prima di accusarci a vicenda, magari qualcuno ha visto o sentito qualcosa tra ieri sera e stamattina.",
+          "hard": "Andiamoci piano con le accuse. Vediamo prima di capire che è successo."
+        }
+      },
+      {
+        "senderSlot": "P3",
+        "offsetMinutes": 1,
+        "text": {
+          "easy": "Infatti, cerchiamo di capire prima cosa è successo davvero, prima che scoppi il caos in tutto il condominio.",
+          "hard": "Sì, vediamo almeno di capirci qualcosa prima di fare casino."
+        }
+      }
+    ],
+    "clues": [
+      {
+        "id": "b1",
+        "ownerSlot": "P1",
+        "label": "💵 La banconota macchiata",
+        "topicHint": "chiedi a {{P1}} com'erano composti i contanti nella busta o se ricorda qualche dettaglio sulle banconote",
+        "triggerHint": "Qualcuno chiede a {{P1}} dettagli sulle banconote, sui tagli dei 720 euro o su chi ha consegnato i soldi della colletta.",
+        "text": "Ricordi bene i tagli perché hai contato tutto due volte prima del brindisi: erano quattordici banconote da 50 euro e una da 20. Una delle banconote da 50, quella che ti aveva dato {{P4}} due giorni fa, aveva una vistosa macchia d'inchiostro blu sull'angolo destro perché a {{P4}} si era aperta una biro in borsa.",
+        "visibility": "private",
+        "tier": 1,
+        "requiresClues": [],
+        "clueType": "core",
+        "optional": false,
+        "triggerMode": "peer_required"
+      },
+      {
+        "id": "b2",
+        "ownerSlot": "P1",
+        "label": "📹 Buco nella telecamera",
+        "topicHint": "chiedi a {{P1}} di controllare l'app del videocitofono o le riprese dell'androne",
+        "triggerHint": "Qualcuno chiede a {{P1}} se ci sono telecamere, cosa registra il videocitofono smart o di controllare gli accessi al portone di ieri sera.",
+        "text": "Controllando la cronologia base dell'app del videocitofono, scopri che dal portone principale ieri sera non è entrato né uscito nessun estraneo dopo il brindisi. Però la telecamera dell'androne risulta completamente spenta dalle 21:30 alle 21:42 con l'avviso tecnico 'Dispositivo scollegato dalla rete'.",
+        "visibility": "private",
+        "tier": 1,
+        "requiresClues": [],
+        "clueType": "core",
+        "optional": false,
+        "triggerMode": "peer_required"
+      },
+      {
+        "id": "b3",
+        "ownerSlot": "P2",
+        "label": "⚡ Il salvavita saltato",
+        "topicHint": "chiedi a {{P2}} se è sceso nell'androne o nel locale contatori ieri sera sul presto",
+        "triggerHint": "Qualcuno chiede a {{P2}} cosa faceva nel locale contatori alle 20:15, perché aveva la torcia o se è uscito di casa durante la serata.",
+        "text": "Ieri sera alle 20:15 ti è scattato il salvavita in cucina perché avevi acceso insieme forno e lavastoviglie. Sei uscito un attimo nel locale contatori con la torcia del telefono per riarmare l'interruttore del tuo appartamento e sei rientrato subito di fretta per non far bruciare la cena, senza mai avvicinarti alla guardiola.",
+        "visibility": "private",
+        "tier": 2,
+        "requiresClues": ["b7"],
+        "clueType": "red_herring",
+        "optional": false,
+        "triggerMode": "peer_required"
+      },
+      {
+        "id": "b4",
+        "ownerSlot": "P2",
+        "label": "👀 Rumori alle 21:30",
+        "topicHint": "chiedi a {{P2}} se ha sentito rumori sul pianerottolo o guardato dallo spioncino più tardi nella serata",
+        "triggerHint": "Qualcuno chiede a {{P2}} se ha sentito passi, serrature o movimenti nell'androne dopo cena o intorno alle 21:30.",
+        "text": "Ieri sera verso le 21:30, dall'ingresso di casa tua, hai sentito aprire il locale contatori e poco dopo lo scatto metallico della serratura della guardiola. Alle 21:41 hai sbirciato dallo spioncino: hai visto una figura di spalle uscire dal locale contatori proprio mentre si riaccendeva il led verde del router e salire a piedi le scale oltre il secondo piano.",
+        "visibility": "private",
+        "tier": 2,
+        "requiresClues": ["b2"],
+        "clueType": "core",
+        "optional": false,
+        "triggerMode": "peer_required"
+      },
+      {
+        "id": "b5",
+        "ownerSlot": "P3",
+        "label": "🔑 La chiave di riserva",
+        "topicHint": "chiedi a {{P3}} chi può aprire la guardiola senza scasso o cosa c'è nel locale contatori",
+        "triggerHint": "Qualcuno chiede a {{P3}} del locale contatori, del router, di come si potesse staccare la telecamera o se esistono chiavi di riserva della guardiola.",
+        "text": "Hai la chiave del locale contatori da quando hai installato il router del videocitofono la settimana scorsa. Mentre sistemavi i cavi lì dentro, avevi notato una chiave di riserva della guardiola con un nastrino rosso appesa dietro lo sportello, e sai bene che staccando la presa del router la telecamera dell'androne smette di registrare.",
+        "visibility": "private",
+        "tier": 2,
+        "requiresClues": ["b2"],
+        "clueType": "core",
+        "optional": false,
+        "triggerMode": "peer_required"
+      },
+      {
+        "id": "b6",
+        "ownerSlot": "P3",
+        "label": "📩 L'ultimatum dell'affitto",
+        "topicHint": "chiedi a {{P3}} se ha avuto spese urgenti o problemi economici in questi giorni",
+        "triggerHint": "Qualcuno chiede a {{P3}} se ha debiti, spese urgenti, problemi di soldi o cosa doveva pagare stamattina.",
+        "text": "Ieri alle 18:00 ti ha scritto su WhatsApp il tuo proprietario di casa, il signor Rinaldi: se non gli versavi 700 euro di affitti arretrati su carta prepagata entro le 9:00 di stamattina, oggi stesso avrebbe passato la pratica all'avvocato per lo sfratto.",
+        "publicText": "Messo alle strette dalle prove raccolte, emerge l'ultimatum ricevuto da {{P3}} ieri alle 18:00 dal proprietario di casa, il signor Rinaldi: se non avesse versato 700 euro di affitti arretrati su carta prepagata entro le 9:00 di stamattina, sarebbe partita subito la pratica di sfratto.",
+        "visibility": "public_confrontation",
+        "tier": 3,
+        "requiresClues": ["b5", "b8"],
+        "clueType": "core",
+        "optional": false,
+        "triggerMode": "peer_required"
+      },
+      {
+        "id": "b7",
+        "ownerSlot": "P4",
+        "label": "🔦 Movimento ai contatori",
+        "topicHint": "chiedi a {{P4}} se ha notato qualcuno nell'androne durante il giro serale col cane",
+        "triggerHint": "Qualcuno chiede a {{P4}} se ha visto qualcosa o qualcuno ieri sera quando ha portato fuori il cane.",
+        "text": "Ieri sera alle 20:15, rientrando dal giro col cane, hai visto {{P2}} uscire di fretta dal locale contatori con la torcia del telefono accesa. Appena ha sentito aprirsi il portone ha richiuso la porta del locale di scatto ed è rientrato subito nel suo appartamento.",
+        "visibility": "private",
+        "tier": 1,
+        "requiresClues": [],
+        "clueType": "core",
+        "optional": false,
+        "triggerMode": "peer_required"
+      },
+      {
+        "id": "b8",
+        "ownerSlot": "P4",
+        "label": "🏪 Ricarica in tabaccheria",
+        "topicHint": "chiedi a {{P4}} se ha visto qualcuno stamattina presto o se ha parlato con i negozianti della via",
+        "triggerHint": "Qualcuno chiede a {{P4}} della passeggiata di stamattina, se è passata dalla signora Carla in tabaccheria o se ha visto qualcuno uscire presto.",
+        "text": "Stamattina alle 8:20 sei entrata nella tabaccheria di fronte per comprare il giornale e la signora Carla ti ha raccontato ridendo che cinque minuti prima {{P3}} era piombato dentro all'apertura per fare una ricarica prepagata da 700 euro più 2 euro di commissione. Ha pagato tutto in contanti con banconote da 50 e una da 20, e Carla si ricorda bene di una banconota da 50 con una macchia d'inchiostro blu sull'angolo perché l'ha dovuta passare due volte nella macchinetta anti-falsi.",
+        "visibility": "private",
+        "tier": 2,
+        "requiresClues": ["b1"],
+        "clueType": "core",
+        "optional": false,
+        "triggerMode": "peer_required"
+      },
+      {
+        "id": "b9",
+        "ownerSlot": "P5",
+        "label": "📞 Telefonata agitata",
+        "topicHint": "chiedi a {{P5}} se ha notato comportamenti strani sulle scale prima o durante il brindisi",
+        "triggerHint": "Qualcuno chiede a {{P5}} se ha sentito o visto qualcosa di insolito sulle scale ieri sera durante il brindisi.",
+        "text": "Ieri sera poco prima delle 19:00, mentre salivi in casa a prendere dei bicchieri di carta per il brindisi, hai sentito {{P3}} parlare molto agitato al telefono sul pianerottolo del terzo piano: ripeteva che entro le nove di stamattina avrebbe trovato quei settecento euro e pregava l'altra persona di non mettere in mezzo l'avvocato.",
+        "visibility": "private",
+        "tier": 1,
+        "requiresClues": [],
+        "clueType": "core",
+        "optional": true,
+        "triggerMode": "any"
+      },
+      {
+        "id": "b10",
+        "ownerSlot": "P6",
+        "label": "🚪 Uscita all'alba",
+        "topicHint": "chiedi a {{P6}} chi ha visto passare nell'androne stamattina presto",
+        "triggerHint": "Qualcuno chiede a {{P6}} se ha incrociato qualcuno stamattina presto mentre ritirava il giornale nell'androne.",
+        "text": "Stamattina verso le 8:10, mentre prendevi il giornale dalle cassette postali nell'androne, hai incrociato {{P3}} che usciva dal portone di gran fretta tenendo una mano infilata nella tasca interna del giubbotto. Ti è sembrato strano perché {{P3}} lavora da casa e di solito non scende mai prima di metà mattina.",
+        "visibility": "private",
+        "tier": 1,
+        "requiresClues": [],
+        "clueType": "core",
+        "optional": true,
+        "triggerMode": "any"
+      }
+    ],
+    "solutionChecklist": [
+      "{{P3}} ha rubato i 720 euro dalla busta nella guardiola di Enzo tra le 21:30 e le 21:42 di ieri sera.",
+      "{{P3}} ha staccato il router nel locale contatori per oscurare la telecamera e ha usato la chiave di riserva della guardiola; la prova decisiva è la banconota da 50 euro macchiata d'inchiostro blu spesa stamattina in tabaccheria.",
+      "{{P3}} ha agito per saldare entro le 9:00 di stamattina 700 euro di affitti arretrati su carta prepagata ed evitare lo sfratto da parte del proprietario di casa."
+    ],
+    "fullSolution": "Il responsabile del furto è {{P3}}. Ieri alle 18:00 il suo proprietario di casa, il signor Rinaldi, gli aveva dato tempo fino alle 9:00 di stamattina per ricaricare 700 euro di affitti arretrati su carta prepagata, pena l'avvio dello sfratto. Approfittando del proprio accesso al locale contatori, tra le 21:30 e le 21:42 {{P3}} ha scollegato il router mandando offline la telecamera dell'androne, ha preso la chiave di riserva della guardiola appesa dietro lo sportello, ha svuotato la busta lasciando il biglietto e ha poi ricollegato tutto prima di risalire verso il terzo piano, come confermato dai rumori e dai passi notati da {{P2}} (che invece alle 20:15 era sceso solo per riarmare il proprio salvavita saltato). La prova schiacciante è arrivata alle 8:15 di stamattina nella tabaccheria della signora Carla, dove {{P3}} ha pagato la ricarica da 700 euro più 2 euro di commissione con banconote da 50 e una da 20, consegnando proprio la banconota da 50 euro con l'angolo macchiato d'inchiostro blu che {{P4}} aveva versato a {{P1}} per la colletta."
   }
 ]
