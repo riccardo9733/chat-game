@@ -111,7 +111,9 @@
         "text": "Marco non ha una moto! L'unica moto nel vostro garage è la Ducati d'epoca del signor Ferri, il vostro padrone di casa, che vi aveva vietato perfino di toccarla.",
         "visibility": "private",
         "tier": 2,
-        "requiresClues": ["a1"],
+        "requiresClues": [
+          "a1"
+        ],
         "clueType": "core",
         "optional": false,
         "triggerMode": "any"
@@ -125,7 +127,9 @@
         "text": "Stamattina il tuo amico meccanico ti ha mandato un vocale: 'Oh, ma Marco sta bene? È venuto all'alba a spinta con una Ducati graffiata e mi ha lasciato 1.200€ in contanti per sistemarla in nero entro domani'.",
         "visibility": "private",
         "tier": 2,
-        "requiresClues": ["a3"],
+        "requiresClues": [
+          "a3"
+        ],
         "clueType": "core",
         "optional": false,
         "triggerMode": "any"
@@ -153,7 +157,9 @@
         "text": "Marco si è dimenticato attiva la posizione sull'app di corsa: è fermo da tre ore a casa di sua nonna in campagna, probabilmente a nascondersi per la vergogna finché la moto non è pronta.",
         "visibility": "private",
         "tier": 3,
-        "requiresClues": ["a4"],
+        "requiresClues": [
+          "a4"
+        ],
         "clueType": "core",
         "optional": false,
         "triggerMode": "any"
@@ -340,7 +346,9 @@
         "text": "Stamattina hai visto per sbaglio il telefono sbloccato di Sofia sul tavolino: aveva mandato a Lorenzo la foto di un biglietto aereo per Bali intestato a Chiara e a un certo 'Daniele', partenza lunedì.",
         "visibility": "private",
         "tier": 2,
-        "requiresClues": ["s1"],
+        "requiresClues": [
+          "s1"
+        ],
         "clueType": "core",
         "optional": false,
         "triggerMode": "peer_required"
@@ -368,7 +376,9 @@
         "text": "Daniele è il vecchio ex di Chiara! Un mese fa Chiara aveva avuto un momento di crisi e aveva prenotato un volo per Bali con lui, ma poi ci aveva litigato definitivamente e si era solo dimenticata di annullare il biglietto.",
         "visibility": "private",
         "tier": 3,
-        "requiresClues": ["s2"],
+        "requiresClues": [
+          "s2"
+        ],
         "clueType": "core",
         "optional": false,
         "triggerMode": "peer_required"
@@ -382,7 +392,9 @@
         "text": "Alle 08:05 Lorenzo ti ha mandato un SMS: 'Non posso sposare chi parte con il suo ex. Vado a cambiare il mio biglietto in aeroporto e sparisco. Non cercatemi'.",
         "visibility": "private",
         "tier": 2,
-        "requiresClues": ["s3"],
+        "requiresClues": [
+          "s3"
+        ],
         "clueType": "core",
         "optional": false,
         "triggerMode": "peer_required"
@@ -624,7 +636,9 @@
         "text": "La porta della vecchia cella frigorifera spenta in cantina è chiusa dall'esterno con il chiavistello, e sul pavimento lì davanti ci sono gli occhiali rotti di Ettore.",
         "visibility": "private",
         "tier": 2,
-        "requiresClues": ["r1"],
+        "requiresClues": [
+          "r1"
+        ],
         "clueType": "core",
         "optional": false,
         "triggerMode": "peer_required"
@@ -639,7 +653,10 @@
         "publicText": "Messo alle strette sui conti del rifugio, salta fuori il registro di cassa scritto da Ettore oggi pomeriggio: '{{P3}} ha rubato i soldi dalla cassaforte. Stasera chiamo i carabinieri appena torna il segnale'.",
         "visibility": "public_confrontation",
         "tier": 3,
-        "requiresClues": ["r3", "r5"],
+        "requiresClues": [
+          "r3",
+          "r5"
+        ],
         "clueType": "core",
         "optional": false,
         "triggerMode": "peer_required"
@@ -653,7 +670,9 @@
         "text": "Alle 21:55 {{P3}} ha detto di andare in bagno, ma è ricomparso in sala solo quando la luce si è riaccesa, con gli scarponi sporchi di neve fresca.",
         "visibility": "private",
         "tier": 2,
-        "requiresClues": ["r1"],
+        "requiresClues": [
+          "r1"
+        ],
         "clueType": "core",
         "optional": false,
         "triggerMode": "peer_required"
@@ -934,7 +953,9 @@
         "text": "Hai visto benissimo la scena: è stato {{P3}} a urtare 'per sbaglio' il bicchiere di spumante addosso a {{P1}}, offrendosi subito di tenergli la borsa e il portabadge.",
         "visibility": "private",
         "tier": 2,
-        "requiresClues": ["u2"],
+        "requiresClues": [
+          "u2"
+        ],
         "clueType": "core",
         "optional": false,
         "triggerMode": "peer_required"
@@ -962,7 +983,9 @@
         "text": "Sulla stampante del secondo piano hai trovato una proposta di assunzione dell'azienda rivale 'Vortex' intestata a {{P3}}, con un bonus di 15.000€ per 'informazioni strategiche su Nova'.",
         "visibility": "private",
         "tier": 2,
-        "requiresClues": ["u3"],
+        "requiresClues": [
+          "u3"
+        ],
         "clueType": "core",
         "optional": false,
         "triggerMode": "peer_required"
@@ -976,7 +999,9 @@
         "text": "La porta elettronica della sala riunioni è stata aperta alle 22:32 usando il badge di {{P1}}, e richiusa alle 22:41.",
         "visibility": "private",
         "tier": 2,
-        "requiresClues": ["u1"],
+        "requiresClues": [
+          "u1"
+        ],
         "clueType": "core",
         "optional": false,
         "triggerMode": "any"
@@ -990,7 +1015,9 @@
         "text": "Settimana scorsa {{P3}} aveva chiesto un aumento urgente ed era stato rifiutato; da allora ha fatto tre colloqui esterni in orario di lavoro.",
         "visibility": "private",
         "tier": 2,
-        "requiresClues": ["u4"],
+        "requiresClues": [
+          "u4"
+        ],
         "clueType": "core",
         "optional": false,
         "triggerMode": "any"
@@ -1005,7 +1032,10 @@
         "publicText": "Sotto la pressione delle prove emerse, dal backup del telefono aziendale di {{P3}} salta fuori un messaggio inviato alle 22:45 al contatto 'Vortex': 'File inviato. Confermate il bonifico del bonus domani mattina'.",
         "visibility": "public_confrontation",
         "tier": 3,
-        "requiresClues": ["u5", "u6"],
+        "requiresClues": [
+          "u5",
+          "u6"
+        ],
         "clueType": "core",
         "optional": false,
         "triggerMode": "peer_required"
@@ -1063,62 +1093,62 @@
     "minPlayers": 4,
     "maxPlayers": 6,
     "culpritType": "internal",
-    "synopsis": "L'agenzia creativa ha appena perso la gara per il rebranding del marchio Solaria: lo Studio Valli ha presentato esattamente lo stesso concept visivo e lo stesso payoff che il team di {{P1}}, {{P2}}, {{P3}} e {{P4}} aveva chiuso ieri. Il cliente ha inviato una mail gelida parlando di idee riciclate e la direttrice Chiara ha sospeso tutti i progetti finché non emerge chi ha passato la presentazione. Poiché nessun esterno aveva accesso al server locale dell'ufficio, la fuga di notizie è partita da qualcuno in questa chat.",
+    "synopsis": "L'agenzia creativa ha appena perso la gara per il rebranding del marchio Solaria: lo Studio Valli ha presentato esattamente lo stesso concept visivo e lo stesso payoff che il team di {{P1}}, {{P2}}, {{P3}} e {{P4}} aveva chiuso ieri pomeriggio. Il cliente ha inviato una mail gelida parlando di idee riciclate e la direttrice Chiara ha sospeso tutti i progetti finché non emerge chi ha passato la presentazione. Il file non è mai uscito dal cloud aziendale: qualcuno in questa chat l'ha condiviso all'esterno.",
     "roles": [
       {
         "slot": "P1",
         "required": true,
         "title": "Art Director",
-        "publicBio": "Ha curato tutta la parte grafica della presentazione per Solaria e ha accesso ai file sul server locale dell'agenzia. Negli ultimi giorni ha lavorato gomito a gomito con il resto del team sui materiali finali.",
-        "privateBriefing": "Hai passato nottate su quel concept e vederlo rubato ti manda su tutte le furie. Ripensando agli ultimi giorni, hai il dubbio di aver notato qualche dettaglio stonato nel comportamento di un collega."
+        "publicBio": "Ha costruito tutte le tavole su Figma per Solaria e ha lavorato sul proprio tablet fino al tardo pomeriggio. Ha pieno accesso ai link di condivisione delle bozze grafiche.",
+        "privateBriefing": "Sei uno dei pilastri creativi dello studio e mostri furia per il furto del tuo lavoro. In realtà nascondi un progetto personale che non deve venire a galla finché non sei costretto ad ammetterlo."
       },
       {
         "slot": "P2",
         "required": true,
         "title": "Copywriter",
-        "publicBio": "Ha ideato il payoff e i testi del pitch per Solaria. Alterna presenza in ufficio e lavoro da casa tramite VPN aziendale, e in passato ha lavorato con diversi professionisti del settore in città.",
-        "privateBriefing": "Temi che i tuoi contatti nel settore creativo ti facciano finire subito nel mirino dei sospetti. Non sei stato tu, ma senti che devi chiarire la tua posizione con calma prima che ti inchiodino."
+        "publicBio": "Ha ideato il payoff e i testi del pitch per Solaria. Ha diversi contatti nel giro degli studi creativi cittadini e ieri pomeriggio si è preso una pausa lunga fuori ufficio.",
+        "privateBriefing": "Sai che i tuoi contatti esterni potrebbero farti finire subito nel mirino dei sospetti. Non c'entri nulla con il furto del pitch, ma devi spiegare con chiarezza cosa hai fatto ieri."
       },
       {
         "slot": "P3",
         "required": true,
         "title": "Account Manager",
-        "publicBio": "Gestisce il rapporto con il cliente Solaria, coordina le consegne e ha caricato il PDF finale sul portale della gara stamattina. Segue anche l'organizzazione della sala riunioni per le presentazioni riservate.",
-        "privateBriefing": "Ti senti sotto osservazione e preferisci spostare il focus sul danno subito dal team. Sai che se qualcuno iniziasse a scavare nelle routine serali dell'ufficio potresti finire nei guai."
+        "publicBio": "Gestisce i rapporti con Solaria, coordina le revisioni con la direttrice Chiara e conserva la documentazione societaria dei fornitori e degli studi partner.",
+        "privateBriefing": "Conosci i retroscena commerciali del settore e i nomi di chi si muove dietro le quinte. Aspetta che la discussione tocchi Lorenzo Valli o lo Studio Valli per condividere quello che hai scoperto."
       },
       {
         "slot": "P4",
         "required": true,
-        "title": "Responsabile IT",
-        "publicBio": "Gestisce il server locale, la rete interna e gli accessi VPN dell'agenzia. Non partecipa alla parte creativa ma può verificare gli aspetti tecnici della rete d'ufficio.",
-        "privateBriefing": "Non ti interessano le ripicche creative: guardi solo i fatti tecnici. I file sul server locale non spariscono da soli e sai esattamente dove andare a cercare le tracce."
+        "title": "Digital Producer",
+        "publicBio": "Amministra l'account Figma aziendale, i permessi di visualizzazione esterna e la cronologia delle condivisioni cloud del team.",
+        "privateBriefing": "A differenza di chi si perde nelle emozioni, tu guardi solo i registri della piattaforma cloud. Sai controllare subito se sono stati generati link pubblici o visualizzazioni anonime."
       },
       {
         "slot": "P5",
         "required": false,
         "title": "Stagista Grafico",
-        "publicBio": "Supporta il team creativo con impaginazioni, stampe e allestimento dei materiali cartacei in sala riunioni.",
-        "privateBriefing": "Hai passato il pomeriggio di ieri a sistemare la sala riunioni e ti è rimasto in testa un piccolo episodio che al momento sembrava banale.",
+        "publicBio": "Lavora alla scrivania accanto a {{P1}} e aiuta a impaginare le slide e a sistemare i file di backup dopo le revisioni.",
+        "privateBriefing": "Ieri pomeriggio durante la pausa caffè ti è rimasta in testa una schermata vista di sfuggita sul tablet di un collega. Tienila pronta se qualcuno ti chiede di ieri.",
         "specialAction": {
           "id": "sa-pitch-p5",
-          "label": "Controlla appunti della sala",
-          "description": "Rivedi gli appunti presi ieri mentre allestivi le cartelline cartacee in sala riunioni.",
+          "label": "Rivedi note della pausa",
+          "description": "Controlla gli appunti presi ieri pomeriggio sulla schermata di condivisione Figma vista in ufficio.",
           "targetClueId": "c9",
-          "chatAnnouncement": "🖥️ {{P5}} ha controllato i suoi appunti di ieri pomeriggio sull'allestimento della sala riunioni."
+          "chatAnnouncement": "🖥️ {{P5}} ha controllato i propri appunti sulla pausa caffè di ieri pomeriggio."
         }
       },
       {
         "slot": "P6",
         "required": false,
-        "title": "Office Manager",
-        "publicBio": "Gestisce logistica, fornitori, badge d'ingresso e organizzazione generale degli spazi in agenzia.",
-        "privateBriefing": "Tutti si dimenticano che il sistema dei badge tiene traccia di ogni rientro fuori orario. Basta un clic per vedere chi è davvero tornato in agenzia ieri sera.",
+        "title": "Responsabile Social & PR",
+        "publicBio": "Segue i profili pubblici delle agenzie concorrenti e tiene d'occhio le nuove aperture e le registrazioni di marchi nel settore creativo.",
+        "privateBriefing": "Curiosando tra le novità del settore ti è saltato all'occhio un dettaglio ufficiale su un nuovo studio appena registrato. Condividilo se la chat si concentra su alleanze segrete.",
         "specialAction": {
           "id": "sa-pitch-p6",
-          "label": "Controlla registro badge",
-          "description": "Estrai il log elettronico degli ingressi e delle uscite di ieri sera dal portone principale.",
+          "label": "Controlla visura camerale",
+          "description": "Consulta il registro dei nuovi studi creativi appena aperti in città.",
           "targetClueId": "c10",
-          "chatAnnouncement": "🪪 {{P6}} ha aperto il registro elettronico dei badge del portone d'ingresso di ieri sera."
+          "chatAnnouncement": "📄 {{P6}} ha consultato gli aggiornamenti sui nuovi studi creativi registrati in città."
         }
       }
     ],
@@ -1136,66 +1166,58 @@
         "offsetMinutes": 10,
         "text": {
           "easy": "Hanno dato la gara allo Studio Valli e ci accusano pure di aver riciclato roba vecchia. Chiara è furiosa",
-          "hard": "Gara persa. E ci hanno praticamente dato dei copioni. Chiara ha bloccato tutto"
+          "hard": "Gara persa. Ci hanno praticamente dato dei copioni e Chiara ha bloccato tutto"
         }
       },
       {
         "senderSlot": "P1",
         "offsetMinutes": 8,
         "text": {
-          "easy": "Aspetta in che senso riciclato?? Il concept visivo l'ho chiuso letteralmente ieri, non l'ha visto nessuno fuori da qui",
-          "hard": "Ma che stanno dicendo, quella grafica non esisteva fino a ieri"
+          "easy": "Aspetta in che senso riciclato?? Quelle tavole su Figma le ho chiuse ieri pomeriggio, è assurdo!",
+          "hard": "Ma che stanno dicendo, quelle tavole non esistevano fino a ieri"
         }
       },
       {
         "senderSlot": "P2",
         "offsetMinutes": 7,
         "text": {
-          "easy": "Ho appena visto gli screenshot che ha mandato il cliente... è il mio payoff. Parola per parola",
+          "easy": "Ho appena aperto gli allegati del cliente... è il mio payoff. Parola per parola, uguale identico",
           "hard": "Ho visto gli allegati. È il nostro testo identico"
-        }
-      },
-      {
-        "senderSlot": "P2",
-        "offsetMinutes": 7,
-        "text": {
-          "easy": "Non è una coincidenza, è impossibile che a Studio Valli sia venuta la stessa frase esatta",
-          "hard": "Non può essere un caso"
         }
       },
       {
         "senderSlot": "P4",
         "offsetMinutes": 5,
         "text": {
-          "easy": "Calma un attimo, prima di impazzire... i file erano solo sul nostro server interno, giusto? Fuori non li aveva nessuno",
-          "hard": "Quei file non erano solo sul server interno?"
+          "easy": "Calma un attimo. Il progetto era solo su Figma aziendale, giusto? Nessuno aveva mandato PDF via mail?",
+          "hard": "Non avevate mandato nessun PDF fuori, vero?"
         }
       },
       {
         "senderSlot": "P1",
         "offsetMinutes": 3,
         "text": {
-          "easy": "Sì solo lì. E Chiara ci ha appena scritto che finché non capisce chi ha fatto uscire la presentazione resta tutto fermo",
-          "hard": "Sì. E Chiara non ci fa toccare nient'altro finché non salta fuori chi è stato"
+          "easy": "Zero mail, giuro! Sarà stato qualcuno a passare uno screenshot o un link. Chiara vuole risposte oggi",
+          "hard": "Zero mail. Chiara non ci fa toccare niente finché non esce il colpevole"
         }
       },
       {
         "senderSlot": "P3",
         "offsetMinutes": 1,
         "text": {
-          "easy": "Bellissimo, mesi di lavoro buttati e adesso ci guardiamo pure in cagnesco tra di noi",
-          "hard": "Fantastico. Mesi buttati e adesso caccia alle streghe"
+          "easy": "Benissimo, mesi di lavoro buttati e adesso dobbiamo pure capire chi ha parlato con Studio Valli",
+          "hard": "Fantastico. Vediamo chi ha avuto contatti con Studio Valli"
         }
       }
     ],
     "clues": [
       {
         "id": "c1",
-        "ownerSlot": "P1",
-        "label": "☕ Caffè in stazione",
-        "topicHint": "contatti recenti tra qualcuno del team e lo Studio Valli ({{P1}} potrebbe aver notato qualcosa)",
-        "triggerHint": "Qualcuno chiede a {{P1}} se qualcuno conosce persone dello Studio Valli, se ha visto colleghi parlare con i rivali o se ha notato qualcosa di strano su {{P2}}",
-        "text": "Martedì pomeriggio, mentre tornavi da una stampa in zona stazione, hai visto {{P2}} seduto a un tavolino del bar d'angolo con Lorenzo Valli, il fondatore dello Studio Valli. Parlavano fitto con un blocco di appunti davanti e non ti hanno notato.",
+        "ownerSlot": "P3",
+        "label": "☕ Avvistamento in libreria",
+        "topicHint": "se {{P3}} ha visto qualche collega parlare di recente con persone dello Studio Valli",
+        "triggerHint": "Qualcuno chiede a {{P3}} se conosce persone dello Studio Valli, se ha visto colleghi incontrare i rivali o se sa qualcosa di {{P2}}.",
+        "text": "Martedì pomeriggio, entrando nella libreria dietro l'agenzia, hai visto {{P2}} al bancone del caffè insieme a Lorenzo Valli. Avevano entrambi un telefono in mano e quando ti hanno notato hanno abbassato subito la voce.",
         "visibility": "private",
         "tier": 1,
         "requiresClues": [],
@@ -1205,82 +1227,11 @@
       },
       {
         "id": "c2",
-        "ownerSlot": "P1",
-        "label": "💻 Notifica mail sospetta",
-        "topicHint": "qualcosa di strano notato da {{P1}} vicino a {{P3}} negli ultimi giorni o uscendo ieri sera",
-        "triggerHint": "Qualcuno chiede a {{P1}} di {{P3}}, a che ora sono usciti dall'ufficio ieri sera o se ha notato qualcosa di strano sul computer o nel comportamento di {{P3}}",
-        "text": "Ieri sera sei uscito dall'ufficio alle 19:30 insieme a {{P3}}, che ti ha assicurato di andare dritto a casa perché era distrutto. Ripensandoci però, mercoledì pomeriggio mentre guardavate insieme il budget di Solaria sul suo portatile, è spuntata una notifica mail da Lorenzo Valli con oggetto 'Bozza contratto Client Director - Riservato'. {{P3}} l'ha chiusa subito dicendo che era un vecchio messaggio di un recruiter.",
-        "visibility": "private",
-        "tier": 2,
-        "requiresClues": ["c4"],
-        "clueType": "core",
-        "optional": false,
-        "triggerMode": "peer_required"
-      },
-      {
-        "id": "c3",
-        "ownerSlot": "P2",
-        "label": "💬 Caffè con Lorenzo",
-        "topicHint": "i rapporti di {{P2}} con Lorenzo Valli o un incontro recente",
-        "triggerHint": "Qualcuno chiede a {{P2}} di Lorenzo Valli, dello Studio Valli, dell'incontro al bar in stazione o se ha sentito ex colleghi",
-        "text": "Martedì hai effettivamente preso un caffè con Lorenzo Valli vicino alla stazione, ma per tutt'altro motivo: voleva offrirti un posto da senior copy nel suo studio. Hai ancora su WhatsApp il messaggio che gli hai mandato quella sera alle 20:10 in cui rifiuti l'offerta spiegando che vuoi restare qui.",
-        "visibility": "private",
-        "tier": 2,
-        "requiresClues": ["c1"],
-        "clueType": "red_herring",
-        "optional": false,
-        "triggerMode": "peer_required"
-      },
-      {
-        "id": "c4",
-        "ownerSlot": "P2",
-        "label": "🍽️ Cena e logout mancato",
-        "topicHint": "l'alibi di {{P2}} ieri sera e come ha gestito i suoi accessi al server",
-        "triggerHint": "Qualcuno chiede a {{P2}} del suo alibi ieri sera, del download delle 21:15 con il suo account, di dove fosse dopo le 20 o dell'ultima volta che ha usato un PC in ufficio",
-        "text": "Ieri sera dalle 20:30 alle 23:00 eri a cena alla Trattoria Da Gino per il compleanno di tua sorella: hai lo scontrino digitale e le foto del brindisi alle 21:20, mentre il portatile aziendale era spento a casa tua. Ti ricordi però che ieri mattina, dopo la revisione delle 12:30 in sala riunioni prima di tornare a casa in smart working, hai chiuso la finestra sul PC della sala riunioni senza fare logout dal portale del server.",
-        "visibility": "private",
-        "tier": 2,
-        "requiresClues": ["c7"],
-        "clueType": "core",
-        "optional": false,
-        "triggerMode": "peer_required"
-      },
-      {
-        "id": "c5",
-        "ownerSlot": "P3",
-        "label": "🔑 Chiavi sala riunioni",
-        "topicHint": "come viene chiusa la sala riunioni la sera e chi ha le chiavi ({{P3}} ne sa qualcosa)",
-        "triggerHint": "Qualcuno chiede a {{P3}} chi ha le chiavi della sala riunioni, se la sala riunioni resta aperta la sera o chi poteva accedere a PC-Riunioni dopo l'orario di lavoro",
-        "text": "La direttrice Chiara chiude a chiave la sala riunioni ogni sera alle 19:00 prima di andare via, per proteggere le bozze e i preventivi dei clienti. Oltre a Chiara, l'unica altra persona in agenzia ad avere una copia delle chiavi della sala riunioni sei tu.",
-        "visibility": "private",
-        "tier": 2,
-        "requiresClues": ["c8"],
-        "clueType": "core",
-        "optional": false,
-        "triggerMode": "peer_required"
-      },
-      {
-        "id": "c6",
-        "ownerSlot": "P3",
-        "label": "📩 Accordo con Studio Valli",
-        "topicHint": "il Wi-Fi serale, una mail di Lorenzo Valli o i piani di carriera di {{P3}}",
-        "triggerHint": "Qualcuno confronta {{P3}} sul Wi-Fi delle 21:08, sul ritorno in ufficio ieri sera, sulla mail 'Bozza contratto Client Director' di Lorenzo Valli o lo accusa di aver passato il file",
-        "text": "Due settimane fa Lorenzo Valli ti ha promesso il ruolo di Client Director nel suo studio con un forte aumento, a patto di fargli vincere la gara Solaria per portarti dietro il budget del cliente. Ieri sera sei tornato in ufficio alle 21:08, hai aperto la sala riunioni con le tue chiavi, hai sfruttato la sessione di {{P2}} rimasta aperta su PC-Riunioni per scaricare Solaria_Definitivo.pdf su chiavetta USB e l'hai consegnato di persona a Lorenzo alle 21:40.",
-        "publicText": "Messo alle strette dalle prove raccolte, emerge l'accordo segreto di {{P3}} con Lorenzo Valli: gli aveva promesso il ruolo di Client Director in cambio della gara Solaria. Ieri sera alle 21:08 {{P3}} è tornato in ufficio, ha aperto la sala riunioni con le sue chiavi, ha sfruttato la sessione aperta di {{P2}} su PC-Riunioni per copiare Solaria_Definitivo.pdf su chiavetta USB e l'ha consegnato a Lorenzo alle 21:40.",
-        "visibility": "public_confrontation",
-        "tier": 3,
-        "requiresClues": ["c2", "c8"],
-        "clueType": "core",
-        "optional": false,
-        "triggerMode": "peer_required"
-      },
-      {
-        "id": "c7",
         "ownerSlot": "P4",
-        "label": "📊 Download sul server",
-        "topicHint": "i registri del server gestiti da {{P4}} sul file della presentazione",
-        "triggerHint": "Qualcuno chiede a {{P4}} di controllare i log del server, chi ha scaricato o aperto Solaria_Definitivo.pdf o gli orari degli accessi di ieri sera",
-        "text": "Dal registro del server risulta un solo download sospetto del file Solaria_Definitivo.pdf dopo l'orario di lavoro: è avvenuto ieri sera alle 21:15 usando l'account di {{P2}}. Il file era stato caricato nella sua versione definitiva da {{P1}} alle 18:40.",
+        "label": "🔗 Link pubblico su Figma",
+        "topicHint": "i log delle condivisioni esterne sul progetto Figma controllati da {{P4}}",
+        "triggerHint": "Qualcuno chiede a {{P4}} di controllare i log di Figma, i link condivisi, gli accessi cloud o come sia uscito il concept ieri.",
+        "text": "Dal registro di Figma risulta che nessun file è stato scaricato in locale. Però ieri alle 15:42 è stato attivato un link di visualizzazione pubblico ('chiunque abbia il link') sul prototipo Solaria, generato dall'account di {{P1}} mentre lavorava da iPad. Il link è stato aperto tre volte tra le 15:50 e le 16:10 da un indirizzo IP registrato vicino allo Studio Valli.",
         "visibility": "private",
         "tier": 1,
         "requiresClues": [],
@@ -1289,26 +1240,109 @@
         "triggerMode": "any"
       },
       {
-        "id": "c8",
-        "ownerSlot": "P4",
-        "label": "📡 IP locale e Wi-Fi",
-        "topicHint": "il dispositivo e la rete da cui è partito il download delle 21:15 (controlla con {{P4}})",
-        "triggerHint": "Qualcuno chiede a {{P4}} l'indirizzo IP del download delle 21:15, se era da VPN o dall'ufficio, se è stata usata una chiavetta USB o quali dispositivi si sono connessi al Wi-Fi aziendale ieri sera",
-        "text": "Scavando nei log tecnici scopri due dettagli decisivi: il download delle 21:15 non è arrivato dalla VPN di casa di {{P2}}, ma dal PC cablato dentro la sala riunioni (PC-Riunioni), seguito alle 21:16 dalla copia su una chiavetta USB. Inoltre, nei log del router aziendale, lo smartphone di {{P3}} si è riconnesso automaticamente al Wi-Fi dell'ufficio dalle 21:08 alle 21:20.",
+        "id": "c3",
+        "ownerSlot": "P2",
+        "label": "💬 Incontro chiarito",
+        "topicHint": "perché {{P2}} era in libreria con Lorenzo Valli martedì pomeriggio",
+        "triggerHint": "Qualcuno chiede a {{P2}} di Lorenzo Valli, dell'incontro in libreria martedì o se ha collaborazioni con Studio Valli.",
+        "text": "Martedì hai incrociato Lorenzo Valli in libreria perché ti aveva proposto una collaborazione freelance su un brand di scarpe. Hai lo scontrino della libreria delle 16:05 e la chat WhatsApp in cui gli scrivi subito dopo che non sei interessato a lavorare con lui né a lasciare l'agenzia.",
         "visibility": "private",
         "tier": 2,
-        "requiresClues": ["c7"],
+        "requiresClues": [
+          "c1"
+        ],
+        "clueType": "red_herring",
+        "optional": false,
+        "triggerMode": "peer_required"
+      },
+      {
+        "id": "c4",
+        "ownerSlot": "P4",
+        "label": "⏱️ Revoca e cronologia",
+        "topicHint": "a che ora è stato richiuso il link pubblico su Figma e da quale dispositivo",
+        "triggerHint": "Qualcuno chiede a {{P4}} se il link di Figma è ancora attivo, quando è stato revocato o se qualcun altro poteva aver usato l'iPad di {{P1}}.",
+        "text": "Scavando nei metadati del link pubblico scopri che alle 16:18 — appena dopo le tre visualizzazioni esterne — lo stesso iPad di {{P1}} ha revocato l'accesso pubblico e rinominato la revisione in 'Prova interni'. In quel momento l'account non era aperto su nessun computer della sala riunioni.",
+        "visibility": "private",
+        "tier": 2,
+        "requiresClues": [
+          "c2"
+        ],
         "clueType": "core",
         "optional": false,
         "triggerMode": "any"
       },
       {
+        "id": "c5",
+        "ownerSlot": "P3",
+        "label": "🧾 Fornitore in comune",
+        "topicHint": "se {{P3}} ha trovato un legame familiare o commerciale tra qualcuno del team e Studio Valli",
+        "triggerHint": "Qualcuno chiede a {{P3}} se ci sono legami nascosti, parentele, società nuove o rapporti personali tra qualcuno in ufficio e Lorenzo Valli.",
+        "text": "Controllando la vecchia fattura di un fotografo che lavorava sia per noi che per Studio Valli, avevi letto un dettaglio strano che sul momento non avevi collegato: il cognome da sposata della socia di Lorenzo Valli corrisponde alla famiglia di {{P1}}, e Lorenzo è suo cugino di primo grado.",
+        "visibility": "private",
+        "tier": 2,
+        "requiresClues": [
+          "c2"
+        ],
+        "clueType": "core",
+        "optional": false,
+        "triggerMode": "peer_required"
+      },
+      {
+        "id": "c6",
+        "ownerSlot": "P2",
+        "label": "📍 Pausa con {{P1}}",
+        "topicHint": "dove si trovava {{P1}} ieri pomeriggio intorno alle 15:40",
+        "triggerHint": "Qualcuno chiede a {{P2}} se ha visto {{P1}} in pausa ieri pomeriggio o chi era con il tablet tra le 15:30 e le 16:20.",
+        "text": "Ieri alle 15:40 eri in cortile a fare pausa caffè e hai visto {{P1}} seduto sulla panchina da solo con il suo iPad in mano: era concentratissimo e non ti ha nemmeno risposto quando l'hai salutato.",
+        "visibility": "private",
+        "tier": 1,
+        "requiresClues": [],
+        "clueType": "core",
+        "optional": false,
+        "triggerMode": "peer_required"
+      },
+      {
+        "id": "c7",
+        "ownerSlot": "P1",
+        "label": "⚠️ Scusa sull'iPad",
+        "topicHint": "perché il link pubblico su Figma risulta creato dall'iPad di {{P1}} ieri alle 15:42",
+        "triggerHint": "Qualcuno chiede a {{P1}} del link pubblico di Figma delle 15:42, della pausa in cortile o di aver condiviso il file con qualcuno.",
+        "text": "Provi a sostenere di aver generato il link solo per mostrare le slide al cliente dal telefono e di averlo richiuso per errore, ma non sai spiegare perché l'unico IP esterno ad aprirlo tra le 15:50 e le 16:10 sia quello dello Studio Valli.",
+        "visibility": "private",
+        "tier": 2,
+        "requiresClues": [
+          "c2",
+          "c6"
+        ],
+        "clueType": "core",
+        "optional": false,
+        "triggerMode": "peer_required"
+      },
+      {
+        "id": "c8",
+        "ownerSlot": "P1",
+        "label": "🤝 Società segreta",
+        "topicHint": "il legame di {{P1}} con Lorenzo Valli e i piani per aprire un nuovo studio",
+        "triggerHint": "Qualcuno mette {{P1}} alle strette sulla parentela con Lorenzo Valli, sulla revoca del link alle 16:18 o lo accusa di aver sabotato la gara per un proprio interesse.",
+        "text": "Lorenzo Valli è tuo cugino e il mese prossimo aprirete insieme uno studio indipendente al 50%. Ieri alle 15:42 dal cortile gli hai inviato il link Figma pubblico così da far vincere la gara Solaria al suo studio attuale e portarvi il cliente nella nuova società. Alle 16:18 hai richiuso il link per cancellare le tracce.",
+        "publicText": "Messo alle strette davanti ai log di Figma e alla parentela scoperta, emerge l'accordo segreto di {{P1}}: Lorenzo Valli è suo cugino e il mese prossimo apriranno insieme un nuovo studio al 50%. Ieri alle 15:42 dal cortile {{P1}} gli ha inviato il link pubblico del prototipo Solaria per fargli vincere la gara e portarsi dietro il cliente, richiuso poi alle 16:18.",
+        "visibility": "public_confrontation",
+        "tier": 3,
+        "requiresClues": [
+          "c4",
+          "c5"
+        ],
+        "clueType": "core",
+        "optional": false,
+        "triggerMode": "peer_required"
+      },
+      {
         "id": "c9",
         "ownerSlot": "P5",
-        "label": "🖥️ Sessione lasciata aperta",
-        "topicHint": "qualcosa di insolito notato da {{P5}} in sala riunioni ieri pomeriggio",
-        "triggerHint": "Qualcuno chiede a {{P5}} della sala riunioni ieri pomeriggio, di PC-Riunioni, delle cartelline o se ha parlato con {{P3}}",
-        "text": "Ieri verso le 16:00, mentre preparavi le cartelline cartacee in sala riunioni, hai notato che sul PC-Riunioni l'account di {{P2}} era ancora collegato al server. L'hai fatto presente a {{P3}} che stava passando davanti alla porta, e ti ha risposto: 'Tranquillo, lascialo pure acceso che prima di chiudere lo spengo io'.",
+        "label": "🖥️ Finestra 'Condividi'",
+        "topicHint": "cosa ha visto {{P5}} sullo schermo di {{P1}} ieri pomeriggio",
+        "triggerHint": "Qualcuno chiede a {{P5}} se ieri pomeriggio ha visto qualcosa di strano sullo schermo o sul tablet di {{P1}}.",
+        "text": "Ieri alle 16:15, passando dietro {{P1}} mentre rientrava dal cortile, l'hai visto chiudere di scatto la finestra 'Condividi link pubblico' su Figma sul suo iPad.",
         "visibility": "private",
         "tier": 1,
         "requiresClues": [],
@@ -1319,10 +1353,10 @@
       {
         "id": "c10",
         "ownerSlot": "P6",
-        "label": "🪪 Registro badge serale",
-        "topicHint": "il registro degli ingressi in ufficio di ieri sera gestito da {{P6}}",
-        "triggerHint": "Qualcuno chiede a {{P6}} il registro dei badge, chi è rientrato in agenzia ieri sera o a che ora sono usciti i colleghi",
-        "text": "Controllando il registro elettronico del portone d'ingresso di ieri sera, vedi che {{P1}} e {{P3}} sono usciti insieme alle 19:32. Però alle 21:07 il badge di {{P3}} ha registrato un nuovo ingresso in ufficio, seguito da un'uscita alle 21:21.",
+        "label": "📄 Nuova società registrata",
+        "topicHint": "una nuova agenzia creativa appena registrata che coinvolge un membro del team",
+        "triggerHint": "Qualcuno chiede a {{P6}} se ha trovato notizie su nuove aperture o società collegate a Studio Valli.",
+        "text": "Nel registro camerale di questa settimana compare una nuova società creativa in apertura il mese prossimo: i due soci fondatori sono Lorenzo Valli e {{P1}}.",
         "visibility": "private",
         "tier": 1,
         "requiresClues": [],
@@ -1338,15 +1372,15 @@
         "triggerAfterMinutes": 6,
         "senderName": "Chiara",
         "senderRole": "Direttrice Agenzia",
-        "text": "Vi informo che l'ufficio legale di Solaria mi ha appena chiesto la cronologia di consegna del file. Voglio capire entro oggi chi ha aperto la sala riunioni ieri sera o sarò costretta a sospendere l'intero team."
+        "text": "Ho chiesto a Solaria di verificare i metadati dell'allegato di Studio Valli: dicono che la presentazione sembra costruita a partire da screenshot presi da una visualizzazione web. Controllate i link di condivisione!"
       }
     ],
     "solutionChecklist": [
-      "{{P3}} è il colpevole: ha sottratto la presentazione di Solaria e l'ha consegnata a Lorenzo Valli.",
-      "Ieri sera {{P3}} è tornato in ufficio tra le 21:08 e le 21:20 (confermato dal Wi-Fi aziendale), ha aperto la sala riunioni con le sue chiavi e alle 21:15 ha scaricato Solaria_Definitivo.pdf su chiavetta USB usando la sessione lasciata aperta da {{P2}} su PC-Riunioni.",
-      "{{P3}} ha tradito l'agenzia perché Lorenzo Valli gli aveva offerto il ruolo di Client Director allo Studio Valli a condizione di fargli vincere la gara Solaria."
+      "{{P1}} (Art Director) è il colpevole: ha passato il prototipo Figma di Solaria a Studio Valli.",
+      "Ieri alle 15:42 dal proprio iPad in cortile ha attivato un link pubblico di Figma (aperto subito dall'IP di Studio Valli) e lo ha revocato alle 16:18 per coprire le tracce.",
+      "Il movente non è un aumento negato: Lorenzo Valli è suo cugino e stanno aprendo insieme un nuovo studio indipendente al 50%, quindi {{P1}} voleva fargli vincere Solaria per portarsi via il cliente."
     ],
-    "fullSolution": "Il responsabile della fuga di notizie è {{P3}}, l'Account Manager. Sebbene il download delle 21:15 sul server risulti fatto con l'account di {{P2}} e il suo caffè di martedì con Lorenzo Valli sembri incriminarlo, {{P2}} è innocente: aveva solo rifiutato un'offerta di lavoro e ieri sera era a cena con la sorella, ma la mattina alle 12:30 aveva dimenticato aperto il proprio login sul computer della sala riunioni. I log tecnici di {{P4}} dimostrano che il file Solaria_Definitivo.pdf è stato scaricato proprio da PC-Riunioni su una chiavetta USB alle 21:15-21:16, nello stesso intervallo in cui lo smartphone di {{P3}} si è riconnesso al Wi-Fi aziendale (21:08-21:20). Essendo l'unico oltre alla direttrice Chiara ad avere le chiavi della sala riunioni chiusa alle 19:00, {{P3}} è tornato di nascosto dopo aver finto di andare a casa con {{P1}} alle 19:30 e ha consegnato la chiavetta a Lorenzo Valli alle 21:40 per assicurarsi il contratto da Client Director allo Studio Valli."
+    "fullSolution": "Il colpevole è {{P1}}, l'Art Director. A differenza delle apparenze che puntavano su {{P2}} (che aveva solo rifiutato una collaborazione freelance con Lorenzo Valli in libreria martedì), i log di Figma estratti da {{P4}} dimostrano che nessun file è stato scaricato in locale: ieri alle 15:42 {{P1}}, seduto da solo in cortile con il proprio iPad, ha creato un link pubblico sul prototipo di Solaria. Quel link è stato aperto tre volte tra le 15:50 e le 16:10 dall'indirizzo IP di Studio Valli, poi revocato da {{P1}} alle 16:18. Lorenzo Valli è infatti cugino di {{P1}} e il mese prossimo i due apriranno insieme uno studio indipendente al 50%: passando il concept, {{P1}} voleva assicurarsi che il cliente Solaria seguisse lui nella nuova società."
   },
   {
     "id": "la-colletta-di-enzo",
@@ -1520,7 +1554,9 @@
         "text": "Ieri sera alle 20:15 ti è scattato il salvavita in cucina perché avevi acceso insieme forno e lavastoviglie. Sei uscito un attimo nel locale contatori con la torcia del telefono per riarmare l'interruttore del tuo appartamento e sei rientrato subito di fretta per non far bruciare la cena, senza mai avvicinarti alla guardiola.",
         "visibility": "private",
         "tier": 2,
-        "requiresClues": ["b7"],
+        "requiresClues": [
+          "b7"
+        ],
         "clueType": "red_herring",
         "optional": false,
         "triggerMode": "peer_required"
@@ -1534,7 +1570,9 @@
         "text": "Ieri sera verso le 21:30, dall'ingresso di casa tua, hai sentito aprire il locale contatori e poco dopo lo scatto metallico della serratura della guardiola. Alle 21:41 hai sbirciato dallo spioncino: hai visto una figura di spalle uscire dal locale contatori proprio mentre si riaccendeva il led verde del router e salire a piedi le scale oltre il secondo piano.",
         "visibility": "private",
         "tier": 2,
-        "requiresClues": ["b2"],
+        "requiresClues": [
+          "b2"
+        ],
         "clueType": "core",
         "optional": false,
         "triggerMode": "peer_required"
@@ -1548,7 +1586,9 @@
         "text": "Hai la chiave del locale contatori da quando hai installato il router del videocitofono la settimana scorsa. Mentre sistemavi i cavi lì dentro, avevi notato una chiave di riserva della guardiola con un nastrino rosso appesa dietro lo sportello, e sai bene che staccando la presa del router la telecamera dell'androne smette di registrare.",
         "visibility": "private",
         "tier": 2,
-        "requiresClues": ["b2"],
+        "requiresClues": [
+          "b2"
+        ],
         "clueType": "core",
         "optional": false,
         "triggerMode": "peer_required"
@@ -1563,7 +1603,10 @@
         "publicText": "Messo alle strette dalle prove raccolte, emerge l'ultimatum ricevuto da {{P3}} ieri alle 18:00 dal proprietario di casa, il signor Rinaldi: se non avesse versato 700 euro di affitti arretrati su carta prepagata entro le 9:00 di stamattina, sarebbe partita subito la pratica di sfratto.",
         "visibility": "public_confrontation",
         "tier": 3,
-        "requiresClues": ["b5", "b8"],
+        "requiresClues": [
+          "b5",
+          "b8"
+        ],
         "clueType": "core",
         "optional": false,
         "triggerMode": "peer_required"
@@ -1591,7 +1634,9 @@
         "text": "Stamattina alle 8:20 sei entrata nella tabaccheria di fronte per comprare il giornale e la signora Carla ti ha raccontato ridendo che cinque minuti prima {{P3}} era piombato dentro all'apertura per fare una ricarica prepagata da 700 euro più 2 euro di commissione. Ha pagato tutto in contanti con banconote da 50 e una da 20, e Carla si ricorda bene di una banconota da 50 con una macchia d'inchiostro blu sull'angolo perché l'ha dovuta passare due volte nella macchinetta anti-falsi.",
         "visibility": "private",
         "tier": 2,
-        "requiresClues": ["b1"],
+        "requiresClues": [
+          "b1"
+        ],
         "clueType": "core",
         "optional": false,
         "triggerMode": "peer_required"
@@ -1634,82 +1679,82 @@
   },
   {
     "id": "il-pitch-rubato",
-    "title": "Il Pitch Rubato",
+    "title": "Il Post dello Scandalo",
     "category": "Scandalo in Azienda",
     "minPlayers": 8,
     "maxPlayers": 10,
     "culpritType": "internal",
-    "synopsis": "Stamattina alle 10:15 la direttrice marketing di Acqua Brezza, Elena Marchetti, ha chiamato {{P2}} furibonda per sospendere la gara da 180 mila euro: un'ora prima l'agenzia rivale Kroma ha presentato una campagna identica a quella di Studio Onda, con lo stesso slogan e la stessa grafica chiusi solo ieri sera. Nella chat dell'agenzia scoppia il panico: il file definitivo era in una cartella riservata a pochi, e qualcuno qui dentro deve averlo passato a Kroma tra ieri sera e stamattina.",
+    "synopsis": "Ieri sera durante la festa di lancio di Acqua Brezza, dal profilo Instagram ufficiale di Studio Onda è stata pubblicata una storia che prendeva pesantemente in giro la direttrice marketing del cliente, con tanto di foto rubata dal backstage e la scritta 'Quando ti pagano 180k per acqua di rubinetto'. La storia è rimasta online 12 minuti prima di essere cancellata, abbastanza perché gli screenshot diventassero virali. Stamattina Acqua Brezza ha congelato il contratto e i soci minacciano cause: chi era in sala ha usato lo smartphone aziendale per pubblicarla.",
     "roles": [
       {
         "slot": "P1",
         "required": true,
         "title": "Direttore Creativo",
-        "publicBio": "Guida il team creativo di Studio Onda, ha firmato il concept per Acqua Brezza e ieri sera è rimasto in ufficio fino a tardi per chiudere la presentazione. Ha accesso alla cartella Drive riservata.",
-        "privateBriefing": "Conosci nei dettagli l'ultima versione del pitch chiusa ieri sera e hai notato di recente qualche tensione interna in agenzia. Rispondi con calma a chi ti chiede orari e retroscena."
+        "publicBio": "Ha seguito il lancio di Acqua Brezza dal palco e conosce la scaletta della serata. Negli ultimi giorni ha dovuto firmare il riepilogo spese dell'evento.",
+        "privateBriefing": "Sei furibondo per il danno d'immagine ma hai anche un dubbio su alcune fatture dell'evento che hai controllato di sfuggita prima del brindisi."
       },
       {
         "slot": "P2",
         "required": true,
         "title": "Account Manager",
-        "publicBio": "È il contatto diretto con Elena Marchetti di Acqua Brezza e gestisce tempi e consegne della gara. Ha accesso alla cartella Drive riservata.",
-        "privateBriefing": "Hai appena subito una telefonata durissima da Elena Marchetti: conosci gli elementi esatti che Kroma ha copiato, ma aspetta che qualcuno ti chieda i dettagli concreti per condividere tutto."
+        "publicBio": "È il contatto diretto con Elena Marchetti di Acqua Brezza e stamattina ha ricevuto la sua sfuriata telefonica insieme all'avviso della revisione contabile.",
+        "privateBriefing": "Elena Marchetti ti ha detto qualcosa di preciso sullo screenshot e sul momento esatto in cui è comparsa la storia. Condividilo appena ti chiedono i dettagli."
       },
       {
         "slot": "P3",
         "required": true,
         "title": "Art Director",
-        "publicBio": "Ha impaginato il PDF finale e preparato tutte le grafiche del pitch per Acqua Brezza, lavorando in sala riunioni fino a sera. Ha accesso alla cartella Drive riservata.",
-        "privateBriefing": "Ieri sera hai chiuso in fretta le ultime modifiche prima di uscire con {{P1}}. Se ti chiedono dove hai salvato o aperto il PDF definitivo, sii sincero su cosa potresti aver dimenticato."
+        "publicBio": "Durante la festa ha scattato le foto ufficiali nel backstage per i comunicati stampa e conosce chi passava vicino ai tavoli riservati.",
+        "privateBriefing": "La foto usata nella storia offensiva ti sembra familiare: forse ricordi da quale punto preciso del backstage è stata scattata."
       },
       {
         "slot": "P4",
         "required": true,
         "title": "Responsabile IT",
-        "publicBio": "Amministra Drive aziendale, postazioni condivise e registro elettronico dei badge. Non partecipa ai lavori creativi ma può verificare accessi e log tecnici.",
-        "privateBriefing": "Hai accesso a log del Drive, computer condivisi e registro badge. Controlla con precisione quando ti fanno domande tecniche su download, dispositivi USB o ingressi serali."
+        "publicBio": "Gestisce lo smartphone aziendale condiviso, l'autenticazione a due fattori (SMS) e i log della console Meta Business dell'agenzia.",
+        "privateBriefing": "Conosci l'elenco dei dispositivi autorizzati e puoi controllare l'orario del codice SMS inviato per accedere all'account Instagram ieri sera."
       },
       {
         "slot": "P5",
         "required": true,
         "title": "Copywriter Senior",
-        "publicBio": "Ha scritto i testi per Acqua Brezza e ha accesso alla cartella Drive riservata. In ufficio gira voce che di recente abbia guardato qualche offerta di lavoro altrove.",
-        "privateBriefing": "Sai che le voci su di te potrebbero metterti nei guai, ma conosci bene la verità sui tuoi contatti recenti e sul problema che hai avuto con il badge questa settimana."
+        "publicBio": "Di solito scrive le didascalie ufficiali dei post e aveva lasciato il proprio telefono in ricarica al tavolo regia durante il brindisi.",
+        "privateBriefing": "Temi che la gente pensi subito a te perché scrivi i testi ironici dell'agenzia. Sii chiaro su dov'eri quando è partita la storia e su chi aveva accesso al tavolo regia."
       },
       {
         "slot": "P6",
         "required": true,
         "title": "Office Manager",
-        "publicBio": "Gestisce reception, amministrazione, fornitori e consegna dei badge fisici. Non ha accesso alle cartelle creative sul Drive.",
-        "privateBriefing": "Non hai accesso alle cartelle creative, ma gestisci badge fisici e rapporti interni. Negli ultimi giorni la frustrazione con i soci ti ha spinto a guardarti intorno: mantieni la calma finché non ti mettono alle strette con prove precise."
+        "publicBio": "Ha scelto i fornitori di catering e allestimento per l'evento di lancio e custodisce nella propria borsa lo smartphone aziendale di servizio con la SIM della 2FA.",
+        "privateBriefing": "Hai spinto tanto per far saltare il controllo sui costi della festa ma non puoi ammetterlo apertamente. Resta cauto e cerca di spostare l'attenzione su chi gestisce i social."
       },
       {
         "slot": "P7",
         "required": true,
         "title": "Social Media Strategist",
-        "publicBio": "Lavora nell'open space centrale e ha ancora buoni rapporti con diversi ex colleghi del giro delle agenzie locali, compresa una persona che oggi lavora in Kroma.",
-        "privateBriefing": "Tra social e contatti nel giro delle agenzie hai orecchio per quello che succede dentro e fuori Studio Onda. Condividi ciò che sai quando la discussione tocca alibi o indiscrezioni da Kroma."
+        "publicBio": "Gestisce normalmente l'account Instagram di Studio Onda, ma ieri sera durante la festa si trovava in sala con gli ospiti a fare dirette dal proprio telefono personale.",
+        "privateBriefing": "Tutti guardano te perché sei il Social Media Manager, e sai che dovrai dimostrare di non aver aperto tu la storia incriminata."
       },
       {
         "slot": "P8",
         "required": true,
         "title": "Junior Designer",
-        "publicBio": "Aiuta il reparto grafico con i mockup e spesso resta in ufficio fino a sera. Ha la scrivania vicino all'ingresso e alla zona caffè.",
-        "privateBriefing": "Stando vicino alla zona caffè e all'ingresso noti spesso chi passa e gli oggetti lasciati in giro. In questi giorni ti è capitato di restituire qualcosa in reception."
+        "publicBio": "Ha aiutato con i cartellini dei tavoli e ha passato la serata vicino al guardaroba e alla postazione di ricarica dietro il bancone.",
+        "privateBriefing": "Standotene in disparte vicino al bancone hai osservato un gesto sbrigativo intorno alle 21:20. Aspetta che qualcuno ti chieda dei movimenti vicino al guardaroba."
       },
       {
         "slot": "P9",
         "required": false,
         "title": "Video Editor",
-        "publicBio": "Lavora nella saletta montaggio in fondo al corridoio e abita a due isolati dall'agenzia, quindi passa spesso sotto i portici vicino all'ufficio anche la sera.",
-        "privateBriefing": "Abitando vicino all'agenzia passi spesso sotto i portici la sera. Ieri sera potresti aver incrociato un volto noto davanti al bar dell'angolo."
+        "publicBio": "Stava registrando i dietro le quinte con la telecamera fissa e conserva i metadati delle clip dell'area bar e del backstage.",
+        "privateBriefing": "Riguardando i frame della serata hai notato un dettaglio rivelatore su chi teneva in mano lo smartphone aziendale al momento della pubblicazione."
       },
       {
         "slot": "P10",
         "required": false,
-        "title": "Commerciale New Business",
-        "publicBio": "Monitora bandi e concorrenti del settore e conosce bene le dinamiche interne di Kroma e del suo direttore Marco Bellini.",
-        "privateBriefing": "Segui sempre da vicino i movimenti dei concorrenti. Di recente hai sentito una voce interessante su una posizione rimasta scoperta all'improvviso in Kroma."
+        "title": "Amministrazione Junior",
+        "publicBio": "Controlla i bonifici e le anagrafiche dei fornitori registrati per l'evento di lancio di Acqua Brezza.",
+        "privateBriefing": "Stamattina, preparando i file per la revisione chiesta dal cliente, hai notato una coincidenza familiare sospetta in una fattura gonfiata."
       }
     ],
     "initialMessages": [
@@ -1717,99 +1762,75 @@
         "senderSlot": "P2",
         "offsetMinutes": 10,
         "text": {
-          "easy": "Ragazzi fermi tutti. Mi ha appena chiamato Elena Marchetti di Acqua Brezza, è fuori di sé.",
-          "hard": "Fermi tutti. Ha appena chiamato Elena Marchetti, è nera."
+          "easy": "Ragazzi fermi tutti. Mi ha appena chiamato Elena Marchetti di Acqua Brezza, sta esplodendo.",
+          "hard": "Fermi tutti. Ha chiamato Elena Marchetti ed è furiosa."
         }
       },
       {
         "senderSlot": "P2",
         "offsetMinutes": 10,
         "text": {
-          "easy": "Ha sospeso la gara. Dice che Kroma stamattina ha presentato una campagna praticamente uguale alla nostra, pure con lo stesso slogan.",
-          "hard": "Gara sospesa. Kroma gli ha portato una roba identica alla nostra, slogan compreso."
-        }
-      },
-      {
-        "senderSlot": "P1",
-        "offsetMinutes": 9,
-        "text": {
-          "easy": "Aspetta, in che senso uguale? Lo slogan l'abbiamo chiuso ieri sera, non poteva saperlo nessuno fuori da qui.",
-          "hard": "Ma che dici, lo slogan l'abbiamo chiuso ieri. È impossibile."
-        }
-      },
-      {
-        "senderSlot": "P3",
-        "offsetMinutes": 8,
-        "text": {
-          "easy": "No dai, sarà una coincidenza scema... cioè hanno pure le nostre grafiche?",
-          "hard": "Sarà una coincidenza, dai. Anche le slide?"
-        }
-      },
-      {
-        "senderSlot": "P2",
-        "offsetMinutes": 7,
-        "text": {
-          "easy": "Magari fosse una coincidenza {{P3}}. Elena dice che era proprio il nostro lavoro, è convinta che qualcuno qui dentro gliel'abbia venduto.",
-          "hard": "No {{P3}}, nessuna coincidenza. È convinta che qualcuno qui gliel'abbia passato."
-        }
-      },
-      {
-        "senderSlot": "P6",
-        "offsetMinutes": 6,
-        "text": {
-          "easy": "Ma stiamo scherzando? Parliamo di una gara da 180 mila euro, chi diavolo farebbe una cosa del genere?",
-          "hard": "180 mila euro buttati così. Stiamo scherzando?"
-        }
-      },
-      {
-        "senderSlot": "P5",
-        "offsetMinutes": 5,
-        "text": {
-          "easy": "Scusate ma il file finale non era nella cartella bloccata? Eravamo in quattro ad averlo.",
-          "hard": "Ma il file non era bloccato sul Drive?"
-        }
-      },
-      {
-        "senderSlot": "P8",
-        "offsetMinutes": 4,
-        "text": {
-          "easy": "Oddio, ma se salta Acqua Brezza siamo nei casini seri...",
-          "hard": "Se salta questa gara siamo nei guai."
+          "easy": "Ha gli screenshot della storia uscita ieri sera dal nostro Instagram ufficiale. 'Acqua di rubinetto a 180k' con la sua foto dal backstage. Vuole congelare tutto.",
+          "hard": "Gli screenshot della storia di ieri sera sono ovunque. Contratto congelato."
         }
       },
       {
         "senderSlot": "P7",
-        "offsetMinutes": 3,
+        "offsetMinutes": 9,
         "text": {
-          "easy": "Non ci posso credere. Proprio Kroma poi, ci mancava solo questa.",
-          "hard": "Proprio Kroma. Assurdo."
+          "easy": "Aspettate non guardate me! Io ieri sera postavo solo dal telefono personale, sul profilo aziendale non sono nemmeno entrato alle nove e mezza!",
+          "hard": "Non guardatemi così, io non l'ho caricata quella storia!"
         }
       },
       {
-        "senderSlot": "P4",
-        "offsetMinutes": 2,
+        "senderSlot": "P5",
+        "offsetMinutes": 8,
         "text": {
-          "easy": "Calmi un attimo, prima di puntare il dito a caso cerchiamo di capire come diavolo è uscito quel file.",
-          "hard": "Calma. Prima di urlare capiamo come è uscito."
+          "easy": "Neanche io eh, ci mancava solo che mi dessero la colpa perché scrivo le battute. Io ero in sala al brindisi!",
+          "hard": "Sì vabbè adesso è colpa del copy. Ero al brindisi."
+        }
+      },
+      {
+        "senderSlot": "P6",
+        "offsetMinutes": 7,
+        "text": {
+          "easy": "È una follia totale. Ma se il cliente sospende la campagna salta pure il bilancio dell'evento, che disastro...",
+          "hard": "Se salta la campagna è un casino colossale per tutti."
         }
       },
       {
         "senderSlot": "P1",
+        "offsetMinutes": 5,
+        "text": {
+          "easy": "Calma tutti. Quella storia è rimasta online dodici minuti, poi qualcuno l'ha tolta. Capiamo chi aveva in mano il telefono o l'accesso.",
+          "hard": "Calma. Online dodici minuti, poi cancellata. Chi aveva l'accesso?"
+        }
+      },
+      {
+        "senderSlot": "P4",
+        "offsetMinutes": 3,
+        "text": {
+          "easy": "Posso guardare subito i log di Meta Business e gli SMS di sicurezza, datemi solo un attimo per aprire il pannello.",
+          "hard": "Controllo subito i log e i codici SMS di sicurezza."
+        }
+      },
+      {
+        "senderSlot": "P3",
         "offsetMinutes": 1,
         "text": {
-          "easy": "Elena ci ha dato pochissimo tempo per darle una spiegazione, qui qualcuno sa qualcosa.",
-          "hard": "Elena vuole risposte subito. Tirate fuori tutto."
+          "easy": "Intanto ditemi che foto c'era dentro, perché io dal backstage ne ho fatte decine ieri sera.",
+          "hard": "Che foto hanno usato esattamente? Ne ho fatte decine ieri."
         }
       }
     ],
     "clues": [
       {
         "id": "o1",
-        "ownerSlot": "P1",
-        "label": "📝 Versione finale e refuso",
-        "topicHint": "chiedi a {{P1}} quando è stata chiusa l'ultima versione del pitch e cosa conteneva di preciso",
-        "triggerHint": "Qualcuno chiede a {{P1}} a che ora è stata finita la presentazione, quando avete scelto lo slogan, se c'erano dettagli unici nel file finale o a che ora è uscito ieri sera.",
-        "text": "Ieri sera alle 19:45 tu e {{P3}} avete finalmente scelto lo slogan 'Torna leggero' e aggiornato la slide 7; per la fretta hai lasciato nel piè di pagina il refuso 'Acqua Brezza S.r.l.' invece di 'S.p.A.'. Alle 20:30 {{P3}} ha caricato Brezza_Definitivo_v4.pdf sul Drive e alle 20:45 siete usciti insieme, lasciando solo {{P8}} in ufficio.",
+        "ownerSlot": "P2",
+        "label": "📸 Orario dello screenshot",
+        "topicHint": "a che ora è uscita esattamente la storia offensiva e cosa ha detto Elena Marchetti",
+        "triggerHint": "Qualcuno chiede a {{P2}} l'orario della storia, il testo esatto o quali condizioni ha posto Acqua Brezza stamattina.",
+        "text": "Dallo screenshot ricevuto da Elena Marchetti si legge che la storia è stata pubblicata alle 21:24 e rimossa alle 21:36. Elena ha aggiunto che, se il contratto si interrompe prima della chiusura contabile, Acqua Brezza non pagherà né il saldo della campagna né l'audit interno sui costi gonfiati della festa che aveva preteso martedì.",
         "visibility": "private",
         "tier": 1,
         "requiresClues": [],
@@ -1819,28 +1840,30 @@
       },
       {
         "id": "o2",
-        "ownerSlot": "P1",
-        "label": "💢 Lite per l'aumento",
-        "topicHint": "chiedi a {{P1}} se di recente ci sono state tensioni o discussioni in agenzia su stipendi e promozioni",
-        "triggerHint": "Qualcuno chiede a {{P1}} se qualcuno in agenzia aveva rancore, problemi economici, discussioni con i soci o richieste di promozione rifiutate di recente.",
-        "text": "Dieci giorni fa sei passato davanti all'ufficio dei soci mentre {{P6}} discuteva molto acceso: chiedeva da un anno lo scatto a responsabile amministrativo con relativo aumento, ma i soci glielo hanno negato dicendo che non c'era budget almeno fino all'anno prossimo. {{P6}} ne era uscito nerissimo.",
-        "visibility": "private",
-        "tier": 2,
-        "requiresClues": ["o5"],
-        "clueType": "core",
-        "optional": false,
-        "triggerMode": "peer_required"
-      },
-      {
-        "id": "o3",
-        "ownerSlot": "P2",
-        "label": "📞 Chiamata di Elena",
-        "topicHint": "chiedi a {{P2}} quali dettagli concreti ha riferito Elena Marchetti sulla presentazione di Kroma",
-        "triggerHint": "Qualcuno chiede a {{P2}} cosa ha detto esattamente Elena Marchetti al telefono, a che ora ha presentato Kroma o quali elementi identici c'erano nelle loro slide.",
-        "text": "Elena Marchetti ti ha detto che Kroma ha presentato stamattina alle 09:00 usando esattamente lo slogan 'Torna leggero' e la grafica della slide 7, compreso persino lo stesso errore nel piè di pagina: 'Acqua Brezza S.r.l.' invece di 'S.p.A.'. Per avere quel refuso, Kroma deve aver ricevuto proprio il file definitivo chiuso ieri sera.",
+        "ownerSlot": "P4",
+        "label": "📲 Log Meta Business",
+        "topicHint": "da quale dispositivo è partita la storia delle 21:24 e l'SMS di sicurezza",
+        "triggerHint": "Qualcuno chiede a {{P4}} i log di Instagram, da che telefono è uscita la storia o dell'autenticazione a due fattori (SMS).",
+        "text": "I log di Meta Business mostrano che la storia delle 21:24 non è partita dal telefono di {{P7}}, ma dallo smartphone aziendale di servizio (iPhone 13 nero) custodito per le emergenze. Per accedere alla sessione è stato inserito alle 21:21 un codice 2FA inviato via SMS proprio a quel numero aziendale.",
         "visibility": "private",
         "tier": 1,
         "requiresClues": [],
+        "clueType": "core",
+        "optional": false,
+        "triggerMode": "any"
+      },
+      {
+        "id": "o3",
+        "ownerSlot": "P1",
+        "label": "🧾 Fattura del catering",
+        "topicHint": "anomalie nei costi o nei fornitori dell'evento di lancio approvati di recente",
+        "triggerHint": "Qualcuno chiede a {{P1}} delle spese della festa, dell'audit chiesto da Acqua Brezza o di fatture sospette.",
+        "text": "Prima del brindisi hai visto la bozza delle spese di allestimento presentata al cliente: la società 'Luce & Tavola S.r.l.' aveva fatturato 28.000 euro per luci e buffet — quasi il doppio del preventivo standard. L'unico ad aver insistito per sceglierla senza gara era {{P6}}.",
+        "visibility": "private",
+        "tier": 2,
+        "requiresClues": [
+          "o1"
+        ],
         "clueType": "core",
         "optional": false,
         "triggerMode": "peer_required"
@@ -1848,24 +1871,10 @@
       {
         "id": "o4",
         "ownerSlot": "P3",
-        "label": "🖥️ File in Sala A",
-        "topicHint": "chiedi a {{P3}} dove ha aperto o salvato il PDF finale prima di lasciare l'ufficio ieri sera",
-        "triggerHint": "Qualcuno chiede a {{P3}} come ha gestito il file finale ieri sera, se l'ha stampato, salvato altrove o aperto su qualche altro computer in ufficio.",
-        "text": "Ieri sera alle 20:25, per controllare i colori sullo schermo grande insieme a {{P1}}, hai copiato Brezza_Definitivo_v4.pdf sul Desktop del PC fisso della Sala Riunioni A, che ha un account generico senza password. Quando sei uscito di corsa con {{P1}} alle 20:45 ti sei dimenticato di cancellarlo da lì.",
-        "visibility": "private",
-        "tier": 2,
-        "requiresClues": ["o5"],
-        "clueType": "core",
-        "optional": false,
-        "triggerMode": "peer_required"
-      },
-      {
-        "id": "o5",
-        "ownerSlot": "P4",
-        "label": "💾 Log Drive e USB",
-        "topicHint": "chiedi a {{P4}} di controllare i log del Drive e dei computer condivisi di ieri sera",
-        "triggerHint": "Qualcuno chiede a {{P4}} chi ha scaricato il file dal Drive, se ci sono stati accessi esterni o cosa mostrano i log del PC della Sala A.",
-        "text": "Hai controllato i log: nessuno ha scaricato o condiviso Brezza_Definitivo_v4.pdf dal Drive dopo il caricamento delle 20:30. Però sul PC fisso della Sala A risulta collegata una chiavetta USB alle 21:18 di ieri sera: qualcuno ha copiato il PDF sulla chiavetta e poi lo ha cancellato dal Desktop.",
+        "label": "📷 Angolazione della foto",
+        "topicHint": "da quale punto esatto del backstage è stata scattata la foto usata nella storia",
+        "triggerHint": "Qualcuno chiede a {{P3}} della foto di Elena Marchetti usata nella storia o di chi era dietro le quinte verso le 21:15.",
+        "text": "La foto nella storia non è tra i tuoi scatti ufficiali: è stata fatta dall'angolo destro dietro il tavolo dei fornitori, proprio dove stava in piedi {{P6}} con la cartellina degli ordini mentre Elena parlava al telefono alle 21:15.",
         "visibility": "private",
         "tier": 1,
         "requiresClues": [],
@@ -1874,126 +1883,94 @@
         "triggerMode": "peer_required"
       },
       {
-        "id": "o6",
-        "ownerSlot": "P4",
-        "label": "🪪 Registro badge serale",
-        "topicHint": "chiedi a {{P4}} di verificare chi è entrato e uscito dall'ufficio col badge ieri sera",
-        "triggerHint": "Qualcuno chiede a {{P4}} il registro dei badge, chi era in ufficio dopo le 20:30 o chi è entrato intorno alle 21:18.",
-        "text": "Dal registro badge di ieri sera risulta che {{P5}} è uscito alle 18:30 con il badge provvisorio #19, {{P6}} alle 19:00, {{P1}} e {{P3}} alle 20:45 e {{P8}} alle 20:55. Poi alle 21:10 c'è un ingresso e alle 21:25 un'uscita con il vecchio badge #05 di {{P5}}: nessuno ti ha mai aperto un ticket per bloccarlo.",
+        "id": "o5",
+        "ownerSlot": "P7",
+        "label": "🎥 Diretta personale",
+        "topicHint": "l'alibi di {{P7}} alle 21:24 durante la festa di lancio",
+        "triggerHint": "Qualcuno chiede a {{P7}} dov'era alle 21:24 o perché non ha fermato subito la storia.",
+        "text": "Dalle 21:15 alle 21:30 eri sul lato opposto del terrazzo a registrare una diretta video con due influencer ospiti — il video è ancora salvato in galleria con orario continuo. Non potevi essere dietro il bancone né avere in mano il telefono aziendale.",
         "visibility": "private",
         "tier": 2,
-        "requiresClues": ["o5"],
+        "requiresClues": [
+          "o2"
+        ],
+        "clueType": "red_herring",
+        "optional": false,
+        "triggerMode": "peer_required"
+      },
+      {
+        "id": "o6",
+        "ownerSlot": "P5",
+        "label": "🔋 Telefono in regia",
+        "topicHint": "dove si trovava {{P5}} alle 21:20 e cosa ha visto sul tavolo regia",
+        "triggerHint": "Qualcuno chiede a {{P5}} del suo telefono lasciato in regia o se ha visto qualcuno armeggiare con l'iPhone aziendale.",
+        "text": "Avevi lasciato il tuo telefono personale a caricare al tavolo regia, ma eri in prima fila al brindisi dalle 21:10 alle 21:35. Quando sei tornato a prenderlo alle 21:37 hai visto che mancava lo smartphone aziendale dalla custodia di servizio.",
+        "visibility": "private",
+        "tier": 2,
+        "requiresClues": [
+          "o2"
+        ],
         "clueType": "core",
         "optional": false,
         "triggerMode": "peer_required"
       },
       {
         "id": "o7",
-        "ownerSlot": "P5",
-        "label": "📧 Colloquio Kroma",
-        "topicHint": "chiedi a {{P5}} delle voci sui suoi colloqui recenti con altre agenzie",
-        "triggerHint": "Qualcuno chiede a {{P5}} se sta cambiando lavoro, se ha fatto colloqui con Kroma o se ha contatti con Marco Bellini.",
-        "text": "È vero che lunedì hai fatto un colloquio conoscitivo con Marco Bellini di Kroma, ma mercoledì gli hai inviato una mail di rifiuto secco perché l'offerta economica era più bassa del tuo stipendio attuale. Hai ancora la mail inviata in posta in uscita con data e ora.",
+        "ownerSlot": "P8",
+        "label": "🧥 Movimento al guardaroba",
+        "topicHint": "chi ha preso e rimesso a posto il telefono aziendale vicino al bancone",
+        "triggerHint": "Qualcuno chiede a {{P8}} se ha notato qualcuno trafficare col telefono vicino al guardaroba o dietro il bancone verso le 21:20-21:35.",
+        "text": "Verso le 21:20 hai visto {{P6}} ritirarsi dietro il paravento del guardaroba fissando con aria tesa un iPhone nero molto simile a quello di servizio. Alle 21:36, quando la sala era ancora distratta dal brindisi, l'ha rimesso nella sua borsa chiudendo subito la cerniera.",
         "visibility": "private",
         "tier": 2,
-        "requiresClues": ["o6"],
-        "clueType": "red_herring",
-        "optional": false,
-        "triggerMode": "peer_required"
-      },
-      {
-        "id": "o8",
-        "ownerSlot": "P5",
-        "label": "🔑 Badge smarrito",
-        "topicHint": "chiedi a {{P5}} dov'era ieri sera e se ha avuto qualche problema con il suo badge",
-        "triggerHint": "Qualcuno chiede a {{P5}} dove fosse ieri sera alle 21:10, perché risulta il suo vecchio badge #05 nei log o che fine ha fatto il suo badge.",
-        "text": "Mercoledì mattina avevi perso il tuo badge #05 e lo hai segnalato subito a {{P6}}, che giovedì mattina ti ha dato il badge provvisorio #19 assicurandoti di aver già fatto bloccare il vecchio. Ieri sera sei uscito alle 18:30 col #19 e alle 21:15 eri a cena con amici alla pizzeria Da Gino, dall'altra parte della città.",
-        "visibility": "private",
-        "tier": 2,
-        "requiresClues": ["o6"],
+        "requiresClues": [
+          "o2"
+        ],
         "clueType": "core",
         "optional": false,
         "triggerMode": "peer_required"
       },
       {
+        "id": "o8",
+        "ownerSlot": "P4",
+        "label": "📶 Wi-Fi del guardaroba",
+        "topicHint": "da quale ripetitore della sala si è collegato l'iPhone aziendale alle 21:24",
+        "triggerHint": "Qualcuno chiede a {{P4}} da quale punto del locale risultava connesso l'iPhone aziendale durante l'upload.",
+        "text": "Il log del router del locale mostra che tra le 21:20 e le 21:36 l'iPhone 13 nero era agganciato all'access point del guardaroba, non a quello del terrazzo dove si svolgeva il brindisi né a quello della regia.",
+        "visibility": "private",
+        "tier": 2,
+        "requiresClues": [
+          "o2"
+        ],
+        "clueType": "core",
+        "optional": false,
+        "triggerMode": "any"
+      },
+      {
         "id": "o9",
         "ownerSlot": "P6",
-        "label": "🗂️ Badge mai bloccato",
-        "topicHint": "chiedi a {{P6}} come ha gestito il badge smarrito di {{P5}} e se ha chiesto a {{P4}} di disattivarlo",
-        "triggerHint": "Qualcuno chiede a {{P6}} del badge #05 di {{P5}}, se glielo ha consegnato {{P8}}, dove lo ha messo o perché non ha chiesto a {{P4}} di bloccarlo.",
-        "text": "Quando {{P8}} ti ha portato il badge #05 mercoledì sera, non hai mai chiesto a {{P4}} di disattivarlo e lo hai tenuto nel tuo cassetto. Giovedì mattina hai dato il provvisorio #19 a {{P5}} dicendogli che il vecchio era bloccato, proprio per poter rientrare tu alle 21:10 senza far comparire il tuo nome nei log.",
-        "publicText": "Messo davanti ai log e alle testimonianze, emerge che {{P6}} aveva tenuto il badge #05 nel cassetto dopo che {{P8}} glielo aveva consegnato mercoledì sera, senza mai chiedere a {{P4}} di disattivarlo, così da poter rientrare ieri alle 21:10 senza far comparire il proprio nome nei log.",
+        "label": "📱 Bozza rimossa e sms",
+        "topicHint": "cosa si trova sull'iPhone aziendale affidato a {{P6}} e perché voleva bloccare l'audit",
+        "triggerHint": "Qualcuno confronta {{P6}} sulla fattura gonfiata di 'Luce & Tavola', sul telefono aziendale visto da {{P8}} o sull'SMS 2FA delle 21:21.",
+        "text": "Nel cestino delle foto dell'iPhone aziendale c'è ancora lo scatto originale fatto alle 21:15 dietro il tavolo fornitori. Hai pubblicato apposta la storia offensiva per far saltare il contratto con Acqua Brezza prima che la revisione contabile di stamattina scoprisse che 'Luce & Tavola S.r.l.' è in realtà intestata a una prestanome vicina a te e che la fattura da 28.000 euro era gonfiata per intascare la differenza.",
+        "publicText": "Messo alle strette davanti alle fatture gonfiate e ai log dello smartphone aziendale, emerge il piano di {{P6}}: ha scattato la foto di Elena Marchetti alle 21:15 e alle 21:24 ha pubblicato la storia offensiva dall'iPhone di servizio (agganciato al Wi-Fi del guardaroba) per far saltare il contratto con Acqua Brezza prima che la revisione contabile scoprisse che 'Luce & Tavola S.r.l.' era una società fittizia controllata da {{P6}} con una fattura gonfiata da 28.000 euro.",
         "visibility": "public_confrontation",
         "tier": 3,
-        "requiresClues": ["o6", "o13"],
+        "requiresClues": [
+          "o3",
+          "o7"
+        ],
         "clueType": "core",
         "optional": false,
         "triggerMode": "peer_required"
       },
       {
         "id": "o10",
-        "ownerSlot": "P6",
-        "label": "📱 Messaggio di Bellini",
-        "topicHint": "chiedi a {{P6}} se ha avuto contatti con Marco Bellini di Kroma o dov'era ieri sera dopo le 21:00",
-        "triggerHint": "Qualcuno chiede a {{P6}} dei suoi rapporti con Marco Bellini o Kroma, del posto da responsabile amministrativo o di dove fosse ieri sera tra le 21:00 e le 21:45.",
-        "text": "Dopo il no dei soci sull'aumento avevi contattato Marco Bellini di Kroma, che ti ha offerto il ruolo di responsabile amministrativo in cambio del pitch di Acqua Brezza. Sul tuo telefono c'è un suo messaggio delle 21:35 di ieri sera: 'Ricevuta la chiavetta al bar sotto i portici, materiale perfetto. Lunedì firmiamo il contratto'.",
-        "publicText": "Emergono i contatti segreti tra {{P6}} e Marco Bellini di Kroma: dopo il rifiuto dell'aumento, Bellini gli aveva promesso il ruolo di responsabile amministrativo in cambio del pitch. Alle 21:35 di ieri sera gli ha scritto: 'Ricevuta la chiavetta al bar sotto i portici, materiale perfetto. Lunedì firmiamo il contratto'.",
-        "visibility": "public_confrontation",
-        "tier": 3,
-        "requiresClues": ["o9", "o12"],
-        "clueType": "core",
-        "optional": false,
-        "triggerMode": "peer_required"
-      },
-      {
-        "id": "o11",
-        "ownerSlot": "P7",
-        "label": "🍕 Storia dalla pizzeria",
-        "topicHint": "chiedi a {{P7}} se sa qualcosa di dove fosse {{P5}} ieri sera",
-        "triggerHint": "Qualcuno chiede a {{P7}} se può confermare l'alibi di {{P5}} o se ha visto qualcosa sui social di {{P5}} ieri sera.",
-        "text": "Ieri sera verso le 21:15 hai visto e commentato una storia Instagram pubblicata in diretta da {{P5}} alla pizzeria Da Gino in centro, al tavolo con un gruppo di amici. È fisicamente impossibile che {{P5}} fosse in ufficio alle 21:18.",
-        "visibility": "private",
-        "tier": 2,
-        "requiresClues": ["o6"],
-        "clueType": "core",
-        "optional": false,
-        "triggerMode": "peer_required"
-      },
-      {
-        "id": "o12",
-        "ownerSlot": "P7",
-        "label": "💬 Soffiata da Kroma",
-        "topicHint": "chiedi a {{P7}} se ha sentito la sua ex collega che lavora in Kroma",
-        "triggerHint": "Qualcuno chiede a {{P7}} se ha scritto alla sua ex collega in Kroma o cosa è successo ieri sera negli uffici di Kroma.",
-        "text": "Stamattina la tua ex collega Chiara Ferri, che lavora in Kroma, ti ha scritto sconvolta: ieri sera alle 21:45 Marco Bellini è piombato in ufficio con una chiavetta USB facendo rifare ai grafici l'intera presentazione di Acqua Brezza. Prima di chiudere una chiamata, Chiara lo ha sentito dire: 'Grazie del file, lunedì firmiamo il tuo contratto da responsabile amministrativo'.",
-        "visibility": "private",
-        "tier": 2,
-        "requiresClues": ["o3"],
-        "clueType": "core",
-        "optional": false,
-        "triggerMode": "peer_required"
-      },
-      {
-        "id": "o13",
-        "ownerSlot": "P8",
-        "label": "☕ Badge ritrovato",
-        "topicHint": "chiedi a {{P8}} se ha trovato qualcosa in ufficio nei giorni scorsi o cosa ha notato ieri sera prima di uscire",
-        "triggerHint": "Qualcuno chiede a {{P8}} se ha visto il badge di {{P5}}, se ha consegnato qualcosa in reception mercoledì o chi c'era in ufficio ieri sera quando è uscito.",
-        "text": "Mercoledì alle 18:00 hai trovato il badge #05 di {{P5}} per terra vicino alla macchinetta del caffè e lo hai consegnato subito in mano a {{P6}} in reception, che lo ha messo nel cassetto dicendo che ci avrebbe pensato lui. Ieri sera poi sei uscito alle 20:55 controllando che la Sala A fosse già vuota.",
-        "visibility": "private",
-        "tier": 2,
-        "requiresClues": ["o8"],
-        "clueType": "core",
-        "optional": false,
-        "triggerMode": "peer_required"
-      },
-      {
-        "id": "o14",
         "ownerSlot": "P9",
-        "label": "🧥 Incontro al bar",
-        "topicHint": "chiedi a {{P9}} se ha visto qualche collega vicino all'agenzia ieri sera",
-        "triggerHint": "Qualcuno chiede a {{P9}} se ieri sera è passato vicino all'ufficio o se ha incrociato qualcuno sotto i portici dopo le 21:00.",
-        "text": "Ieri sera verso le 21:30 sei passato sotto i portici vicino all'agenzia per portare fuori il cane e hai visto {{P6}} davanti al bar dell'angolo mentre salutava di fretta un uomo in giacca scura identico a Marco Bellini di Kroma.",
+        "label": "🎬 Riflesso nel video",
+        "topicHint": "un dettaglio notato da {{P9}} riguardando le clip video del backstage",
+        "triggerHint": "Qualcuno chiede a {{P9}} se nelle riprese video compare qualcuno vicino al guardaroba tra le 21:20 e le 21:35.",
+        "text": "In un fotogramma delle 21:23 si vede {{P6}} chinato vicino al paravento del guardaroba che digita un codice sul display illuminato di uno smartphone nero mentre sullo sfondo parte il brindisi.",
         "visibility": "private",
         "tier": 1,
         "requiresClues": [],
@@ -2002,12 +1979,12 @@
         "triggerMode": "any"
       },
       {
-        "id": "o15",
+        "id": "o11",
         "ownerSlot": "P10",
-        "label": "💼 Posto vacante",
-        "topicHint": "chiedi a {{P10}} se conosce qualche retroscena recente sulle assunzioni in Kroma",
-        "triggerHint": "Qualcuno chiede a {{P10}} cosa sa di Kroma, di Marco Bellini o di eventuali posizioni aperte nella loro agenzia.",
-        "text": "Tre giorni fa un fornitore comune ti ha confidato che la responsabile amministrativa di Kroma si è licenziata all'improvviso e Marco Bellini stava cercando con urgenza un sostituto fidato da far entrare già lunedì, sondando profili nelle altre agenzie della città.",
+        "label": "🏦 Legame con il fornitore",
+        "topicHint": "chi risultano essere i titolari di 'Luce & Tavola S.r.l.' nei documenti di amministrazione",
+        "triggerHint": "Qualcuno chiede a {{P10}} di controllare i dati dei fornitori o della ditta 'Luce & Tavola S.r.l.'",
+        "text": "Dalla scheda fornitore caricata stamattina risulta che l'IBAN di 'Luce & Tavola S.r.l.' è collegato alla stessa filiale e allo stesso recapito telefonico secondario registrato nella vecchia anagrafica personale di {{P6}}.",
         "visibility": "private",
         "tier": 1,
         "requiresClues": [],
@@ -2016,12 +1993,22 @@
         "triggerMode": "any"
       }
     ],
-    "solutionChecklist": [
-      "Il colpevole della fuga del pitch è {{P6}}, che ha rubato la versione definitiva v4 di Acqua Brezza ieri sera alle 21:18.",
-      "{{P6}} non ha fatto disattivare il vecchio badge #05 di {{P5}} consegnatogli da {{P8}}, lo ha usato alle 21:10 per rientrare in ufficio e ha copiato su chiavetta USB il PDF dimenticato da {{P3}} sul PC senza password della Sala A.",
-      "{{P6}} ha consegnato il file a Marco Bellini di Kroma in cambio di un contratto da responsabile amministrativo, ruolo e aumento che i soci di Studio Onda gli avevano appena negato."
+    "midGameEvents": [
+      {
+        "id": "post-ev-1",
+        "triggerAfterCluesCount": 4,
+        "triggerAfterMinutes": 6,
+        "senderName": "Elena Marchetti",
+        "senderRole": "Cliente — Acqua Brezza",
+        "text": "I nostri legali stanno già archiviando gli screenshot della storia. Intanto vi ricordo che avevamo chiesto anche tutte le fatture originali del catering entro oggi alle 15:00 — o annulliamo tutto."
+      }
     ],
-    "fullSolution": "Il responsabile della fuga del pitch è {{P6}}. Dieci giorni fa i soci di Studio Onda avevano negato a {{P6}} l'aumento e lo scatto a responsabile amministrativo, spingendolo a trattare in segreto con Marco Bellini di Kroma, pronto ad assumerlo in quel ruolo in cambio della presentazione per Acqua Brezza. Mercoledì {{P8}} aveva trovato il badge #05 smarrito da {{P5}} e lo aveva consegnato a {{P6}}, che giovedì mattina ha dato a {{P5}} il provvisorio #19 facendogli credere di aver bloccato il vecchio senza mai avvisare {{P4}}. Giovedì sera alle 20:30 {{P1}} e {{P3}} hanno chiuso la versione v4 (riconoscibile dallo slogan 'Torna leggero' e dal refuso 'Acqua Brezza S.r.l.' confermati da Elena Marchetti a {{P2}}), ma {{P3}} ha dimenticato una copia del PDF sul Desktop del PC senza password della Sala A. Alle 21:10, mentre {{P5}} era a cena alla pizzeria Da Gino come confermato dalla storia Instagram vista da {{P7}} (e il suo vecchio colloquio in Kroma era solo una falsa pista chiusa mercoledì con una mail di rifiuto), {{P6}} è rientrato in ufficio usando il badge #05, alle 21:18 ha copiato il file su una chiavetta USB cancellandolo dal Desktop ed è uscito alle 21:25 per consegnarlo al bar sotto i portici a Marco Bellini, che alle 21:45 ha fatto rifare la presentazione in Kroma come riferito a {{P7}} da Chiara Ferri."
+    "solutionChecklist": [
+      "Il colpevole è {{P6}} (Office Manager), non {{P7}} né {{P5}}.",
+      "Alle 21:15 ha scattato la foto di Elena dal backstage e alle 21:24 ha pubblicato la storia offensiva dallo smartphone aziendale con la SIM 2FA dal guardaroba (rimuovendola alle 21:36).",
+      "Il movente era far saltare il contratto con Acqua Brezza prima che la revisione contabile scoprisse i 28.000 euro gonfiati fatturati a 'Luce & Tavola S.r.l.', una società fittizia riconducibile a {{P6}}."
+    ],
+    "fullSolution": "Il responsabile dello scandalo social è {{P6}}, l'Office Manager. Non si è trattato dello sfogo di {{P7}} (che alle 21:24 stava girando una diretta sul terrazzo) né di una battuta di {{P5}}. I log di Meta Business e dell'access point Wi-Fi dimostrano che la storia offensiva è stata pubblicata dall'iPhone aziendale di servizio con SIM 2FA custodito da {{P6}}, collegato dal paravento del guardaroba tra le 21:20 e le 21:36. {{P6}} ha scattato personalmente la foto rubata alle 21:15 e ha sabotato il profilo dell'agenzia per costringere Acqua Brezza a rompere il contratto prima che l'audit contabile scoprisse che 'Luce & Tavola S.r.l.' — ditta imposta da {{P6}} con una fattura gonfiata da 28.000 euro — era una società fittizia riconducibile allo stesso {{P6}}."
   },
   {
     "id": "il-ribasso-del-2-percento",
@@ -2030,70 +2017,70 @@
     "minPlayers": 7,
     "maxPlayers": 9,
     "culpritType": "internal",
-    "synopsis": "Lo Studio Ferro ha appena perso la gara d'appalto più importante dell'anno, quella per il Mercato Nord: i rivali di Officina Nord hanno vinto ribassando esattamente del 2% il preventivo riservato chiuso ieri sera da {{P1}} e {{P3}}. Il titolare Roberto Conti ha mandato una mail furiosa annunciando un audit informatico e il congelamento dei premi finché non salta fuori chi ha passato il file. Nella chat dei dipendenti scoppia la tensione: {{P2}} viene subito tirato in ballo sui sistemi, mentre {{P4}}, {{P5}}, {{P6}} e {{P7}} provano a capire cosa sia successo.",
+    "synopsis": "Lo Studio Ferro ha appena perso la gara d'appalto più importante dell'anno, quella per il Mercato Nord: il consorzio rivale Officina Nord ha vinto offrendo esattamente il 2% in meno rispetto al plico cartaceo sigillato chiuso ieri pomeriggio da {{P1}} e {{P3}}. Il titolare Roberto Conti ha sospeso i rimborsi e annunciato un'indagine interna. Il server non è stato toccato da remoto e nessuno è rientrato dopo chiusura: la fuga è avvenuta proprio ieri pomeriggio in studio, prima che partisse il corriere.",
     "roles": [
       {
         "slot": "P1",
         "required": true,
         "title": "Project Manager della gara",
-        "publicBio": "Coordina i bandi pubblici dello studio e ha gestito la chiusura del preventivo per il Mercato Nord, inclusi i permessi della cartella riservata sul server.",
-        "privateBriefing": "Conosci orari, permessi e dettagli dell'ultima versione del preventivo. Hai anche colto qualche tensione interna recente con il titolare: condividi tutto quando ti vengono fatte domande mirate."
+        "publicBio": "Ha chiuso la tabella prezzi definitiva ieri alle 16:15, l'ha mandata in stampa nella sala rilegatura e ha sigillato la busta consegnata al corriere.",
+        "privateBriefing": "Sei sicuro che il file sul computer non sia stato copiato via rete, perché avevi disattivato le esportazioni. Però la tabella è passata sulla stampante condivisa..."
       },
       {
         "slot": "P2",
         "required": true,
-        "title": "Responsabile IT e Server",
-        "publicBio": "Gestisce il server NAS, la rete interna, gli accessi VPN e le postazioni dello studio. Ha visibilità sui log tecnici dei file aziendali.",
-        "privateBriefing": "Conti ti sta mettendo pressione sull'audit tecnico. Controlla i log del NAS e della VPN appena la chat ti chiede verifiche concrete su chi ha aperto o scaricato il preventivo."
+        "title": "Responsabile IT e Stampanti",
+        "publicBio": "Gestisce la rete dello studio, i permessi del server e i contatori della stampante multifunzione nella sala rilegatura.",
+        "privateBriefing": "Conti ti ha chiesto subito un controllo tecnico: non ci sono accessi sospetti da VPN, ma il registro della stampante multifunzione di ieri pomeriggio racconta una storia diversa."
       },
       {
         "slot": "P3",
         "required": true,
         "title": "Architetto Senior",
-        "publicBio": "Ha seguito la parte tecnica delle ultime varianti sul bando del Mercato Nord e spesso resta in studio oltre l'orario per completare tavole e render.",
-        "privateBriefing": "Ieri sera sei rimasto fino a tardi per i render del bando. Se qualcuno mette in dubbio la tua postazione o i tuoi spostamenti serali, ricostruisci con precisione orari e pause."
+        "publicBio": "Ha verificato i computi metrici finali e ieri sera si è collegato brevemente da casa via VPN per sistemare la copertina di una presentazione.",
+        "privateBriefing": "Sai che il tuo accesso VPN serale ti farà sembrare subito sospetto agli occhi dei colleghi. Chiarisci con calma cosa stavi facendo davvero."
       },
       {
         "slot": "P4",
         "required": true,
         "title": "Amministrazione e Contabilità",
-        "publicBio": "Si occupa di paghe, rimborsi, fornitori e bilancio dello studio. Ha rapporti diretti con il titolare Roberto Conti sulle questioni economiche interne.",
-        "privateBriefing": "Il clima in studio è pesante per il congelamento dei premi, ma tu porti dentro anche un forte malumore personale verso Roberto Conti. Mantieni un tono cauto e non scoprire le carte prima che emergano prove concrete."
+        "publicBio": "Gestisce i rapporti con i subappaltatori, le fideiussioni e i pagamenti ai fornitori dello studio. Ieri pomeriggio ha passato diverso tempo vicino alla sala rilegatura.",
+        "privateBriefing": "La tua famiglia attraversa un momento economico complicatissimo e temi che qualcuno scavi nei legami con i subappaltatori del consorzio rivale. Cerca di mantenere la calma."
       },
       {
         "slot": "P5",
         "required": true,
-        "title": "Commerciale e Sviluppo Business",
-        "publicBio": "Cura i contatti esterni con clienti, fornitori e altri studi del settore. Conosce bene l'ambiente e diverse persone che lavorano nei competitor.",
-        "privateBriefing": "Per lavoro frequenti spesso persone di studi concorrenti, e ieri sera potresti essere stato notato in giro. Chiarisci con calma i tuoi contatti quando qualcuno ti tira in ballo."
+        "title": "Commerciale",
+        "publicBio": "Coordina gli inviti ai bandi e ha parlato ieri pomeriggio con il corriere e con la segreteria del Comune per confermare l'arrivo del plico.",
+        "privateBriefing": "Sei abituato a fare telefonate rapide durante il pomeriggio. Ieri hai notato un'incongruenza sul numero di fogli usciti dalla sala rilegatura."
       },
       {
         "slot": "P6",
         "required": true,
         "title": "Grafica e Impaginazione",
-        "publicBio": "Impagina le presentazioni di gara e le tavole grafiche, lavorando spesso tra la sala stampa e l'open space fino a fine giornata.",
-        "privateBriefing": "Uscendo ieri sera dallo studio hai notato un dettaglio che potrebbe attirare l'attenzione su un collega. Aspetta che ti chiedano chi hai visto o cosa hai notato."
+        "publicBio": "Lavora quasi tutto il giorno davanti al plotter nella sala rilegatura e prepara le copertine rigide dei plichi di gara.",
+        "privateBriefing": "Conosci ogni macchia di caffè e ogni rumore della sala rilegatura. Ieri pomeriggio hai notato un collega rientrare di fretta vicino al vassoio della multifunzione."
       },
       {
         "slot": "P7",
         "required": true,
         "title": "Junior Architetto",
-        "publicBio": "Arriva quasi sempre per primo al mattino, gestisce piccole incombenze logistiche dell'ufficio e conosce bene il personale dello stabile.",
-        "privateBriefing": "Stamattina hai scambiato due parole con il portinaio Valerio e sai che esistono tracciamenti degli accessi allo stabile. Parlane quando la chat si interroga su chi è rimasto o rientrato ieri sera."
+        "publicBio": "Si occupa di portare i plichi sigillati al corriere e butta ogni sera gli scarti della carta nel tritadocumenti vicino alla sala stampa.",
+        "privateBriefing": "Ieri sera, svuotando il cestino accanto alla rilegatrice prima che passassero le pulizie, potresti aver visto qualcosa di interessante."
       },
       {
         "slot": "P8",
         "required": false,
-        "title": "Consulente Legale Gare",
-        "publicBio": "Verifica i requisiti formali dei bandi, i verbali di gara e i contratti. Lavora spesso da remoto e consulta le bozze documentali.",
-        "privateBriefing": "Hai dato un'occhiata al verbale preliminare della gara e hai notato un dettaglio tecnico che conferma quale versione del preventivo sia finita fuori."
+        "title": "Consulente Subappalti",
+        "publicBio": "Monitora la solidità finanziaria delle ditte di impianti e dei subappaltatori iscritti ai consorzi comunali.",
+        "privateBriefing": "Conosci quali ditte impiantistiche sono a un passo dal fallimento e chi sperava disperatamente nella vittoria di Officina Nord."
       },
       {
         "slot": "P9",
         "required": false,
-        "title": "Social Media e Comunicazione",
-        "publicBio": "Gestisce i canali social dello studio, la rassegna stampa e gli eventi di settore, mantenendo contatti con colleghi di altri studi.",
-        "privateBriefing": "All'evento di settore di ieri sera hai raccolto un'indiscrezione su Officina Nord che potrebbe collegarsi a un movente interno."
+        "title": "Addetta Reception",
+        "publicBio": "Accoglie il corriere alla scrivania d'ingresso e osserva i movimenti tra la sala rilegatura e i telefoni fissi dello studio.",
+        "privateBriefing": "Dalla reception si vedono benissimo gli spostamenti pomeriggio tra stampanti, bagni e scale di servizio."
       }
     ],
     "initialMessages": [
@@ -2101,88 +2088,64 @@
         "senderSlot": "P1",
         "offsetMinutes": 10,
         "text": {
-          "easy": "Avete appena letto la mail di Conti? Sono senza parole",
-          "hard": "Avete letto Conti?"
+          "easy": "Avete appena letto la mail di Conti? Abbiamo perso il Mercato Nord contro Officina Nord per il 2% preciso.",
+          "hard": "Mercato Nord perso. Officina Nord ha offerto esattamente il 2% meno di noi."
         }
       },
       {
         "senderSlot": "P1",
         "offsetMinutes": 10,
         "text": {
-          "easy": "Abbiamo perso il Mercato Nord contro Officina Nord per il 2% preciso. Con le stesse identiche varianti che abbiamo chiuso io e {{P3}} ieri sera",
-          "hard": "Mercato Nord andato a Officina Nord. Due per cento sotto di noi, stesse varianti di ieri sera"
+          "easy": "E la cosa assurda è che il file del preventivo era bloccato e non è mai stato mandato per mail. Come hanno fatto a sapere le nostre cifre?!",
+          "hard": "Il file era bloccato e non è partito via mail. Com'è possibile?"
         }
       },
       {
         "senderSlot": "P3",
         "offsetMinutes": 9,
         "text": {
-          "easy": "Ma com'è possibile scusa, quel file l'abbiamo finito letteralmente ieri sera",
-          "hard": "Impossibile, l'abbiamo chiuso ieri sera"
-        }
-      },
-      {
-        "senderSlot": "P6",
-        "offsetMinutes": 8,
-        "text": {
-          "easy": "Io sto ancora rileggendo la parte sui premi congelati fino a fine audit... cioè ci rimettiamo tutti per una roba del genere?",
-          "hard": "Premi bloccati a tutti. Fantastico"
-        }
-      },
-      {
-        "senderSlot": "P5",
-        "offsetMinutes": 7,
-        "text": {
-          "easy": "Ragazzi calma, magari hanno solo azzeccato i prezzi di mercato. Officina Nord fa sempre offerte al ribasso",
-          "hard": "Magari è un caso, quelli ribassano sempre"
-        }
-      },
-      {
-        "senderSlot": "P1",
-        "offsetMinutes": 6,
-        "text": {
-          "easy": "No {{P5}}, il 2% spaccato con le tre varianti cambiate all'ultimo non è un caso. Qualcuno gli ha passato le cifre",
-          "hard": "Due per cento esatto e stesse modifiche dell'ultimo minuto. Non è un caso"
+          "easy": "Non guardate me già da adesso, ieri sera mi sono collegato da casa solo due minuti per la copertina di un render!",
+          "hard": "Prima che partano accuse su di me: la mia VPN di ieri sera non c'entra col preventivo."
         }
       },
       {
         "senderSlot": "P2",
-        "offsetMinutes": 5,
+        "offsetMinutes": 7,
         "text": {
-          "easy": "Conti mi ha già scritto in privato che vuole i controlli tecnici prima di pranzo. Non ho ancora guardato niente",
-          "hard": "Conti mi sta già pressando sui controlli tecnici"
-        }
-      },
-      {
-        "senderSlot": "P7",
-        "offsetMinutes": 4,
-        "text": {
-          "easy": "Scusate, io sono arrivato stamattina e c'era un clima assurdo, pensavo fosse solo ansia da apertura buste",
-          "hard": "Ecco cos'era quell'aria stamattina in ufficio"
-        }
-      },
-      {
-        "senderSlot": "P4",
-        "offsetMinutes": 3,
-        "text": {
-          "easy": "Con i premi congelati ci mancava solo il casino dell'audit",
-          "hard": "Ci mancava solo l'audit adesso"
-        }
-      },
-      {
-        "senderSlot": "P3",
-        "offsetMinutes": 2,
-        "text": {
-          "easy": "Sì ma prima che Conti faccia saltare i nervi a tutti converrebbe capire tra noi cosa è successo, perché a me questa storia puzza",
-          "hard": "Meglio capire cos'è successo prima che parta la caccia alle streghe"
+          "easy": "Infatti dai log di rete il preventivo non è uscito via internet. Però c'è un'altra cosa che dovremmo controllare: le copie stampate.",
+          "hard": "Dal server online non è uscito niente. Guardiamo la sala stampa."
         }
       },
       {
         "senderSlot": "P6",
+        "offsetMinutes": 5,
+        "text": {
+          "easy": "Oddio io in sala rilegatura ci sono stata tutto il pomeriggio... mi ricordo pure il casino per chiudere quella busta prima del corriere.",
+          "hard": "In sala stampa ieri c'era un via vai continuo prima del corriere."
+        }
+      },
+      {
+        "senderSlot": "P4",
+        "offsetMinutes": 4,
+        "text": {
+          "easy": "Ragazzi calma, magari è stato un caso di prezzi di mercato. Con i rimborsi bloccati ci mancava pure questa storia.",
+          "hard": "Magari è solo un caso. Che disastro comunque."
+        }
+      },
+      {
+        "senderSlot": "P5",
+        "offsetMinutes": 2,
+        "text": {
+          "easy": "Un caso il 2% spaccato su 1.420.000 euro? Zero probabilità. Qualcuno ha letto quel foglio riepilogativo prima che chiudessimo la busta.",
+          "hard": "Il 2% spaccato non è un caso. Qualcuno ha letto il foglio stampato."
+        }
+      },
+      {
+        "senderSlot": "P7",
         "offsetMinutes": 1,
         "text": {
-          "easy": "Io davvero non so cosa pensare, ieri sembrava una giornata normalissima",
-          "hard": "Non ho parole davvero"
+          "easy": "Aspettate ma il corriere non ha portato via la busta chiusa alle 17:30? Quindi chiunque l'ha visto l'ha fatto tra le 16 e le 17:30.",
+          "hard": "La busta è partita alle 17:30. Tutto è successo in studio ieri pomeriggio."
         }
       }
     ],
@@ -2190,10 +2153,10 @@
       {
         "id": "m1",
         "ownerSlot": "P1",
-        "label": "📁 Accessi file finale",
-        "topicHint": "chi aveva accesso al preventivo definitivo e quando è stato chiuso",
-        "triggerHint": "Qualcuno chiede a {{P1}} chi aveva accesso al file finale del preventivo, dove era salvato, a che ora è stato chiuso o se le tre varianti comparivano nelle bozze precedenti.",
-        "text": "Hai salvato Preventivo_Finale_v4.pdf ieri alle 18:30 nella cartella protetta /Gare/MercatoNord_Riservato, accessibile solo a tre account: il tuo, quello di {{P3}} e quello del titolare Roberto Conti. Le tre varianti tecniche e l'importo finale (1.420.000 €) non esistevano in nessuna bozza precedente; hai lasciato lo studio alle 18:40.",
+        "label": "🖨️ Stampa unica del riepilogo",
+        "topicHint": "a che ora è stato stampato il foglio con la cifra finale di 1.420.000 €",
+        "triggerHint": "Qualcuno chiede a {{P1}} quando ha stampato il preventivo finale, quante copie ha fatto o chi conosceva la cifra esatta.",
+        "text": "Alle 16:15 hai inviato una sola copia della tabella riepilogativa (1.420.000 €) alla stampante multifunzione in sala rilegatura. L'hai ritirata, l'hai inserita nel plico sigillato e il corriere è partito alle 17:30. Non hai stampato nient'altro né spedito il file fuori.",
         "visibility": "private",
         "tier": 1,
         "requiresClues": [],
@@ -2204,38 +2167,40 @@
       {
         "id": "m2",
         "ownerSlot": "P2",
-        "label": "💻 Log NAS e USB",
-        "topicHint": "cosa risulta dai log del server NAS e della VPN ieri sera",
-        "triggerHint": "Qualcuno chiede a {{P2}} di controllare i log del server NAS, gli accessi VPN, o chi ha aperto e scaricato Preventivo_Finale_v4.pdf ieri sera.",
-        "text": "Hai controllato i log del NAS: dopo le 18:30 non risulta alcun accesso da remoto via VPN. Alle 19:31, però, Preventivo_Finale_v4.pdf è stato aperto in locale dalla postazione di {{P3}} e copiato su una chiavetta USB esterna.",
+        "label": "🧾 Registro fotocopiatrice",
+        "topicHint": "cosa risulta nel registro digitale della multifunzione ieri pomeriggio tra le 16:15 e le 17:30",
+        "triggerHint": "Qualcuno chiede a {{P2}} di controllare i log della stampante/fotocopiatrice o gli accessi VPN al server.",
+        "text": "Nessun download remoto del preventivo sul server. Tuttavia il registro della fotocopiatrice in sala rilegatura segna un'operazione anomala alle 16:42: 1 copia singola 'Scan-to-Print' (fotocopia diretta sul vetro) sbloccata con il codice PIN del reparto Amministrazione, proprio prima della chiusura della busta.",
         "visibility": "private",
         "tier": 1,
         "requiresClues": [],
         "clueType": "core",
         "optional": false,
-        "triggerMode": "peer_required"
+        "triggerMode": "any"
       },
       {
         "id": "m3",
         "ownerSlot": "P3",
-        "label": "🧾 Pausa cena e render",
-        "topicHint": "dove si trovava {{P3}} intorno alle 19:30 e come ha lasciato la sua postazione",
-        "triggerHint": "Qualcuno chiede a {{P3}} dove fosse alle 19:31, perché il file risulta copiato dal suo computer, o se ha lasciato il PC incustodito ieri sera.",
-        "text": "Dalle 19:20 alle 19:38 non eri in ufficio: hai fatto un salto alla rosticceria sotto lo studio per prendere la cena, come confermano lo scontrino delle 19:27 e il portinaio Valerio che ti ha visto sia all'uscita che al rientro. Prima di scendere avevi disattivato il blocco schermo per non fermare un render 3D, lasciando aperta la cartella del NAS.",
+        "label": "💻 Accesso VPN innocuo",
+        "topicHint": "perché {{P3}} si è collegato via VPN da casa ieri sera",
+        "triggerHint": "Qualcuno chiede a {{P3}} della sua connessione VPN serale o se ha toccato i prezzi del preventivo.",
+        "text": "Ieri sera alle 21:10 sei entrato in VPN solo per cambiare il font della copertina di una presentazione residenziale di un altro cliente. I log delle cartelle confermano che non hai mai aperto la cartella del Mercato Nord dopo le 16:00.",
         "visibility": "private",
         "tier": 2,
-        "requiresClues": ["m2"],
-        "clueType": "core",
+        "requiresClues": [
+          "m2"
+        ],
+        "clueType": "red_herring",
         "optional": false,
         "triggerMode": "peer_required"
       },
       {
         "id": "m4",
         "ownerSlot": "P6",
-        "label": "🍸 Avvistamento al bar",
-        "topicHint": "se {{P6}} ha notato incontri sospetti uscendo dallo studio ieri sera",
-        "triggerHint": "Qualcuno chiede a {{P6}} a che ora ha lasciato lo studio ieri sera, chi restava in ufficio, o se ha visto qualcuno incontrare persone di Officina Nord.",
-        "text": "Ieri hai lasciato lo studio alle 19:05, quando in ufficio restava solo {{P3}}. Alle 19:15, passando davanti al Bar Centrale verso la metro, hai visto {{P5}} al tavolino esterno con Marco Ferraro di Officina Nord mentre gli passava un foglietto di carta con aria riservata.",
+        "label": "☕ Presenza in sala stampa",
+        "topicHint": "chi ha visto {{P6}} entrare in sala rilegatura intorno alle 16:40 con una tazza o un telefono",
+        "triggerHint": "Qualcuno chiede a {{P6}} chi era vicino alla fotocopiatrice alle 16:42 o se ha visto qualcuno maneggiare il foglio riepilogativo.",
+        "text": "Alle 16:40 eri uscita un minuto a prendere l'acqua; rientrando hai visto {{P4}} chiudere di fretta il coperchio della fotocopiatrice e infilare un foglio piegato in tasca tenendo in mano lo smartphone con la fotocamera aperta.",
         "visibility": "private",
         "tier": 1,
         "requiresClues": [],
@@ -2246,67 +2211,60 @@
       {
         "id": "m5",
         "ownerSlot": "P5",
-        "label": "🧾 Incontro al bar",
-        "topicHint": "perché {{P5}} era al Bar Centrale con Marco Ferraro e fino a che ora",
-        "triggerHint": "Qualcuno chiede a {{P5}} dell'incontro al Bar Centrale con Marco Ferraro di Officina Nord, cosa gli ha passato, o dove si trovava alle 19:31.",
-        "text": "Marco Ferraro ti ha cercato solo per il contatto di un vecchio installatore per una fiera a Verona: il foglietto era il suo biglietto da visita, come provano i vostri messaggi WhatsApp. Siete rimasti al Bar Centrale fino alle 19:45 (hai lo scontrino POS delle 19:44) e non hai mai avuto accesso alla cartella riservata del preventivo.",
+        "label": "📦 Dettaglio sulla busta",
+        "topicHint": "se il plico consegnato al corriere è stato riaperto prima delle 17:30",
+        "triggerHint": "Qualcuno chiede a {{P5}} del corriere, della sigillatura della busta o della consegna del plico.",
+        "text": "Alle 16:35 {{P1}} ha lasciato il plico appoggiato ancora aperto sul tavolo della sala rilegatura in attesa dell'adesivo di chiusura. Non è stato sigillato definitivamente fino alle 16:55, lasciando una finestra di venti minuti esatti.",
         "visibility": "private",
         "tier": 2,
-        "requiresClues": ["m4"],
-        "clueType": "red_herring",
+        "requiresClues": [
+          "m1"
+        ],
+        "clueType": "core",
         "optional": false,
         "triggerMode": "peer_required"
       },
       {
         "id": "m6",
         "ownerSlot": "P7",
-        "label": "🪪 Passaggi badge serali",
-        "topicHint": "chi è entrato o uscito dallo stabile ieri sera dopo le 19:00 secondo la portineria",
-        "triggerHint": "Qualcuno chiede a {{P7}} se ha parlato con il portinaio Valerio, chi altro era in ufficio ieri sera, o chi ha usato il badge dopo l'orario di chiusura.",
-        "text": "Stamattina alle 8:15 hai chiacchierato con il portinaio Valerio mentre scaricava i log del cancello del cortile: dopo che {{P6}} ha lasciato lo studio alle 19:05, oltre ai movimenti di {{P3}} (uscita alle 19:20, rientro alle 19:38, uscita finale alle 20:15), risulta un solo altro passaggio con badge: {{P4}} ha timbrato l'ingresso alle 19:22 e l'uscita alle 19:34, pur avendo salutato tutti alle 18:15.",
+        "label": "🗑️ Foglio strappato",
+        "topicHint": "cosa ha trovato {{P7}} accanto al tritadocumenti ieri sera",
+        "triggerHint": "Qualcuno chiede a {{P7}} se ha visto scarti di carta, fotocopie buttate o qualcosa vicino al cestino della sala stampa.",
+        "text": "Ieri sera accanto al tritadocumenti hai recuperato un angolo di fotocopia strappato male con il timbro 'RISERVATO — 1.420.000 €' e un evidente alone circolare di caffè espresso sull'angolo destro: lo stesso bicchierino di cartone usato da {{P4}} alle 16:30.",
         "visibility": "private",
         "tier": 2,
-        "requiresClues": ["m3"],
+        "requiresClues": [
+          "m2"
+        ],
         "clueType": "core",
         "optional": false,
         "triggerMode": "peer_required"
       },
       {
         "id": "m7",
-        "ownerSlot": "P1",
-        "label": "🗣️ Lite per l'aumento",
-        "topicHint": "se c'erano screzi recenti tra qualcuno in studio e il titolare Roberto Conti",
-        "triggerHint": "Qualcuno chiede a {{P1}} se c'erano tensioni recenti in studio, discussioni con Roberto Conti, o se qualcuno aveva motivi di rancore verso lo studio.",
-        "text": "Martedì pomeriggio, passando davanti all'ufficio di Roberto Conti con la porta socchiusa, hai sentito una discussione gelida tra lui e {{P4}}: Conti stava comunicando a {{P4}} che lo scatto di livello e l'aumento promessi da un anno restavano congelati anche stavolta.",
-        "visibility": "private",
-        "tier": 2,
-        "requiresClues": ["m6"],
+        "ownerSlot": "P4",
+        "label": "📉 Debiti di famiglia",
+        "topicHint": "un legame economico nascosto tra {{P4}} e una ditta collegata al consorzio Officina Nord",
+        "triggerHint": "Qualcuno mette {{P4}} davanti alla fotocopia fatta alle 16:42 col PIN Amministrazione, al foglio strappato o le chiede perché abbia voluto aiutare Officina Nord.",
+        "text": "La ditta di impianti di tuo cognato ('TermoNord Impianti') è il subappaltatore principale del consorzio Officina Nord e aveva un decreto ingiuntivo in scadenza questa settimana. Senza vincere l'appalto del Mercato Nord avrebbe dichiarato fallimento, travolgendo la fideiussione firmata anche a tuo nome. Alle 16:42 hai fotocopiato il foglio riepilogativo dal plico ancora aperto, gli hai mandato una foto via WhatsApp e Officina Nord ha ribassato del 2% esatto.",
+        "publicText": "Sotto il peso delle prove emerse, {{P4}} crolla: la ditta 'TermoNord Impianti' di suo cognato, subappaltatore chiave del consorzio Officina Nord, rischiava il fallimento questa settimana compromettendo la fideiussione firmata anche da {{P4}}. Ieri alle 16:42 {{P4}} ha fotocopiato il foglio riepilogativo dal plico ancora aperto con il PIN Amministrazione e ha inviato la foto via WhatsApp per permettere il ribasso del 2%.",
+        "visibility": "public_confrontation",
+        "tier": 3,
+        "requiresClues": [
+          "m4",
+          "m6"
+        ],
         "clueType": "core",
         "optional": false,
         "triggerMode": "peer_required"
       },
       {
         "id": "m8",
-        "ownerSlot": "P4",
-        "label": "📩 Offerta Officina Nord",
-        "topicHint": "perché {{P4}} ha fatto rientro in studio alle 19:22 e che rapporti ha con Officina Nord",
-        "triggerHint": "Qualcuno mette {{P4}} davanti al rientro col badge delle 19:22-19:34, le chiede se ha copiato il file dal PC di {{P3}}, o le chiede dei suoi rapporti con Roberto Conti e Marco Ferraro di Officina Nord.",
-        "text": "Dopo il no di Roberto Conti sull'aumento, Marco Ferraro di Officina Nord ti aveva offerto il ruolo di responsabile amministrativo con 400 € netti in più al mese, ma solo se avessero vinto la gara del Mercato Nord per avere il budget. Ieri alle 19:22 hai fatto rientro in studio col badge, hai approfittato del PC sbloccato di {{P3}} per copiare Preventivo_Finale_v4.pdf su chiavetta alle 19:31, hai timbrato l'uscita alle 19:34 e da casa hai inviato le cifre a Ferraro dalla tua mail privata.",
-        "publicText": "Messasi alle strette davanti al badge delle 19:22-19:34 e alla discussione sull'aumento, emerge che Marco Ferraro di Officina Nord aveva offerto a {{P4}} il ruolo di responsabile amministrativo (+400 € netti/mese) a condizione che vincessero la gara del Mercato Nord. Ieri {{P4}} è rientrata alle 19:22, ha copiato Preventivo_Finale_v4.pdf su chiavetta USB dal PC sbloccato di {{P3}} alle 19:31 ed è uscita alle 19:34.",
-        "visibility": "public_confrontation",
-        "tier": 3,
-        "requiresClues": ["m6", "m7"],
-        "clueType": "core",
-        "optional": false,
-        "triggerMode": "peer_required"
-      },
-      {
-        "id": "m9",
         "ownerSlot": "P8",
-        "label": "📄 Refuso nel verbale",
-        "topicHint": "quale dettaglio del verbale di gara prova che Officina Nord ha visto proprio il file v4",
-        "triggerHint": "Qualcuno chiede a {{P8}} se ha controllato il verbale di gara, i dettagli dell'offerta di Officina Nord o come si dimostra che abbiano letto l'ultima versione.",
-        "text": "Hai letto il verbale preliminare pubblicato stamattina: Officina Nord non ha solo offerto esattamente il 2% in meno (1.391.600 € contro 1.420.000 €), ma ha riportato lo stesso identico refuso sul codice articolo delle pompe di calore che {{P1}} aveva inserito solo nel file v4 delle 18:30.",
+        "label": "🏢 Ditta a rischio fallimento",
+        "topicHint": "quale subappaltatore collegato a Officina Nord aveva problemi di liquidità",
+        "triggerHint": "Qualcuno chiede a {{P8}} se ci sono ditte del consorzio Officina Nord vicine al fallimento o legate a qualcuno in studio.",
+        "text": "Consultando il registro dei subappalti del bando hai visto che il partner impiantistico di Officina Nord è 'TermoNord Impianti', una società sull'orlo del fallimento amministrata proprio dal cognato di {{P4}}.",
         "visibility": "private",
         "tier": 1,
         "requiresClues": [],
@@ -2315,12 +2273,12 @@
         "triggerMode": "any"
       },
       {
-        "id": "m10",
+        "id": "m9",
         "ownerSlot": "P9",
-        "label": "💼 Voce sull'assunzione",
-        "topicHint": "che voci giravano ieri sera all'evento di settore su Officina Nord",
-        "triggerHint": "Qualcuno chiede a {{P9}} se all'evento di ieri sera ha sentito voci su Officina Nord, su loro nuove assunzioni o su collegamenti con qualcuno dello studio.",
-        "text": "Ieri sera all'evento di design hai parlato con un'ex collega che ora lavora in Officina Nord: ti ha detto di sfuggita che stanno per assumere una nuova figura in amministrazione, ma che Marco Ferraro le aveva confidato che avrebbero chiuso il contratto solo vincendo un grosso bando comunale oggi.",
+        "label": "📱 Foto sul ballatoio",
+        "topicHint": "cosa ha visto {{P9}} dalla reception verso le 16:45",
+        "triggerHint": "Qualcuno chiede a {{P9}} se ha visto qualche collega uscire dalla sala rilegatura intorno alle 16:45.",
+        "text": "Alle 16:46 hai visto {{P4}} uscire di corsa dalla sala rilegatura verso le scale di servizio tenendo in mano il telefono e mandando un vocale sottovoce: 'Ho il numero preciso, scendete del due'.",
         "visibility": "private",
         "tier": 1,
         "requiresClues": [],
@@ -2330,10 +2288,10 @@
       }
     ],
     "solutionChecklist": [
-      "{{P4}} ha sottratto il preventivo finale di Studio Ferro e ha passato le cifre a Marco Ferraro di Officina Nord.",
-      "I log del NAS e dei badge provano che {{P4}} ha fatto rientro in studio dalle 19:22 alle 19:34 e ha copiato Preventivo_Finale_v4.pdf su chiavetta USB alle 19:31 dal PC lasciato sbloccato da {{P3}} durante la pausa cena, mentre {{P5}} era al Bar Centrale fino alle 19:45.",
-      "Il movente è l'offerta di lavoro di Officina Nord come responsabile amministrativo con 400 € in più al mese, condizionata alla vittoria della gara, dopo che Roberto Conti aveva congelato l'aumento promesso a {{P4}}."
+      "Il colpevole è {{P4}} (Amministrazione e Contabilità), non {{P3}}.",
+      "Non c'è stato alcun furto digitale/USB: ieri alle 16:42 {{P4}} ha fotocopiato il foglio riepilogativo dal plico ancora aperto nella sala rilegatura usando il PIN Amministrazione e ha inviato una foto via WhatsApp.",
+      "Il movente era salvare dal fallimento 'TermoNord Impianti' (ditta del cognato e subappaltatore di Officina Nord) per non perdere la fideiussione personale firmata da {{P4}}."
     ],
-    "fullSolution": "Il responsabile della fuga di notizie è {{P4}}. Dopo che martedì il titolare Roberto Conti aveva congelato per l'ennesima volta il suo aumento, Marco Ferraro di Officina Nord aveva offerto a {{P4}} il ruolo di responsabile amministrativo con 400 € netti in più al mese, a patto però che Officina Nord vincesse la gara del Mercato Nord per sbloccare il budget. Ieri sera, dopo aver salutato tutti alle 18:15, {{P4}} ha fatto rientro in studio col badge alle 19:22: in quel momento l'ufficio era vuoto perché {{P6}} aveva lasciato lo studio alle 19:05 e {{P3}} era sceso in rosticceria dalle 19:20 alle 19:38 (come confermano lo scontrino delle 19:27 e il portinaio Valerio), lasciando il PC sbloccato per un render con la cartella protetta del NAS aperta. Alle 19:31 {{P4}} ha copiato Preventivo_Finale_v4.pdf su una chiavetta USB, ha timbrato l'uscita alle 19:34 e da casa ha girato gli importi a Ferraro dalla propria mail privata, permettendo a Officina Nord di ribassare del 2% esatto. L'incontro al Bar Centrale tra {{P5}} e Ferraro era invece innocente e riguardava solo il contatto di un installatore per una fiera a Verona."
+    "fullSolution": "Il responsabile della fuga di notizie è {{P4}}. Nessun file è uscito da remoto e l'accesso VPN serale di {{P3}} era solo per la copertina di un altro cliente. Ieri pomeriggio tra le 16:35 e le 16:55 il plico cartaceo è rimasto aperto sul tavolo della sala rilegatura: alle 16:42 {{P4}} ha usato il PIN del reparto Amministrazione per fare una fotocopia diretta del foglio riepilogativo (1.420.000 €), ne ha mandato la foto via WhatsApp e poi ha strappato malamente la copia lasciando un frammento macchiato di caffè vicino al tritadocumenti. Lo ha fatto per salvare dal fallimento 'TermoNord Impianti', l'azienda di suo cognato legata al consorzio Officina Nord, su cui gravava una fideiussione firmata anche a nome di {{P4}}."
   }
 ]
