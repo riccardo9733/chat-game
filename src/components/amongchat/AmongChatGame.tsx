@@ -23,7 +23,6 @@ import {
   MessageSquare,
   Radio,
   RotateCcw,
-  Send,
   ShieldAlert,
   Skull,
   Sparkles,
@@ -34,7 +33,12 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import {
+  ChatComposer,
+  ChatMessageBubble,
+  ChatSystemBubble,
+  ChatThread,
+} from "@/components/chat";
 import {
   Dialog,
   DialogContent,
@@ -115,6 +119,7 @@ export function AmongChatGame({
   >(undefined);
 
   const bottomRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
   const moveCompleteTriggeredRef = useRef<number | null>(null);
   const sabotageTimeoutRef = useRef<number | null>(null);
 
@@ -741,80 +746,63 @@ export function AmongChatGame({
             </div>
           )}
 
-          {/* Lista messaggi */}
-          <div className="chat-wallpaper flex-1 min-h-0 overflow-y-auto px-3 py-3 space-y-1.5 overscroll-contain">
-            {visibleMessages.length === 0 ? (
-              <p className="py-8 text-center text-xs text-[#7F91A4]">
-                Nessun messaggio in #{openChannelId}.
-              </p>
-            ) : (
-              visibleMessages.map((m) => {
-                if (m.isSystem) {
-                  return (
-                    <div key={m.id} className="flex justify-center py-0.5">
-                      <span className="rounded-full bg-[#1E2C3A] px-3 py-1 text-[11px] text-[#B0BEC5] text-center">
+          {/* Lista messaggi + Composer galleggiante condivisi stile Telegram */}
+          <div className="chat-wallpaper flex flex-1 min-h-0 flex-col">
+            <ChatThread>
+              {visibleMessages.length === 0 ? (
+                <p className="py-8 text-center text-xs text-[#7F91A4]">
+                  Nessun messaggio in #{openChannelId}.
+                </p>
+              ) : (
+                visibleMessages.map((m) => {
+                  if (m.isSystem) {
+                    return (
+                      <ChatSystemBubble key={m.id} variant="pill">
                         {m.text}
-                      </span>
-                    </div>
+                      </ChatSystemBubble>
+                    );
+                  }
+                  const mine = m.senderId === currentPlayer.id;
+                  const displayName =
+                    !isSpecialChannel && blackoutForMe && !mine
+                      ? "Anonimo"
+                      : m.senderName;
+                  return (
+                    <ChatMessageBubble
+                      key={m.id}
+                      isMine={mine}
+                      senderId={
+                        !isSpecialChannel && blackoutForMe && !mine
+                          ? "anonimo"
+                          : m.senderId
+                      }
+                      senderName={displayName}
+                      text={m.text}
+                      timestamp={m.createdAt}
+                      currentPlayerName={currentPlayer.nickname}
+                    />
                   );
-                }
-                const mine = m.senderId === currentPlayer.id;
-                const displayName =
-                  !isSpecialChannel && blackoutForMe && !mine
-                    ? "Anonimo"
-                    : m.senderName;
-                return (
-                  <div
-                    key={m.id}
-                    className={cn("flex", mine ? "justify-end" : "justify-start")}
-                  >
-                    <div
-                      className={cn(
-                        "max-w-[82%] rounded-2xl px-3 py-2 text-sm",
-                        mine
-                          ? "bg-[#2B5278] text-[#F5F5F5]"
-                          : "bg-[#182533] text-[#F5F5F5]"
-                      )}
-                    >
-                      {!mine && (
-                        <p className="text-[11px] font-semibold text-[#2AABEE] mb-0.5">
-                          {displayName}
-                        </p>
-                      )}
-                      <p className="break-words leading-snug">{m.text}</p>
-                    </div>
-                  </div>
-                );
-              })
-            )}
-            <div ref={bottomRef} />
-          </div>
+                })
+              )}
+              <div ref={bottomRef} />
+            </ChatThread>
 
-          {/* Input messaggio */}
-          <div className="shrink-0 border-t border-[#242F3D] bg-[#17212B] p-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
             {isSpecialChannel || isAlive ? (
-              <form onSubmit={handleSend} className="flex items-center gap-2">
-                <Input
-                  value={draft}
-                  onChange={(e) => setDraft(e.target.value)}
-                  placeholder={`Scrivi in #${openChannelId}…`}
-                  maxLength={240}
-                  className="h-11 rounded-full bg-[#0E1621] border-[#242F3D] text-base text-[#F5F5F5] placeholder:text-[#7F91A4] px-4 focus-visible:ring-[#2AABEE]"
-                />
-                <Button
-                  type="submit"
-                  size="icon"
-                  disabled={!draft.trim() || sending}
-                  className="size-11 shrink-0 rounded-full bg-[#2AABEE] text-white hover:bg-[#229ED9]"
-                  aria-label="Invia"
-                >
-                  <Send className="size-4" />
-                </Button>
-              </form>
+              <ChatComposer
+                value={draft}
+                onChange={setDraft}
+                onSubmit={handleSend}
+                placeholder={`Scrivi in #${openChannelId}…`}
+                maxLength={240}
+                sending={sending}
+                inputRef={inputRef}
+              />
             ) : (
-              <div className="flex items-center justify-center gap-2 py-1.5 text-xs text-[#7F91A4]">
-                <Ghost className="size-4" />
-                Da Fantasma puoi scrivere solo nel canale #aldila.
+              <div className="shrink-0 border-t border-[#242F3D] bg-[#17212B] p-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
+                <div className="flex items-center justify-center gap-2 py-1.5 text-xs text-[#7F91A4]">
+                  <Ghost className="size-4" />
+                  Da Fantasma puoi scrivere solo nel canale #aldila.
+                </div>
               </div>
             )}
           </div>

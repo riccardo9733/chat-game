@@ -1,11 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Send, Unlock, FileText, Pin, Sparkles } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { getAvatarStyle, getInitials } from "@/lib/avatar";
+import { Unlock, FileText, Pin, Sparkles } from "lucide-react";
+import {
+  ChatComposer,
+  ChatMessageBubble,
+  ChatSystemBubble,
+  ChatThread,
+  formatChatTime,
+} from "@/components/chat";
 import { cn } from "@/lib/utils";
 import type { DramaMessageDoc } from "@/types/dramaChat";
 
@@ -18,18 +21,6 @@ interface DramaChatViewProps {
   onOpenMyClues: () => void;
 }
 
-function formatMsgTime(ts: DramaMessageDoc["createdAt"]): string {
-  if (!ts) return "";
-  try {
-    return ts.toDate().toLocaleTimeString("it-IT", {
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  } catch {
-    return "";
-  }
-}
-
 export function DramaChatView({
   messages,
   currentPlayerId,
@@ -40,6 +31,7 @@ export function DramaChatView({
 }: DramaChatViewProps) {
   const [draft, setDraft] = useState("");
   const bottomRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -76,9 +68,9 @@ export function DramaChatView({
         </button>
       )}
 
-      {/* Area Messaggi */}
-      <div className="chat-wallpaper flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 py-3">
-        <div className="mx-auto flex w-full max-w-2xl flex-col gap-2.5">
+      {/* Area Messaggi + Composer galleggiante condivisi stile Telegram */}
+      <div className="chat-wallpaper flex flex-1 min-h-0 flex-col">
+        <ChatThread>
           {messages.length === 0 && (
             <div className="mx-auto my-6 max-w-xs rounded-xl bg-[#182533]/90 border border-[#242F3D] px-4 py-3 text-center text-xs text-[#7F91A4]">
               Fate domande mirate e confrontate le ipotesi per sbloccare gli
@@ -89,12 +81,10 @@ export function DramaChatView({
           {messages.map((msg) => {
             if (msg.type === "system") {
               return (
-                <div key={msg.id} className="flex justify-center my-0.5">
-                  <div className="max-w-[92%] rounded-xl bg-[#1E2C3A]/95 border border-[#F5B041]/30 px-3 py-2 text-center text-xs text-[#F5F5F5] leading-relaxed">
-                    <Sparkles className="inline size-3.5 mr-1 text-[#F5B041] -mt-0.5" />
-                    {msg.text}
-                  </div>
-                </div>
+                <ChatSystemBubble key={msg.id}>
+                  <Sparkles className="inline size-3.5 mr-1 text-[#F5B041] -mt-0.5" />
+                  {msg.text}
+                </ChatSystemBubble>
               );
             }
 
@@ -128,7 +118,7 @@ export function DramaChatView({
                           (isInitial ? "Archivio / Prova Iniziale" : "Prova condivisa")}
                       </span>
                       <span className="text-[10px] text-[#7F91A4] tabular-nums">
-                        {formatMsgTime(msg.createdAt)}
+                        {formatChatTime(msg.createdAt)}
                       </span>
                     </div>
                     <p className="text-sm text-[#F5F5F5] leading-relaxed">
@@ -144,79 +134,30 @@ export function DramaChatView({
               );
             }
 
-            const isMine = msg.senderId === currentPlayerId;
             return (
-              <div
+              <ChatMessageBubble
                 key={msg.id}
-                className={cn(
-                  "flex items-end gap-2",
-                  isMine ? "justify-end" : "justify-start"
-                )}
-              >
-                {!isMine && (
-                  <Avatar className="size-7 shrink-0 mb-0.5">
-                    <AvatarFallback
-                      style={getAvatarStyle(msg.senderId)}
-                      className="text-[10px] font-bold"
-                    >
-                      {getInitials(msg.senderName)}
-                    </AvatarFallback>
-                  </Avatar>
-                )}
-                <div
-                  className={cn(
-                    "max-w-[78%] rounded-2xl px-3 py-2 text-sm leading-relaxed",
-                    isMine
-                      ? "bg-[#2B5278] text-[#F5F5F5] rounded-br-sm"
-                      : "bg-[#182533] text-[#F5F5F5] border border-[#242F3D]/60 rounded-bl-sm"
-                  )}
-                >
-                  {!isMine && (
-                    <p className="text-[11px] font-semibold text-[#2AABEE] mb-0.5 leading-tight">
-                      {msg.senderName}
-                    </p>
-                  )}
-                  <p className="break-words whitespace-pre-wrap">{msg.text}</p>
-                  <p
-                    className={cn(
-                      "mt-1 text-[10px] text-right tabular-nums leading-none",
-                      isMine ? "text-[#B8D4EE]/80" : "text-[#7F91A4]"
-                    )}
-                  >
-                    {formatMsgTime(msg.createdAt)}
-                  </p>
-                </div>
-              </div>
+                isMine={msg.senderId === currentPlayerId}
+                senderId={msg.senderId}
+                senderName={msg.senderName}
+                text={msg.text}
+                timestamp={msg.createdAt}
+              />
             );
           })}
           <div ref={bottomRef} />
-        </div>
-      </div>
+        </ChatThread>
 
-      {/* Composer */}
-      <form
-        onSubmit={handleSubmit}
-        className="shrink-0 bg-[#17212B] border-t border-[#242F3D] px-2.5 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
-      >
-        <div className="mx-auto flex w-full max-w-2xl items-center gap-2">
-          <Input
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            placeholder="Fai una domanda o un'ipotesi sul caso…"
-            maxLength={300}
-            className="h-11 rounded-full bg-[#0E1621] border-[#242F3D] px-4 text-base text-[#F5F5F5] placeholder:text-[#7F91A4] focus-visible:ring-[#2AABEE]"
-          />
-          <Button
-            type="submit"
-            size="icon"
-            disabled={!draft.trim() || sending}
-            aria-label="Invia messaggio"
-            className="size-11 shrink-0 rounded-full bg-[#2AABEE] text-white hover:bg-[#229ED9] disabled:opacity-45"
-          >
-            <Send className="size-5" />
-          </Button>
-        </div>
-      </form>
+        <ChatComposer
+          value={draft}
+          onChange={setDraft}
+          onSubmit={handleSubmit}
+          placeholder="Fai una domanda o un'ipotesi sul caso…"
+          maxLength={300}
+          sending={sending}
+          inputRef={inputRef}
+        />
+      </div>
     </div>
   );
 }

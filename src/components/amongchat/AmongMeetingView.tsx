@@ -5,15 +5,17 @@ import {
   CheckCircle2,
   Clock,
   Ghost,
-  Send,
   ShieldAlert,
   SkipForward,
   Users,
 } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import {
+  ChatComposer,
+  ChatMessageBubble,
+  ChatSystemBubble,
+} from "@/components/chat";
 import { toast } from "sonner";
 import { formatCountdown, getAvatarStyle, getInitials } from "@/lib/avatar";
 import {
@@ -49,6 +51,7 @@ export function AmongMeetingView({
   const [voting, setVoting] = useState(false);
   const [remainingMs, setRemainingMs] = useState(0);
   const bottomRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
   const phaseTriggeredRef = useRef<string>("");
 
   const meeting = among.meeting;
@@ -141,7 +144,7 @@ export function AmongMeetingView({
   const playerNameMap = new Map(players.map((p) => [p.id, p.nickname]));
 
   return (
-    <div className="flex flex-1 min-h-0 flex-col bg-[#0E1621]">
+    <div className="chat-wallpaper flex flex-1 min-h-0 flex-col">
       {/* Banner Riunione */}
       <div className="shrink-0 border-b border-[#E53935]/40 bg-[#2A1519] px-3 py-2.5">
         <div className="flex items-center justify-between gap-2">
@@ -320,7 +323,7 @@ export function AmongMeetingView({
         )}
 
         {/* Chat #emergenza */}
-        <div className="space-y-1.5 pb-2">
+        <div className="mx-auto flex w-full max-w-2xl flex-col gap-2 pb-2">
           {messages.length === 0 ? (
             <p className="py-6 text-center text-xs text-[#7F91A4]">
               Discutete in #emergenza per scoprire chi mente!
@@ -329,35 +332,21 @@ export function AmongMeetingView({
             messages.map((m) => {
               if (m.isSystem) {
                 return (
-                  <div key={m.id} className="flex justify-center py-0.5">
-                    <span className="rounded-full bg-[#1E2C3A] px-3 py-1 text-[11px] text-[#B0BEC5] text-center">
-                      {m.text}
-                    </span>
-                  </div>
+                  <ChatSystemBubble key={m.id} variant="pill">
+                    {m.text}
+                  </ChatSystemBubble>
                 );
               }
-              const mine = m.senderId === currentPlayer.id;
               return (
-                <div
+                <ChatMessageBubble
                   key={m.id}
-                  className={cn("flex", mine ? "justify-end" : "justify-start")}
-                >
-                  <div
-                    className={cn(
-                      "max-w-[82%] rounded-2xl px-3 py-2 text-sm",
-                      mine
-                        ? "bg-[#2B5278] text-[#F5F5F5]"
-                        : "bg-[#182533] text-[#F5F5F5]"
-                    )}
-                  >
-                    {!mine && (
-                      <p className="text-[11px] font-semibold text-[#2AABEE] mb-0.5">
-                        {m.senderName}
-                      </p>
-                    )}
-                    <p className="break-words leading-snug">{m.text}</p>
-                  </div>
-                </div>
+                  isMine={m.senderId === currentPlayer.id}
+                  senderId={m.senderId}
+                  senderName={m.senderName}
+                  text={m.text}
+                  timestamp={m.createdAt}
+                  currentPlayerName={currentPlayer.nickname}
+                />
               );
             })
           )}
@@ -366,33 +355,24 @@ export function AmongMeetingView({
       </div>
 
       {/* Input chat #emergenza */}
-      <div className="shrink-0 border-t border-[#242F3D] bg-[#17212B] p-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
-        {isAlive ? (
-          <form onSubmit={handleSend} className="flex items-center gap-2">
-            <Input
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              placeholder="Scrivi in #emergenza…"
-              maxLength={240}
-              className="h-11 rounded-full bg-[#0E1621] border-[#242F3D] text-base text-[#F5F5F5] placeholder:text-[#7F91A4] px-4 focus-visible:ring-[#2AABEE]"
-            />
-            <Button
-              type="submit"
-              size="icon"
-              disabled={!draft.trim() || sending}
-              className="size-11 shrink-0 rounded-full bg-[#2AABEE] text-white hover:bg-[#229ED9]"
-              aria-label="Invia messaggio"
-            >
-              <Send className="size-4" />
-            </Button>
-          </form>
-        ) : (
+      {isAlive ? (
+        <ChatComposer
+          value={draft}
+          onChange={setDraft}
+          onSubmit={handleSend}
+          placeholder="Scrivi in #emergenza…"
+          maxLength={240}
+          sending={sending}
+          inputRef={inputRef}
+        />
+      ) : (
+        <div className="shrink-0 border-t border-[#242F3D] bg-[#17212B] p-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
           <div className="flex items-center justify-center gap-2 py-1.5 text-xs text-[#7F91A4]">
             <Ghost className="size-4" />
             Sei un Fantasma: puoi leggere ma non scrivere in #emergenza.
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }
