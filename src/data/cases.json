@@ -26,48 +26,56 @@
         "senderSlot": "P1",
         "offsetMinutes": 8,
         "text": {
-          "easy": "@{{P2}} svegliati ti prego!! La busta con i 1.200€ dell'affitto è sparita dal mobile in ingresso. Marco ha lasciato un messaggio alle 6:45 dicendo 'scusatemi, vi ridò tutto il mese prossimo, non cercatemi' e poi ha staccato il telefono.",
-          "hard": "@{{P2}} dimmi che è uno scherzo. In ingresso non c'è più la busta dell'affitto e Marco non risponde al telefono. Mi ha scritto solo due righe assurde stamattina presto e poi è sparito."
+          "easy": "@{{P2}} dimmi che sei sveglio",
+          "hard": "@{{P2}} dimmi che è uno scherzo"
+        }
+      },
+      {
+        "senderSlot": "P1",
+        "offsetMinutes": 8,
+        "text": {
+          "easy": "Non c'è più la busta dell'affitto. 1.200€ spariti dal mobile in ingresso. Marco ha mandato un messaggio alle 6:45 dicendo che ci ridà tutto il mese prossimo e poi ha staccato il telefono",
+          "hard": "In ingresso manca la busta dell'affitto e Marco non risponde. Ha scritto due righe assurde stamattina presto poi è sparito"
         }
       },
       {
         "senderSlot": "P2",
         "offsetMinutes": 7,
         "text": {
-          "easy": "Ma che stai dicendo?! L'ho visto fino a tardi ieri sera e non era tipo da scappare per debiti… Anzi, era super agitato ma per tutt'altro. A che ora è rientrato stanotte?",
-          "hard": "Aspetta cosa?? Io ieri sera l'ho sentito ed era strano, ma non sembrava uno nei guai con i soldi. Hai guardato se è tornato a dormire stanotte?"
+          "easy": "Ma cosa dici?? Ieri sera fino a tardi ci ho parlato, era carico a mille mica nei guai coi soldi… cioè strano sì, ma per altro. A che ora è tornato stanotte?",
+          "hard": "Aspetta che?? L'ho sentito ieri sera ed era un po' su di giri, non sembrava uno con l'acqua alla gola. È rientrato stanotte?"
         }
       },
       {
         "senderSlot": "P1",
         "offsetMinutes": 5,
         "text": {
-          "easy": "Guarda, io ho il sonno leggero e stanotte verso le 2:30 mi ha svegliato qualcosa dal cortile/garage… ma non sono sceso a controllare. Poi stamattina Marco non c'era già più. Tu sai con chi è uscito ieri sera?",
-          "hard": "Non lo so di preciso, mi pare di aver sentito casino giù stanotte ma ero mezzo addormentato e non ho collegato. Da te com'era quando l'hai lasciato ieri?"
+          "easy": "Boh, verso le due e mezza mi ha svegliato un casino giù dal cortile o dal garage, non so bene… ero cotto e non son sceso. Stamattina non c'era già più. Ma con chi è uscito ieri?",
+          "hard": "Boh, stanotte mi pare di aver sentito casino di sotto ma ero mezzo addormentato. Com'era ieri quando l'hai lasciato?"
         }
       },
       {
         "senderSlot": "P2",
         "offsetMinutes": 4,
         "text": {
-          "easy": "Ieri sera voleva assolutamente fare colpo su una ragazza, mi sembrava gasatissimo. Però perché diavolo gli servirebbero proprio 1.200€ in contanti all'alba?! Non ha senso, a meno che non abbia rotto qualcosa…",
-          "hard": "Era su di giri, tutta la sera a parlare di fare bella figura… Boh, mi sembra assurdo che sparisca per i soldi proprio adesso. Qualcosa in casa è fuori posto?"
+          "easy": "Usciva con una ragazza, voleva fare il figo a tutti i costi… non capisco cosa c'entrino 1.200€ in contanti all'alba però",
+          "hard": "Era gasatissimo per la serata, voleva fare bella figura… boh mi sembra fuori di testa che sparisca per i soldi così. Manca altro in casa?"
         }
       },
       {
         "senderSlot": "P1",
         "offsetMinutes": 2,
         "text": {
-          "easy": "In cucina sul tavolo c'è ancora la sua busta paga e qualche chiave, e poi c'è la storia del garage condiviso con il signor Ferri… Se è successo qualcosa lì sotto siamo nei guai neri.",
-          "hard": "In casa tutto normale tranne le sue cose buttate in giro in cucina. Non ho ancora controllato di sotto, ma ho una brutta sensazione."
+          "easy": "In cucina ha lasciato tutto sul tavolo, pure le chiavi e la busta paga. Non ho ancora avuto il coraggio di scendere in garage, se ha toccato qualcosa di Ferri siamo fottuti",
+          "hard": "In casa è tutto al suo posto a parte la sua roba in cucina. Di sotto non sono ancora andato a guardare"
         }
       },
       {
         "senderSlot": "P2",
         "offsetMinutes": 1,
         "text": {
-          "easy": "Controllo se ha lasciato qualche app aperta o se mi scrive il nostro giro di amici, tipo quelli che lavorano con le auto o le moto. E poi dobbiamo capire dove si sia nascosto adesso!",
-          "hard": "Intanto provo a sentire un paio di amici che lo conoscono bene e vedo se mi risponde da qualche parte. Non può essere andato lontano."
+          "easy": "Ok calma. Provo a sentire un po' di amici nostri se l'hanno visto o se ha scritto a qualcuno… intanto controllo pure se mi ha lasciato la posizione o qualche app attiva da qualche parte",
+          "hard": "Sento un paio di amici nostri se ne sanno qualcosa. Intanto se ti viene in mente altro dimmelo"
         }
       }
     ],
@@ -179,80 +187,88 @@
         "senderSlot": "P3",
         "offsetMinutes": 10,
         "text": {
-          "easy": "Emergenza assoluta: Chiara mi ha appena chiamata in lacrime. Lorenzo ha lasciato il gruppo alle 7:41, la receptionist lo ha visto uscire di corsa verso il parcheggio alle 7:30 e ora non risponde a nessuno. Mancano 2 ore al sì!",
-          "hard": "Ragazzi fermate tutto, c'è un problema serio con lo sposo. Lorenzo ha abbandonato la chat stamattina presto e nessuno riesce a rintracciarlo. Chiara è nel panico."
+          "easy": "Ragazzi casino grosso. Chiara mi ha appena chiamata in lacrime",
+          "hard": "Ragazzi fermate tutto, c'è un casino con lo sposo"
+        }
+      },
+      {
+        "senderSlot": "P3",
+        "offsetMinutes": 10,
+        "text": {
+          "easy": "Lorenzo ha lasciato il gruppo alle 7:41, la reception lo ha visto correre al parcheggio verso le sette e mezza e non risponde a nessuno. Tra due ore dovrebbero sposarsi eh",
+          "hard": "Lorenzo ha abbandonato il gruppo stamattina presto e non risponde a nessuno. Chiara è nel panico totale"
         }
       },
       {
         "senderSlot": "P1",
         "offsetMinutes": 9,
         "text": {
-          "easy": "Aspettate… ma com'è possibile?! Ieri sera a cena fino a mezzanotte era tranquillissimo. Però stamattina mi sono svegliato tardi e non ho controllato se mi avesse mandato SMS o se avesse pagato qualcosa in giro.",
-          "hard": "Non ci credo, ieri sera a cena stava bene e rideva con tutti. Qualcuno l'ha sentito dopo mezzanotte?"
+          "easy": "Aspetta ma com'è possibile?? Ieri a cena fino a mezzanotte stava benissimo, abbiamo riso tutto il tempo. Aspetta che controllo il telefono se mi ha scritto qualcosa",
+          "hard": "Ma non ci credo, ieri sera a cena rideva con tutti. Qualcuno l'ha sentito dopo mezzanotte?"
         }
       },
       {
         "senderSlot": "P2",
         "offsetMinutes": 8,
         "text": {
-          "easy": "Chiara giura che non hanno litigato! È solo disperata e continua a ripetere di non capire cosa possa aver visto Lorenzo. E il viaggio di nozze era già pronto…",
-          "hard": "Io sono con Chiara e non ha la minima idea di cosa gli sia preso. Tra loro ieri era tutto normale, vi giuro."
+          "easy": "Chiara giura che non hanno litigato, è proprio distrutta. Non capisce cosa possa essergli preso tutto d'un tratto… era pure tutto pronto per il viaggio di nozze",
+          "hard": "Sono con Chiara adesso, non ha idea di cosa sia successo. Ieri tra loro era tutto tranquillissimo"
         }
       },
       {
         "senderSlot": "P4",
         "offsetMinutes": 6,
         "text": {
-          "easy": "Ragazzi, non voglio fare gossip eh, ma Sofia (la cugina di Chiara) stamattina aveva una faccia stranissima quando sono passato davanti alla sua camera. @{{P3}} lo staff ha visto Lorenzo dopo mezzanotte?",
-          "hard": "Scusate ma qui c'è qualcosa di strano in hotel… anche nel mio corridoio stamattina c'era un'aria tesissima. @{{P3}} il personale sa nulla?"
+          "easy": "Non voglio mettere zizzania ma stamattina passando davanti alla camera di Sofia (sua cugina) l'ho vista con una faccia stranissima… @{{P3}} lo staff ha visto Lorenzo dopo cena?",
+          "hard": "Oh, anche nel mio corridoio stamattina c'era un'aria pesante eh. @{{P3}} lo staff ha visto qualcosa?"
         }
       },
       {
         "senderSlot": "P5",
         "offsetMinutes": 5,
         "text": {
-          "easy": "Io ero già nella hall alle 07:35 con la macchina fotografica per i preparativi! Credo proprio di aver visto passare qualcuno di corsa ma non gli ho dato peso subito.",
-          "hard": "Io sono arrivato presto stamattina per lavorare nella hall, c'era un po' di via vai ma non pensavo stesse succedendo un casino simile."
+          "easy": "Io ero già giù in hall stamattina presto con la macchina fotografica. Ho visto uno passare di corsa verso le sette e mezza ma mica ci ho fatto caso lì per lì",
+          "hard": "Ero già in hall stamattina presto per gli scatti, un po' di via vai c'era ma non pensavo a una roba del genere"
         }
       },
       {
         "senderSlot": "P6",
         "offsetMinutes": 4,
         "text": {
-          "easy": "Io ieri notte ho finito di avvolgere i cavi nel cortile verso l'1:20… e di gente sveglia a quell'ora ce n'era più di quanto credete.",
-          "hard": "Beh io sono stato l'ultimo ad andare a dormire ieri notte nel cortile, e sinceramente la serata non era proprio calma."
+          "easy": "Io son rimasto in cortile a smontare fino all'una passata… diciamo che non ero proprio da solo lì fuori",
+          "hard": "Io sono stato l'ultimo ad andare a dormire ieri notte in cortile e non era proprio calma la situazione"
         }
       },
       {
         "senderSlot": "P3",
         "offsetMinutes": 3,
         "text": {
-          "easy": "Ho chiesto sia al barista di turno stanotte che ai ragazzi delle telecamere del parcheggio. Intanto cerchiamo di capire se ha preso una direzione precisa o se è solo in giro vicino alla chiesa.",
-          "hard": "Sto provando a sentire un po' di gente dello staff e a capire se riusciamo a rivedere qualcosa. Tenetemi aggiornata se vi vengono in mente dettagli."
+          "easy": "Ho sentito il barista di stanotte e ho chiesto di farmi vedere le telecamere del parcheggio. Vediamo intanto se è ancora in zona o se ha proprio preso la macchina per andarsene",
+          "hard": "Sto sentendo lo staff e provo a recuperare qualcosa dai video. Scrivete qui se vi viene in mente qualcosa"
         }
       },
       {
         "senderSlot": "P1",
         "offsetMinutes": 2,
         "text": {
-          "easy": "Ma secondo voi gli è arrivato qualche messaggio strano dopo cena? Tipo da @{{P2}}, da qualcuno della famiglia, o da Sofia?",
-          "hard": "Non lo so ragazzi, mi sembra che manchi un pezzo gigante. Qualcuno sa se ha discusso con qualche invitato ieri?"
+          "easy": "Ma non è che dopo mezzanotte è successo qualcosa con qualcuno in hotel? Cioè non sparisci a caso il giorno del tuo matrimonio",
+          "hard": "Non lo so, mi sembra assurdo che manchi un pezzo così grosso. Ha discusso con qualcuno ieri?"
         }
       },
       {
         "senderSlot": "P2",
         "offsetMinutes": 1,
         "text": {
-          "easy": "Io sono qui accanto a Chiara, chiedetemi pure qualsiasi cosa sul suo passato o sul viaggio di nozze se vi serve — basta che capiamo perché Lorenzo è scappato!",
-          "hard": "Ditemi cosa devo chiedere a Chiara senza farla agitare ancora di più. Io sto provando a non perdere la calma."
+          "easy": "Io provo a tenere calma Chiara, ma ditemi se devo chiederle qualcosa… non so più cosa pensare",
+          "hard": "Ditemi se devo provare a chiedere qualcosa a Chiara senza farla peggiorare. Sto provando a restare lucido"
         }
       },
       {
         "senderSlot": "P4",
         "offsetMinutes": 1,
         "text": {
-          "easy": "Prima di giudicare Lorenzo, io verificherei cosa gira sui telefoni di certi parenti… Secondo me c'è un nome che qui in chat non è ancora uscito.",
-          "hard": "Boh, ho una sensazione bruttissima. Parliamoci chiaro prima che qualcuno faccia una stupidaggine."
+          "easy": "Prima di dare tutta la colpa a Lorenzo io capirei cosa è girato stanotte tra i parenti… poi fate voi",
+          "hard": "Boh io ho una brutta sensazione, meglio capire bene prima di giudicare Lorenzo"
         }
       }
     ],
@@ -380,80 +396,80 @@
         "senderSlot": "P2",
         "offsetMinutes": 10,
         "text": {
-          "easy": "Ragazzi ho appena finito di girare tutte le camere: Ettore non è in rifugio! E il suo piumone rosso è ancora appeso all'attaccapanni… impossibile che sia uscito da solo a -12 gradi.",
-          "hard": "Non lo trovo da nessuna parte. Le sue cose invernali sono ancora all'ingresso, non ha senso."
+          "easy": "Ho appena girato tutte le camere, Ettore non c'è. Il suo piumone rosso è ancora appeso all'ingresso… col cavolo che esce a -12 gradi senza giacca",
+          "hard": "Non si trova da nessuna parte. La sua giacca è ancora all'ingresso, non torna"
         }
       },
       {
         "senderSlot": "P1",
         "offsetMinutes": 9,
         "text": {
-          "easy": "La porta sul retro verso il bosco era spalancata! Sono uscito un attimo con la torcia a controllare la neve fresca e il sentiero, c'è qualcosa che non mi torna proprio.",
-          "hard": "La porta sul retro era aperta, sono uscito a dare un'occhiata veloce ma fuori c'è una bufera assurda."
+          "easy": "La porta sul retro era spalancata. Son uscito un attimo con la torcia a guardare la neve, boh c'è una roba strana",
+          "hard": "La porta sul retro era aperta, sono uscito un secondo ma fuori c'è un muro di neve"
         }
       },
       {
         "senderSlot": "P4",
         "offsetMinutes": 8,
         "text": {
-          "easy": "Aspettate un attimo… tutti diamo per scontato che sia stata la bufera a far saltare la luce alle 22:00, ma io il quadro elettrico l'ho guardato da vicino…",
-          "hard": "Comunque quel blackout alle 22:00 è stato strano forte, dieci minuti secchi di buio totale."
+          "easy": "Raga io son sceso al quadro elettrico appena è saltata la luce. Non sono mica convinto sia stata la bufera…",
+          "hard": "Comunque quel blackout alle 22:00 è durato un po' troppo preciso, dieci minuti secchi"
         }
       },
       {
         "senderSlot": "P3",
         "offsetMinutes": 6,
         "text": {
-          "easy": "Calma ragazzi, non iniziamo a fare accuse a caso! Probabilmente è uscito a controllare il generatore esterno e si è perso. E poi perché guardate tutti me?",
-          "hard": "Dai non fasciamoci la testa, sarà uscito un secondo per qualcosa di urgente. Intanto restiamo uniti."
+          "easy": "Oh calma però, non partiamo subito col film thriller. Magari è uscito un secondo per il generatore o che ne so",
+          "hard": "Dai non fasciamoci la testa, sarà andato a controllare qualcosa fuori. Non agitiamoci"
         }
       },
       {
         "senderSlot": "P5",
         "offsetMinutes": 5,
         "text": {
-          "easy": "Io prima del buio ero in cucina, proprio accanto alla porta della cantina… non sono mica sicuro che Ettore fosse salito al piano di sopra.",
-          "hard": "Ero in cucina a riordinare poco prima che saltasse tutto, ma al buio non si capiva niente."
+          "easy": "Io stavo sistemando in cucina poco prima del buio… non son proprio sicuro che Ettore fosse salito su",
+          "hard": "Ero in cucina quando è saltata la corrente, al buio non si vedeva niente"
         }
       },
       {
         "senderSlot": "P6",
         "offsetMinutes": 4,
         "text": {
-          "easy": "Scusate ma il cellulare di Ettore non stava nemmeno con lui… è rimasto qui vicino al bancone del bar da ore.",
-          "hard": "Qui al bar non si è mosso niente, ma c'è un sacco di roba lasciata in giro."
+          "easy": "Poi il telefono ce l'ha qui sul bancone del bar da ore eh, non l'ha nemmeno preso",
+          "hard": "Qui al bar è tutto fermo, ha lasciato un po' di roba sul bancone"
         }
       },
       {
         "senderSlot": "P2",
         "offsetMinutes": 3,
         "text": {
-          "easy": "Ecco, bravo @{{P4}}! Se non è uscito nel bosco dobbiamo controllare bene la cantina e anche dove si trovava ognuno di noi alle 22:00… qualcuno mancava in sala?",
-          "hard": "Ricostruiamo i movimenti prima delle 22:00. Chi era dove quando è andata via la luce?"
+          "easy": "Senti @{{P4}} spiegati meglio. E intanto dov'eravamo tutti quando è saltata la luce? Qualcuno mancava in sala o sbaglio",
+          "hard": "Ok mettiamo ordine: chi era dove quando è andata via la corrente?"
         }
       },
       {
         "senderSlot": "P3",
         "offsetMinutes": 2,
         "text": {
-          "easy": "Io stavo sistemando un paio di cose con il mio maglione verde di lana perché si gela qua dentro. Però i conti del rifugio li ho fatti prima, non ho nulla da nascondere!",
-          "hard": "Io sono stato tutto il tempo a pensare ai conti del weekend e ho freddo pure col maglione pesante. Fatemi le domande che volete."
+          "easy": "Io sono tornato su poco dopo che è tornata la luce, stavo solo finendo due robe con i conti. Ma scusate non abbiamo guardato in cantina?",
+          "hard": "Io prima stavo solo sistemando i conti del weekend, poi ci siamo trovati tutti qua. In cantina c'è andato qualcuno?"
         }
       },
       {
         "senderSlot": "P1",
         "offsetMinutes": 1,
         "text": {
-          "easy": "Qualcosa puzza davvero: se volete vi dico subito cosa ho visto fuori nella neve vicino alla porta sul retro e al capanno.",
-          "hard": "Non so voi ma questa storia del bosco non mi convince affatto. Guardiamo i fatti."
+          "easy": "Secondo me nel bosco non c'è andato proprio nessuno. Le impronte fuori arrivano fino al capanno e poi basta",
+          "hard": "Boh, sta storia del bosco non mi convince proprio"
         }
       },
       {
         "senderSlot": "P4",
         "offsetMinutes": 1,
         "text": {
-          "easy": "Chiediamoci anche se qualcuno aveva litigato con Ettore oggi pomeriggio… di solito non sparisci a caso proprio durante una bufera.",
-          "hard": "Boh, speriamo solo di non essere chiusi qua dentro con qualcuno che ci sta raccontando bugie."
+          "easy": "Comunque… ma qualcuno aveva discusso con Ettore oggi? Chiedo eh",
+          "hard": "Speriamo solo non sia successo davvero qualcosa di brutto qua dentro"
         }
       }
     ],
@@ -597,96 +613,104 @@
         "senderSlot": "P2",
         "offsetMinutes": 14,
         "text": {
-          "easy": "Ragazzi ho appena finito la call con il CEO: è furioso. Il PDF segreto di Nova è su tutti i giornali stamattina. Dai log risulta scaricato ieri tra le 22:30 e le 23:00 dal PC della sala riunioni con l'account di @{{P1}}.",
-          "hard": "Non è un bel buongiorno… il CEO ci sta mettendo tutti sotto esame. Il file di Nova è uscito fuori ieri sera tardi dalla sala riunioni e risulta l'account di @{{P1}}."
+          "easy": "Appena chiusa la call col CEO. È nero",
+          "hard": "Giornata di merda ragazzi. Il CEO è fuori di testa"
+        }
+      },
+      {
+        "senderSlot": "P2",
+        "offsetMinutes": 14,
+        "text": {
+          "easy": "Il PDF di Nova è finito sui giornali. Dai log risulta scaricato ieri tra le 22:30 e le 23:00 dalla sala riunioni con l'account di @{{P1}}",
+          "hard": "Il file di Nova è uscito ieri sera tardi dalla sala riunioni. Dai log risulta l'account di @{{P1}}"
         }
       },
       {
         "senderSlot": "P1",
         "offsetMinutes": 13,
         "text": {
-          "easy": "MA NON SONO STATO IO! @{{P2}} sai benissimo che ieri sera ero alla festa e non ho mai dato la mia password a nessuno. Controlla meglio i log del login!",
-          "hard": "State scherzando spero?! Non sono nemmeno entrato in sala riunioni ieri sera, controllate pure chi c'era vicino al buffet!"
+          "easy": "Ma cosa dici?? Non sono stato io, ero alla festa con tutti e non ho dato la password a nessuno. Controlla come cavolo hanno fatto ad accedere",
+          "hard": "State scherzando spero. Non sono nemmeno entrato in sala riunioni ieri sera"
         }
       },
       {
         "senderSlot": "P8",
         "offsetMinutes": 12,
         "text": {
-          "easy": "Io ho appena scaricato il registro elettronico della porta della sala riunioni… ci sono orari molto precisi tra le 22:30 e le 22:45.",
-          "hard": "Ho anch'io i dati degli accessi alle porte di quel piano, se vogliamo mettere in fila gli orari."
+          "easy": "Io ho appena aperto il log del badge della porta. C'è un'entrata proprio in quell'orario",
+          "hard": "Ho anch'io i log delle porte di quel piano se serve guardare gli orari"
         }
       },
       {
         "senderSlot": "P4",
         "offsetMinutes": 11,
         "text": {
-          "easy": "Aspettate: io ho decine di foto della festa tra le 22:25 e le 22:55! Posso verificare subito chi aveva un alibi in sala e chi invece era sparito.",
-          "hard": "Beh, almeno una mano ve la posso dare con le foto della serata, appena mi chiedete controllo chi compariva."
+          "easy": "Ho un sacco di foto della festa tra le dieci e mezza e le undici, se serve controllo chi c'era in sala",
+          "hard": "Al massimo vi posso dare una mano con le foto della serata per capire chi c'era"
         }
       },
       {
         "senderSlot": "P7",
         "offsetMinutes": 10,
         "text": {
-          "easy": "Se parliamo del buffet, io ieri sera ero proprio lì dietro a servire lo spumante… ho visto tutto il casino con @{{P1}} e qualcun altro.",
-          "hard": "Dal tavolo del buffet si vedevano un bel po' di movimenti ieri sera, ma lasciatemi controllare bene i ricordi."
+          "easy": "Ah ma @{{P1}} ieri al buffet quando hai fatto quel casino col bicchiere di spumante… io ero proprio lì dietro",
+          "hard": "Dal buffet si vedeva un bel casino ieri sera comunque"
         }
       },
       {
         "senderSlot": "P3",
         "offsetMinutes": 9,
         "text": {
-          "easy": "Ehi, calmiamoci tutti prima di puntare il dito! Alla festa c'era un sacco di gente e pure io ero tra il buffet e la sala. Non è che è entrato un estraneo?",
-          "hard": "Dai non partiamo con la caccia alle streghe. Chi lo dice che non sia stato qualcuno di esterno o un semplice errore?"
+          "easy": "Oh calma un attimo prima di puntare il dito. Alla festa c'era un sacco di gente, non può essere entrato qualcuno da fuori?",
+          "hard": "Dai non iniziamo la caccia alle streghe. E se fosse uno esterno o un casino tecnico?"
         }
       },
       {
         "senderSlot": "P9",
         "offsetMinutes": 8,
         "text": {
-          "easy": "Dall'ingresso principale posso dirti che tengo il registro di chi entra ed esce… chiedetemi pure se c'erano estranei alla festa.",
-          "hard": "Io ero alla porta principale tutta la sera, posso confermarvi cosa è successo agli ingressi."
+          "easy": "Io ero all'ingresso tutto il tempo e ho il registro… non mi pare proprio sia passata gente strana",
+          "hard": "Ero alla porta tutta sera, sugli ingressi posso confermare io"
         }
       },
       {
         "senderSlot": "P5",
         "offsetMinutes": 7,
         "text": {
-          "easy": "Dal lato HR non mi stupirei se fosse un caso di malumore interno… negli ultimi giorni c'era parecchia tensione su stipendi e colloqui fuori.",
-          "hard": "Come HR preferisco non fare nomi finché non ci sono prove, ma in azienda ultimamente l'aria era tesa."
+          "easy": "Non per fare la cattiva ma ultimi giorni c'era un'aria tesissima in ufficio… aumenti negati, gente incazzata, colloqui in giro",
+          "hard": "Senza fare nomi, in ufficio ultimamente l'aria era abbastanza tesa"
         }
       },
       {
         "senderSlot": "P6",
         "offsetMinutes": 6,
         "text": {
-          "easy": "E stamattina quando sono arrivato per primo al 2° piano ho trovato una cosa decisamente strana vicino alla stampante…",
-          "hard": "Sono arrivato presto in amministrazione stamattina e l'ufficio non era proprio vuoto di sorprese."
+          "easy": "Sì beh e io stamattina al secondo piano vicino alla stampante ho trovato un foglio che non doveva stare proprio lì…",
+          "hard": "Io sono arrivato presto in amministrazione stamattina e ho trovato una robina strana"
         }
       },
       {
         "senderSlot": "P10",
         "offsetMinutes": 5,
         "text": {
-          "easy": "Io sono uscito spesso in terrazza a prendere aria verso le 22:50… non ero l'unico agitato al telefono là fuori.",
-          "hard": "Ho fatto su e giù dalla terrazza un paio di volte durante la festa, ma mi facevo i fatti miei."
+          "easy": "Io son uscito a fumare in terrazza verso le undici meno dieci, c'era già qualcun altro lì fuori agitatissimo al telefono",
+          "hard": "Sono uscito un paio di volte in terrazza ieri sera ma non ho fatto troppo caso a chi c'era"
         }
       },
       {
         "senderSlot": "P1",
         "offsetMinutes": 3,
         "text": {
-          "easy": "Allora qualcuno deve avermi fregato il badge o qualcos'altro durante quel casino al buffet! Non lascio mica il portabadge in giro per divertimento.",
-          "hard": "In quella confusione della festa può succedere di tutto, anche perdere di vista le proprie cose per dieci minuti."
+          "easy": "Oddio aspettate… ma allora qualcuno mi ha preso il badge quando mi sono sporcato al buffet?! Mica me lo porto dietro a lavarmi",
+          "hard": "In quella confusione può essere successo di tutto, anche perdere di vista le cose per dieci minuti"
         }
       },
       {
         "senderSlot": "P2",
         "offsetMinutes": 2,
         "text": {
-          "easy": "Perfetto, mettiamo insieme i pezzi: come è stato usato l'account di @{{P1}}, chi ha aperto la sala riunioni e chi sparisce dalle foto tra le 22:30 e le 23:00!",
-          "hard": "Non perdiamo tempo: verifichiamo alibi, log e chi avrebbe avuto un motivo per vendere il progetto ai concorrenti."
+          "easy": "Ok allora iniziamo a incrociare gli orari che se no il CEO ci ammazza tutti entro mezzogiorno",
+          "hard": "Cerchiamo di venirne a capo velocemente prima che il CEO inizi a fare nomi a caso"
         }
       }
     ],
