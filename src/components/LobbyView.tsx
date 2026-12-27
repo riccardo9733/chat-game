@@ -17,6 +17,7 @@ import {
   LogOut,
   MessageSquareLock,
   Radio,
+  Search,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -49,7 +50,16 @@ import {
   updateAmongSettings,
   updateGameType,
 } from "@/lib/amongChatLogic";
+import {
+  getDramaCaseById,
+  getDramaCases,
+  getEffectiveDramaSettings,
+  startDramaGame,
+  updateDramaGameType,
+  updateDramaSettings,
+} from "@/lib/dramaChatLogic";
 import type { GameType } from "@/types/amongChat";
+import type { DramaDifficulty } from "@/types/dramaChat";
 import type { Difficulty, GameMode, PlayerDoc, RoomDoc } from "@/types/game";
 import { cn } from "@/lib/utils";
 
@@ -109,10 +119,15 @@ export function LobbyView({
   };
 
   const isHost = room.hostId === currentPlayerId;
-  const gameType = getEffectiveGameType(room);
+  const gameType: GameType =
+    room.gameType === "dramachat" ? "dramachat" : getEffectiveGameType(room);
   const isAmong = gameType === "amongchat";
+  const isDrama = gameType === "dramachat";
   const amongSettings = getEffectiveAmongSettings(room, players.length);
   const maxAmongImpostors = getMaxAmongImpostors(players.length);
+  const dramaCases = getDramaCases();
+  const dramaSettings = getEffectiveDramaSettings(room);
+  const selectedDramaCase = getDramaCaseById(dramaSettings.caseId);
   const currentMode = getRoomMode(room);
   const teamOptions = getValidTeamCounts(players.length);
   const selectedTeamCount = teamOptions.some((o) => o.teamCount === room.teamCount)
@@ -126,7 +141,8 @@ export function LobbyView({
       : currentImpostors === 1
         ? "1 Impostore"
         : `${currentImpostors} Impostori`;
-  const canStart = players.length >= 4;
+  const canStart = isDrama ? players.length >= 2 : players.length >= 4;
+  const minPlayers = isDrama ? 2 : 4;
 
   const handleCopy = async () => {
     try {
@@ -154,9 +170,27 @@ export function LobbyView({
   const handleGameTypeChange = async (nextType: GameType) => {
     if (nextType === gameType) return;
     try {
-      await updateGameType(roomCode, nextType, players.length);
+      if (nextType === "dramachat") {
+        await updateDramaGameType(roomCode);
+      } else {
+        await updateGameType(roomCode, nextType, players.length);
+      }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Errore cambio gioco.");
+    }
+  };
+
+  const handleDramaConfigChange = async (
+    updates: Partial<{
+      caseId: string;
+      difficulty: DramaDifficulty;
+      timerSeconds: number;
+    }>
+  ) => {
+    try {
+      await updateDramaSettings(roomCode, updates);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Errore aggiornamento.");
     }
   };
 
@@ -177,7 +211,9 @@ export function LobbyView({
   const handleStart = async () => {
     setStarting(true);
     try {
-      if (isAmong) {
+      if (isDrama) {
+        await startDramaGame(roomCode);
+      } else if (isAmong) {
         await startAmongGame(roomCode);
       } else {
         await startGame(roomCode);
@@ -203,7 +239,12 @@ export function LobbyView({
           </button>
           <div className="min-w-0">
             <p className="text-[10px] uppercase tracking-wider text-[#7F91A4] font-medium leading-none">
-              {isAmong ? "Among Chat" : "Incognito Chat"} · Lobby
+              {isDrama
+                ? "Drama Chat"
+                : isAmong
+                  ? "Among Chat"
+                  : "Incognito Chat"}{" "}
+              · Lobby
             </p>
             <h1 className="text-base font-semibold tracking-tight leading-tight mt-0.5 truncate">
               Stanza d&apos;attesa
@@ -251,20 +292,26 @@ export function LobbyView({
           </Card>
 
           {/* Selettore Gioco (Multi-Gioco) */}
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-3 gap-2">
             {(
               [
                 {
                   id: "incognito" as GameType,
-                  title: "Incognito Chat",
-                  desc: "Parole segrete e squadre",
+                  title: "Incognito",
+                  desc: "Parole e squadre",
                   icon: MessageSquareLock,
                 },
                 {
                   id: "amongchat" as GameType,
-                  title: "Among Chat",
-                  desc: "Task, sabotaggi e meeting",
+                  title: "Among",
+                  desc: "Task e sabotaggi",
                   icon: Radio,
+                },
+                {
+                  id: "dramachat" as GameType,
+                  title: "Drama",
+                  desc: "Indaga sul caso",
+                  icon: Search,
                 },
               ] as const
             ).map((g) => {
@@ -277,7 +324,7 @@ export function LobbyView({
                   disabled={!isHost}
                   onClick={() => handleGameTypeChange(g.id)}
                   className={cn(
-                    "flex flex-col items-start gap-1 rounded-xl border p-3 text-left transition-colors",
+                    "flex flex-col items-start gap-1 rounded-xl border p-2.5 text-left transition-colors",
                     active
                       ? "border-[#2AABEE] bg-[#2AABEE]/15 text-[#F5F5F5]"
                       : "border-[#242F3D] bg-[#17212B] text-[#7F91A4]",
@@ -294,7 +341,7 @@ export function LobbyView({
                     />
                     {active && <Check className="size-3.5 text-[#2AABEE]" />}
                   </div>
-                  <span className="text-sm font-semibold leading-tight">
+                  <span className="text-xs font-semibold leading-tight">
                     {g.title}
                   </span>
                   <span className="text-[10px] text-[#7F91A4] leading-tight">
@@ -306,7 +353,128 @@ export function LobbyView({
           </div>
 
           {/* Pannello Host */}
-          {isHost && isAmong ? (
+          {isHost && isDrama ? (
+            <Card className="bg-[#17212B] border-[#242F3D] py-4 gap-4 shadow-none">
+              <CardHeader className="px-4 pb-0">
+                <CardTitle className="flex items-center gap-2 text-sm font-semibold text-[#F5F5F5]">
+                  <Settings2 className="size-4 text-[#2AABEE]" />
+                  Impostazioni Drama Chat (Host)
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="px-4 flex flex-col gap-4">
+                {/* Selezione Caso */}
+                <div className="flex flex-col gap-2">
+                  <span className="text-xs font-medium text-[#7F91A4]">
+                    Caso da risolvere
+                  </span>
+                  <div className="flex flex-col gap-2">
+                    {dramaCases.map((c) => {
+                      const active = dramaSettings.caseId === c.id;
+                      return (
+                        <button
+                          key={c.id}
+                          type="button"
+                          onClick={() =>
+                            handleDramaConfigChange({ caseId: c.id })
+                          }
+                          className={cn(
+                            "flex flex-col gap-1 rounded-xl border p-3 text-left transition-colors",
+                            active
+                              ? "border-[#2AABEE] bg-[#2AABEE]/15 text-[#F5F5F5]"
+                              : "border-[#242F3D] bg-[#1E2C3A] text-[#7F91A4] hover:text-[#F5F5F5]"
+                          )}
+                        >
+                          <div className="flex items-center justify-between gap-2 w-full">
+                            <span className="text-sm font-semibold text-[#F5F5F5]">
+                              {c.title}
+                            </span>
+                            <Badge className="bg-[#0E1621] text-[#2AABEE] border-[#242F3D] text-[10px] shrink-0">
+                              {c.category}
+                            </Badge>
+                          </div>
+                          <p className="text-[11px] text-[#7F91A4] leading-relaxed">
+                            {c.synopsis}
+                          </p>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Difficoltà */}
+                <div className="flex flex-col gap-2">
+                  <span className="text-xs font-medium text-[#7F91A4]">
+                    Difficoltà
+                  </span>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {(
+                      [
+                        {
+                          value: "easy" as DramaDifficulty,
+                          label: "Facile",
+                          desc: "Leggi i tuoi indizi bloccati",
+                        },
+                        {
+                          value: "hard" as DramaDifficulty,
+                          label: "Difficile",
+                          desc: "Indizi criptati finché sbloccati",
+                        },
+                      ] as const
+                    ).map((opt) => (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() =>
+                          handleDramaConfigChange({ difficulty: opt.value })
+                        }
+                        className={cn(
+                          "rounded-xl border px-3 py-2 text-left transition-colors",
+                          dramaSettings.difficulty === opt.value
+                            ? "border-[#2AABEE] bg-[#2AABEE]/15 text-[#F5F5F5]"
+                            : "border-[#242F3D] bg-[#1E2C3A] text-[#7F91A4]"
+                        )}
+                      >
+                        <div className="text-xs font-semibold">{opt.label}</div>
+                        <div className="text-[10px] text-[#7F91A4] mt-0.5 leading-tight">
+                          {opt.desc}
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Timer */}
+                <div className="flex flex-col gap-2">
+                  <span className="text-xs font-medium text-[#7F91A4] flex items-center gap-1">
+                    <Clock className="size-3.5" /> Durata indagine
+                  </span>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {[
+                      { value: 600, label: "10 min" },
+                      { value: 900, label: "15 min" },
+                      { value: 1200, label: "20 min" },
+                    ].map((opt) => (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() =>
+                          handleDramaConfigChange({ timerSeconds: opt.value })
+                        }
+                        className={cn(
+                          "rounded-xl border px-2 py-2 text-center text-xs font-semibold transition-colors tabular-nums",
+                          dramaSettings.timerSeconds === opt.value
+                            ? "border-[#2AABEE] bg-[#2AABEE]/15 text-[#F5F5F5]"
+                            : "border-[#242F3D] bg-[#1E2C3A] text-[#7F91A4]"
+                        )}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ) : isHost && isAmong ? (
             <Card className="bg-[#17212B] border-[#242F3D] py-4 gap-4 shadow-none">
               <CardHeader className="px-4 pb-0">
                 <CardTitle className="flex items-center gap-2 text-sm font-semibold text-[#F5F5F5]">
@@ -610,6 +778,25 @@ export function LobbyView({
                 </div>
               </CardContent>
             </Card>
+          ) : isDrama ? (
+            <div className="rounded-xl border border-[#242F3D] bg-[#17212B] px-4 py-3 flex flex-col items-center gap-2 text-center text-sm text-[#7F91A4]">
+              <p className="text-sm font-semibold text-[#F5F5F5]">
+                {selectedDramaCase.title}
+              </p>
+              <p className="text-xs leading-relaxed">
+                {selectedDramaCase.synopsis}
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <Badge className="bg-[#2AABEE]/15 text-[#2AABEE] border-[#2AABEE]/30 py-1 px-2.5">
+                  {dramaSettings.difficulty === "hard" ? "Difficile" : "Facile"}
+                </Badge>
+                <Badge className="bg-[#1E2C3A] text-[#F5F5F5] border-[#242F3D] gap-1.5 py-1 px-2.5 tabular-nums">
+                  <Clock className="size-3.5" />
+                  {Math.round(dramaSettings.timerSeconds / 60)} min
+                </Badge>
+              </div>
+              <span>In attesa che l&apos;Host avvii l&apos;indagine…</span>
+            </div>
           ) : isAmong ? (
             <div className="rounded-xl border border-[#242F3D] bg-[#17212B] px-4 py-3 flex flex-col items-center gap-2 text-center text-sm text-[#7F91A4]">
               <div className="flex flex-wrap items-center justify-center gap-2">
@@ -668,7 +855,7 @@ export function LobbyView({
               <CardTitle className="flex items-center justify-between text-sm font-semibold">
                 <span>Giocatori connessi</span>
                 <span className="text-[11px] font-normal text-[#7F91A4] tabular-nums">
-                  {players.length} / min 4
+                  {players.length} / min {minPlayers}
                 </span>
               </CardTitle>
             </CardHeader>
@@ -725,7 +912,7 @@ export function LobbyView({
                 ? "Avvio in corso…"
                 : canStart
                   ? "Inizia Partita"
-                  : `Servono altri ${4 - players.length} giocatori`}
+                  : `Servono altri ${minPlayers - players.length} giocatori`}
             </Button>
           </div>
         </div>

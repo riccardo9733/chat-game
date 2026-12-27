@@ -19,6 +19,9 @@ service cloud.firestore {
       match /amongLogs/{logId} {
         allow read, write: if true;
       }
+      match /dramaMessages/{messageId} {
+        allow read, write: if true;
+      }
     }
   }
 }

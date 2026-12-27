@@ -1,6 +1,6 @@
 import type { Timestamp } from "firebase/firestore";
 
-export type GameType = "incognito" | "amongchat";
+export type GameType = "incognito" | "amongchat" | "dramachat";
 
 export type AmongRole = "crewmate" | "impostor";
 

@@ -58,6 +58,8 @@ import { InviteModal } from "@/components/InviteModal";
 import { EndGameView } from "@/components/EndGameView";
 import { AmongChatGame } from "@/components/amongchat/AmongChatGame";
 import { AmongEndGameView } from "@/components/amongchat/AmongEndGameView";
+import { DramaChatGame } from "@/components/dramachat/DramaChatGame";
+import { DramaEndGameView } from "@/components/dramachat/DramaEndGameView";
 import type { MessageDoc, PlayerDoc, RoomDoc, TeamDoc } from "@/types/game";
 import { cn } from "@/lib/utils";
 
@@ -185,7 +187,12 @@ function RoomPageContent() {
   }, [roomCode]);
 
   useEffect(() => {
-    if (!room || room.status !== "PLAYING" || !room.endsAt) {
+    if (
+      !room ||
+      room.status !== "PLAYING" ||
+      room.gameType === "dramachat" ||
+      !room.endsAt
+    ) {
       timeoutTriggeredRef.current = false;
       return;
     }
@@ -380,6 +387,27 @@ function RoomPageContent() {
         room={room}
         players={players}
         currentPlayerId={currentPlayer.id}
+      />
+    );
+  }
+
+  if (room.gameType === "dramachat") {
+    if (room.status === "WON_DRAMA" || room.status === "LOST_DRAMA") {
+      return (
+        <DramaEndGameView
+          key="drama-endgame"
+          roomCode={roomCode}
+          room={room}
+          currentPlayerId={currentPlayer.id}
+        />
+      );
+    }
+    return (
+      <DramaChatGame
+        key="drama-playing"
+        roomCode={roomCode}
+        room={room}
+        currentPlayer={currentPlayer}
       />
     );
   }

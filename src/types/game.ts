@@ -5,6 +5,7 @@ import type {
   AmongState,
   GameType,
 } from "@/types/amongChat";
+import type { DramaSettings, DramaState } from "@/types/dramaChat";
 
 export type RoomStatus =
   | "LOBBY"
@@ -12,6 +13,8 @@ export type RoomStatus =
   | "WON"
   | "WON_TEAMS"
   | "WON_IMPOSTORS"
+  | "WON_DRAMA"
+  | "LOST_DRAMA"
   | "LOST";
 export type Difficulty = "easy" | "medium" | "hard";
 export type GameMode = "chat" | "live";
@@ -38,6 +41,8 @@ export interface RoomDoc {
   lastActivityAt?: Timestamp;
   amongSettings?: AmongSettings;
   among?: AmongState | null;
+  dramaSettings?: DramaSettings;
+  drama?: DramaState | null;
 }
 
 export interface PlayerDoc {
