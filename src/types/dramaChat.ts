@@ -68,10 +68,10 @@ export interface DramaCaseClue {
   visibility?: DramaClueVisibility;
   publicText?: string;
   tier: DramaClueTier;
-  requiresClues: string[];
+  requiresClues?: string[];
   clueType: DramaClueType;
   optional: boolean;
-  triggerMode: DramaClueTriggerMode;
+  triggerMode?: DramaClueTriggerMode;
 }
 
 export interface DramaCase {
@@ -120,15 +120,15 @@ export interface DramaClueState {
   text: string;
   publicText?: string;
   topicHint: string;
-  triggerHint: string;
+  triggerHint?: string;
   status: DramaClueStatus;
   unlockedByName: string | null;
   visibility: DramaClueVisibility;
   tier: DramaClueTier;
-  requiresClues: string[];
+  requiresClues?: string[];
   clueType: DramaClueType;
   optional: boolean;
-  triggerMode: DramaClueTriggerMode;
+  triggerMode?: DramaClueTriggerMode;
 }
 
 export interface DramaState {
@@ -170,6 +170,7 @@ export const DRAMA_CONSTANTS = {
   MAX_HINTS: 2,
   HINT_COOLDOWN_MS: 90_000,
   MIN_MESSAGE_LENGTH: 10,
+  MAX_MESSAGE_LENGTH: 350,
   MAX_THEORY_LENGTH: 500,
   DEFAULT_TIMER_SECONDS: 900,
   TIMER_OPTIONS: [600, 900, 1200] as const,

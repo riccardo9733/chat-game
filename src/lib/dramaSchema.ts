@@ -60,7 +60,10 @@ export function validateDramaCase(dramaCase: DramaCase): CaseValidationResult {
       errors.push(`${prefix} Clue '${clue.id}' has invalid tier: ${clue.tier}.`);
     }
 
-    if (clue.tier === 1 && clue.requiresClues.length > 0) {
+    const requiresClues = clue.requiresClues ?? [];
+    const triggerMode = clue.triggerMode ?? "peer_required";
+
+    if (clue.tier === 1 && requiresClues.length > 0) {
       errors.push(
         `${prefix} Tier 1 clue '${clue.id}' should have empty requiresClues.`
       );
@@ -79,9 +82,9 @@ export function validateDramaCase(dramaCase: DramaCase): CaseValidationResult {
       );
     }
 
-    if (clue.triggerMode !== "any" && clue.triggerMode !== "peer_required") {
+    if (triggerMode !== "any" && triggerMode !== "peer_required") {
       errors.push(
-        `${prefix} Clue '${clue.id}' has invalid triggerMode '${String(clue.triggerMode)}'.`
+        `${prefix} Clue '${clue.id}' has invalid triggerMode '${String(triggerMode)}'.`
       );
     }
 
@@ -92,7 +95,7 @@ export function validateDramaCase(dramaCase: DramaCase): CaseValidationResult {
       );
     }
 
-    for (const reqId of clue.requiresClues) {
+    for (const reqId of requiresClues) {
       if (reqId === clue.id) {
         errors.push(`${prefix} Clue '${clue.id}' depends on itself.`);
         continue;
@@ -127,7 +130,7 @@ export function validateDramaCase(dramaCase: DramaCase): CaseValidationResult {
     stack.push(clueId);
     const clue = clueMap.get(clueId);
     if (clue) {
-      for (const reqId of clue.requiresClues) {
+      for (const reqId of clue.requiresClues ?? []) {
         if (clueMap.has(reqId)) {
           dfs(reqId, stack);
         }

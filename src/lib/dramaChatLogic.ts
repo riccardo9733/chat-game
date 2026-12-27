@@ -113,6 +113,7 @@ export function getEffectiveDramaSettings(
 export function isDramaMessageEligible(text: string): boolean {
   const trimmed = text.trim();
   if (trimmed.length < DRAMA_CONSTANTS.MIN_MESSAGE_LENGTH) return false;
+  if (trimmed.length > DRAMA_CONSTANTS.MAX_MESSAGE_LENGTH) return false;
   return /[\p{L}\p{N}]/u.test(trimmed);
 }
 
@@ -282,7 +283,6 @@ export async function startDramaGame(roomCode: string): Promise<void> {
       label: interpolateCaseText(clue.label, slotMap),
       text: interpolateCaseText(clue.text, slotMap),
       topicHint: interpolateCaseText(clue.topicHint, slotMap),
-      triggerHint: interpolateCaseText(clue.triggerHint, slotMap),
       status: "LOCKED",
       unlockedByName: null,
       visibility: clue.visibility ?? "private",
@@ -523,28 +523,17 @@ export async function sendDramaMessage(params: {
         action: "check_clue",
         roomCode: params.roomCode,
         caseId: params.drama.caseId,
-        caseTitle: params.drama.caseTitle,
         senderId: params.senderId,
         senderSlot,
         difficulty: params.drama.difficulty,
         cast: params.drama.cast.map((c) => ({
+          playerId: c.playerId,
           nickname: c.nickname,
           slot: c.slot,
           roleTitle: c.roleTitle,
         })),
         recentMessages: contextMessages,
         unlockedClueIds,
-        lockedClues: unlockableClues.map((c) => ({
-          id: c.id,
-          ownerId: c.ownerId,
-          ownerName: c.ownerName,
-          ownerSlot: c.ownerSlot,
-          triggerHint: c.triggerHint,
-          triggerMode: c.triggerMode,
-          requiresClues: c.requiresClues,
-          visibility: c.visibility,
-          tier: c.tier,
-        })),
       }),
     });
 
@@ -554,6 +543,7 @@ export async function sendDramaMessage(params: {
     if (!clueId) return;
 
     const roomRef = doc(db, "rooms", params.roomCode);
+    let didUnlock = false;
     let confrontationPayload: {
       label: string;
       text: string;
@@ -561,6 +551,10 @@ export async function sendDramaMessage(params: {
     } | null = null;
 
     await runTransaction(db, async (tx) => {
+      // Reset on each transaction attempt so retries remain strictly idempotent
+      didUnlock = false;
+      confrontationPayload = null;
+
       const snap = await tx.get(roomRef);
       if (!snap.exists()) return;
       const room = snap.data() as RoomDoc;
@@ -568,15 +562,17 @@ export async function sendDramaMessage(params: {
       const target = room.drama.clues[clueId];
       if (!target || target.status !== "LOCKED") return;
 
-      // Double-check prerequisites
+      // Double-check prerequisites against latest authoritative room state
       if (!areCluePrereqsMet(target.requiresClues, room.drama.clues)) return;
 
-      // Double-check triggerMode
+      // Double-check triggerMode against latest authoritative room state
+      const triggerMode = target.triggerMode ?? "peer_required";
       const isSameOwner =
         (senderSlot && target.ownerSlot && senderSlot === target.ownerSlot) ||
         (target.ownerId !== null && target.ownerId === params.senderId);
-      if (target.triggerMode === "peer_required" && isSameOwner) return;
+      if (triggerMode === "peer_required" && isSameOwner) return;
 
+      didUnlock = true;
       if (target.visibility === "public_confrontation") {
         // Inject directly into public chat as a confrontation event (never sent privately to culprit)
         confrontationPayload = {
@@ -598,6 +594,8 @@ export async function sendDramaMessage(params: {
         });
       }
     });
+
+    if (!didUnlock) return;
 
     if (confrontationPayload !== null) {
       const payload = confrontationPayload as {
@@ -862,8 +860,8 @@ export async function submitDramaSolution(params: {
     );
   }
 
-  const checklist = params.drama.interpolatedChecklist;
-  const totalPoints = checklist.length;
+  const totalPoints = getDramaCaseById(params.drama.caseId).solutionChecklist
+    .length;
 
   const res = await fetch("/api/drama/judge", {
     method: "POST",
@@ -872,14 +870,13 @@ export async function submitDramaSolution(params: {
       action: "check_solution",
       roomCode: params.roomCode,
       caseId: params.drama.caseId,
-      caseTitle: params.drama.caseTitle,
       cast: params.drama.cast.map((c) => ({
+        playerId: c.playerId,
         nickname: c.nickname,
         slot: c.slot,
         roleTitle: c.roleTitle,
       })),
       theory: cleanTheory,
-      checklist,
     }),
   });
 

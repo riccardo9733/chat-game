@@ -9,10 +9,24 @@ import type {
 
 const OPENROUTER_DECISIONS_URL = "https://openrouter.ai/api/v1/decisions";
 const MIN_MESSAGE_LENGTH = 10;
+const MAX_MESSAGE_LENGTH = 350;
 
-const TARGETED_QUESTION_THRESHOLD = 0.45;
-const CLUE_UNLOCK_THRESHOLD = 0.52;
-const SOLUTION_POINT_THRESHOLD = 0.6;
+const DIFFICULTY_THRESHOLDS: Record<
+  DramaDifficulty,
+  { targetedThreshold: number; clueUnlockThreshold: number }
+> = {
+  easy: {
+    targetedThreshold: 0.52,
+    clueUnlockThreshold: 0.6,
+  },
+  hard: {
+    targetedThreshold: 0.6,
+    clueUnlockThreshold: 0.68,
+  },
+};
+
+const SOLUTION_POINT_THRESHOLD = 0.62;
+const SOLUTION_COHERENCE_THRESHOLD = 0.6;
 
 interface RecentMessage {
   senderName: string;
@@ -20,45 +34,30 @@ interface RecentMessage {
 }
 
 interface CastSummary {
+  playerId?: string;
   nickname: string;
   slot: string | null;
   roleTitle: string;
-}
-
-interface LockedClueCandidate {
-  id: string;
-  ownerId: string | null;
-  ownerName?: string | null;
-  ownerSlot?: string | null;
-  triggerHint?: string;
-  triggerMode?: DramaClueTriggerMode;
-  requiresClues?: string[];
-  visibility?: DramaClueVisibility;
-  tier?: number;
 }
 
 interface CheckClueRequest {
   action: "check_clue";
   roomCode?: string;
   caseId: string;
-  caseTitle?: string;
   senderId: string;
   senderSlot?: string | null;
   difficulty: DramaDifficulty;
   cast?: CastSummary[];
   recentMessages: RecentMessage[];
   unlockedClueIds?: string[];
-  lockedClues: LockedClueCandidate[];
 }
 
 interface CheckSolutionRequest {
   action: "check_solution";
   roomCode?: string;
   caseId: string;
-  caseTitle?: string;
   cast?: CastSummary[];
   theory: string;
-  checklist?: string[];
 }
 
 type JudgeRequest = CheckClueRequest | CheckSolutionRequest;
@@ -88,17 +87,44 @@ function findCase(caseId: string): DramaCase | undefined {
   return cases.find((c) => c.id === caseId);
 }
 
+function getThresholds(difficulty: DramaDifficulty | undefined) {
+  return difficulty === "hard"
+    ? DIFFICULTY_THRESHOLDS.hard
+    : DIFFICULTY_THRESHOLDS.easy;
+}
+
 function isMessageEligible(text: string): boolean {
   const trimmed = text.trim();
   if (trimmed.length < MIN_MESSAGE_LENGTH) return false;
+  if (trimmed.length > MAX_MESSAGE_LENGTH) return false;
   return /[\p{L}\p{N}]/u.test(trimmed);
+}
+
+function interpolatePlaceholders(
+  text: string,
+  cast: CastSummary[] | undefined,
+  includeRole = false
+): string {
+  if (!Array.isArray(cast) || cast.length === 0) return text;
+  const slotMap = new Map<string, CastSummary>();
+  for (const member of cast) {
+    if (member.slot) {
+      slotMap.set(member.slot, member);
+    }
+  }
+  return text.replace(/\{\{(P\d+)\}\}/g, (match, slot: string) => {
+    const entry = slotMap.get(slot);
+    if (!entry) return match;
+    if (includeRole && entry.roleTitle) {
+      return `${entry.nickname} (${entry.roleTitle})`;
+    }
+    return entry.nickname;
+  });
 }
 
 function formatCastContext(cast: CastSummary[] | undefined): string {
   if (!Array.isArray(cast) || cast.length === 0) return "";
-  return cast
-    .map((c) => `${c.nickname} (${c.roleTitle})`)
-    .join(", ");
+  return cast.map((c) => `${c.nickname} (${c.roleTitle})`).join(", ");
 }
 
 async function callOpenRouterDecisions(
@@ -155,10 +181,14 @@ async function callOpenRouterDecisions(
 function buildSolutionFeedback(
   matchedCount: number,
   total: number,
-  solved: boolean
+  solved: boolean,
+  coherencePassed: boolean
 ): string {
   if (solved) {
     return "Caso risolto! Avete ricostruito correttamente tutti i punti chiave della vicenda.";
+  }
+  if (matchedCount === total && !coherencePassed) {
+    return "Avete toccato i punti giusti, ma la vostra ricostruzione contiene ipotesi alternative o contraddittorie. Impegnatevi su una sola versione precisa e coerente dei fatti!";
   }
   if (matchedCount === 0) {
     return `Avete centrato 0 punti chiave su ${total}. Rileggete bene le prove raccolte e provate a collegare meglio chi ha agito, come e perché.`;
@@ -183,8 +213,7 @@ export async function POST(request: Request) {
   if (body.action === "check_clue") {
     try {
       const selectedCase = findCase(body.caseId);
-      const caseTitle = body.caseTitle ?? selectedCase?.title;
-      if (!caseTitle) {
+      if (!selectedCase) {
         console.warn("[drama/judge] case not found", { caseId: body.caseId });
         return NextResponse.json(
           { unlockClueId: null },
@@ -196,54 +225,84 @@ export async function POST(request: Request) {
         ? body.recentMessages.slice(-4)
         : [];
       const lastMsg = recent[recent.length - 1];
-      if (!lastMsg || !isMessageEligible(lastMsg.text)) {
-        console.log("[drama/judge] skipped: ineligible message");
+      if (!lastMsg || typeof lastMsg.text !== "string" || !isMessageEligible(lastMsg.text)) {
+        console.log("[drama/judge] skipped: ineligible message", {
+          length: typeof lastMsg?.text === "string" ? lastMsg.text.trim().length : 0,
+        });
         return NextResponse.json(
           { unlockClueId: null },
           { headers: { "x-drama-judge-reason": "ineligible-message" } }
         );
       }
 
+      const cast = Array.isArray(body.cast) ? body.cast : [];
+      const castBySlot = new Map<string, CastSummary>();
+      for (const member of cast) {
+        if (member.slot) {
+          castBySlot.set(member.slot, member);
+        }
+      }
+
       const unlockedSet = new Set(
         Array.isArray(body.unlockedClueIds) ? body.unlockedClueIds : []
       );
       const senderSlot = body.senderSlot ?? null;
-      const lockedList = Array.isArray(body.lockedClues) ? body.lockedClues : [];
+      const difficulty: DramaDifficulty =
+        body.difficulty === "hard" ? "hard" : "easy";
+      const { targetedThreshold, clueUnlockThreshold } =
+        getThresholds(difficulty);
 
-      // Authoritative server-side filtering BEFORE calling OpenRouter:
-      // 1. Must still be locked
-      // 2. All requiresClues must already be unlocked
-      // 3. Enforce triggerMode ("peer_required" requires senderSlot !== ownerSlot / senderId !== ownerId)
-      const caseCluesById = new Map(
-        (selectedCase?.clues ?? []).map((c) => [c.id, c])
-      );
+      // Authoritative server-side filtering from cases.json BEFORE calling OpenRouter:
+      // 1. Exclude clues already unlocked
+      // 2. Exclude clues whose requiresClues are not all unlocked
+      // 3. Exclude clues with triggerMode === "peer_required" when sender is the owner
+      //    (allow self-unlock when triggerMode === "any")
+      // 4. When cast is provided, only consider clues whose ownerSlot is active in the room
+      const candidateDetails = selectedCase.clues
+        .filter((clue) => {
+          if (unlockedSet.has(clue.id)) return false;
 
-      const eligibleCandidates = lockedList.filter((item) => {
-        if (unlockedSet.has(item.id)) return false;
+          if (castBySlot.size > 0 && !castBySlot.has(clue.ownerSlot)) {
+            return false;
+          }
 
-        const authClue = caseCluesById.get(item.id);
-        const requires = authClue?.requiresClues ?? item.requiresClues ?? [];
-        const allPrereqsMet = requires.every((reqId) => unlockedSet.has(reqId));
-        if (!allPrereqsMet) return false;
+          const requires = clue.requiresClues ?? [];
+          if (!requires.every((reqId) => unlockedSet.has(reqId))) {
+            return false;
+          }
 
-        const triggerMode: DramaClueTriggerMode =
-          authClue?.triggerMode ?? item.triggerMode ?? "peer_required";
-        const ownerSlot = authClue?.ownerSlot ?? item.ownerSlot ?? null;
-        const isSameOwner =
-          (senderSlot && ownerSlot && senderSlot === ownerSlot) ||
-          (item.ownerId !== null && item.ownerId === body.senderId);
+          const triggerMode: DramaClueTriggerMode =
+            clue.triggerMode ?? "peer_required";
+          const ownerEntry = castBySlot.get(clue.ownerSlot);
+          const isSameOwner =
+            (senderSlot !== null && senderSlot === clue.ownerSlot) ||
+            (ownerEntry?.playerId !== undefined &&
+              ownerEntry.playerId === body.senderId);
 
-        if (triggerMode === "peer_required" && isSameOwner) {
-          return false;
-        }
+          if (triggerMode === "peer_required" && isSameOwner) {
+            return false;
+          }
 
-        return true;
-      });
+          return Boolean(clue.triggerHint);
+        })
+        .map((clue) => {
+          const ownerEntry = castBySlot.get(clue.ownerSlot);
+          const triggerMode: DramaClueTriggerMode =
+            clue.triggerMode ?? "peer_required";
+          const visibility: DramaClueVisibility = clue.visibility ?? "private";
+          return {
+            id: clue.id,
+            ownerName: ownerEntry?.nickname ?? clue.ownerSlot,
+            ownerSlot: clue.ownerSlot,
+            triggerMode,
+            visibility,
+            triggerHint: interpolatePlaceholders(clue.triggerHint, cast),
+          };
+        });
 
-      if (eligibleCandidates.length === 0) {
+      if (candidateDetails.length === 0) {
         console.log("[drama/judge] skipped: no eligible locked clues", {
-          difficulty: body.difficulty,
-          lockedCount: lockedList.length,
+          difficulty,
           unlockedCount: unlockedSet.size,
         });
         return NextResponse.json(
@@ -252,72 +311,36 @@ export async function POST(request: Request) {
         );
       }
 
-      // Build candidate details using authoritative metadata + interpolated triggerHint
-      const candidateDetails = eligibleCandidates
-        .map((candidate) => {
-          const authClue = caseCluesById.get(candidate.id);
-          const triggerHint = candidate.triggerHint ?? authClue?.triggerHint;
-          if (!triggerHint) return null;
-          const triggerMode: DramaClueTriggerMode =
-            authClue?.triggerMode ?? candidate.triggerMode ?? "peer_required";
-          const ownerSlot = authClue?.ownerSlot ?? candidate.ownerSlot ?? null;
-          const visibility: DramaClueVisibility =
-            authClue?.visibility ?? candidate.visibility ?? "private";
-          return {
-            id: candidate.id,
-            ownerName: candidate.ownerName ?? null,
-            ownerSlot,
-            triggerMode,
-            visibility,
-            triggerHint,
-          };
-        })
-        .filter(
-          (
-            c
-          ): c is {
-            id: string;
-            ownerName: string | null;
-            ownerSlot: string | null;
-            triggerMode: DramaClueTriggerMode;
-            visibility: DramaClueVisibility;
-            triggerHint: string;
-          } => c !== null
-        );
+      const questionMarkCount = (lastMsg.text.match(/\?/g) ?? []).length;
+      const contieneElencoMultiplo = questionMarkCount >= 3;
 
-      if (candidateDetails.length === 0) {
-        return NextResponse.json(
-          { unlockClueId: null },
-          { headers: { "x-drama-judge-reason": "no-eligible-clues" } }
-        );
-      }
-
-      const castLine = formatCastContext(body.cast);
+      const castLine = formatCastContext(cast);
       const questions: Record<string, DecisionNoulQuestion> = {
         is_targeted_hypothesis: {
           type: "noul",
           instructions:
-            "L'ultimo messaggio da valutare è una domanda, un'osservazione, una proposta di verifica o un'ipotesi su un aspetto specifico del caso (es. movimenti, incontri, stato d'animo, soldi, oggetti, orari, luoghi, social, alibi, controlli tecnici) — anche se scritto in italiano colloquiale, con errori di battitura o senza nominare esplicitamente il destinatario o il soggetto — e NON un elenco generico di parole chiave (es. 'soldi, hotel, auto, chiavi?'), un saluto, una battuta o una frase totalmente vaga (es. 'che è successo?', 'avete indizi?').",
+            "L'ultimoMessaggioDaValutare è una domanda, osservazione o ipotesi mirata su un singolo aspetto specifico del caso (usa ultimiMessaggi solo per risolvere pronomi o riferimenti impliciti)?",
         },
       };
 
       for (const clue of candidateDetails) {
-        const ownerSuffix = clue.ownerName
-          ? ` (Indizio posseduto da ${clue.ownerName}, slot: ${clue.ownerSlot ?? "?"}, triggerMode: ${clue.triggerMode})`
-          : ` (slot: ${clue.ownerSlot ?? "?"}, triggerMode: ${clue.triggerMode})`;
-        const modeNote =
-          clue.triggerMode === "any"
-            ? " L'indizio ha triggerMode='any': è valido anche se lo stesso proprietario propone di controllare o verifica da solo."
-            : ` L'indizio ha triggerMode='peer_required': deve essere un altro giocatore (senderSlot '${senderSlot ?? "?"}' != ownerSlot '${clue.ownerSlot ?? "?"}') a fare la domanda o mettere pressione.`;
         questions[`clue_${clue.id}`] = {
           type: "noul",
-          instructions: `Considerando il contesto della chat, il cast, il senderSlot '${senderSlot ?? "?"}' e soprattutto l'ultimo messaggio, l'utente sta chiedendo, proponendo una verifica o facendo un'ipotesi sullo stesso tema di questa condizione di sblocco?${ownerSuffix}${modeNote} Condizione: ${clue.triggerHint} Nota: sii flessibile con sinonimi, italiano colloquiale, errori di battitura, tempi verbali diversi e nomi sottintesi (es. se il destinatario o la persona indagata sono impliciti dal contesto della chat, considerali validi).`,
+          instructions: `L'ultimoMessaggioDaValutare riguarda ${clue.ownerName} (ownerSlot: ${clue.ownerSlot}) e chiede o ipotizza: ${clue.triggerHint} (usa ultimiMessaggi solo per risolvere pronomi; se rivolto a un altro personaggio, risposta bassa).`,
         };
       }
 
       const statePayload: Record<string, unknown> = {
-        caso: caseTitle,
-        senderSlotUltimoMessaggio: senderSlot,
+        caso: selectedCase.title,
+        ultimoMittenteSlot: senderSlot,
+        sbloccatiCount: unlockedSet.size,
+        contieneElencoMultiplo,
+        candidati: candidateDetails.map((c) => ({
+          id: c.id,
+          ownerName: c.ownerName,
+          ownerSlot: c.ownerSlot,
+          triggerMode: c.triggerMode,
+        })),
         ultimiMessaggi: recent,
         ultimoMessaggioDaValutare: lastMsg,
       };
@@ -328,44 +351,56 @@ export async function POST(request: Request) {
       const decision = await callOpenRouterDecisions(statePayload, questions);
 
       const answers = decision.answers ?? {};
+      const modelUsed = decision.model ?? process.env.OPENROUTER_MODEL ?? "unknown";
       const targetedProb =
         typeof answers.is_targeted_hypothesis?.noul === "number"
           ? answers.is_targeted_hypothesis.noul
           : 0;
 
-      if (targetedProb < TARGETED_QUESTION_THRESHOLD) {
-        console.log("[drama/judge] rejected as untargeted", { targetedProb });
+      const scoredClues = candidateDetails
+        .map((clue) => ({
+          clue,
+          prob:
+            typeof answers[`clue_${clue.id}`]?.noul === "number"
+              ? (answers[`clue_${clue.id}`].noul as number)
+              : 0,
+        }))
+        .sort((a, b) => b.prob - a.prob);
+
+      const top3 = scoredClues.slice(0, 3).map((s) => ({
+        id: s.clue.id,
+        owner: s.clue.ownerName,
+        ownerSlot: s.clue.ownerSlot,
+        noul: s.prob,
+      }));
+
+      console.log("[drama/judge] check_clue scores", {
+        model: modelUsed,
+        caseId: selectedCase.id,
+        difficulty,
+        ultimoMittenteSlot: senderSlot,
+        sbloccatiCount: unlockedSet.size,
+        contieneElencoMultiplo,
+        targetedNoul: targetedProb,
+        targetedThreshold,
+        clueUnlockThreshold,
+        candidateCount: candidateDetails.length,
+        top3,
+      });
+
+      if (targetedProb < targetedThreshold) {
         return NextResponse.json(
           { unlockClueId: null },
           { headers: { "x-drama-judge-reason": "untargeted-message" } }
         );
       }
 
-      let bestClue: (typeof candidateDetails)[number] | null = null;
-      let bestProb = 0;
-
-      for (const clue of candidateDetails) {
-        const prob =
-          typeof answers[`clue_${clue.id}`]?.noul === "number"
-            ? (answers[`clue_${clue.id}`].noul as number)
-            : 0;
-        if (prob > bestProb) {
-          bestProb = prob;
-          bestClue = clue;
-        }
-      }
-
-      console.log("[drama/judge] decision result", {
-        targetedProb,
-        bestClueId: bestClue?.id ?? null,
-        bestProb,
-      });
-
-      if (bestClue && bestProb >= CLUE_UNLOCK_THRESHOLD) {
+      const best = scoredClues[0];
+      if (best && best.prob >= clueUnlockThreshold) {
         return NextResponse.json(
           {
-            unlockClueId: bestClue.id,
-            visibility: bestClue.visibility,
+            unlockClueId: best.clue.id,
+            visibility: best.clue.visibility,
           },
           { headers: { "x-drama-judge-reason": "unlocked" } }
         );
@@ -390,19 +425,18 @@ export async function POST(request: Request) {
 
   if (body.action === "check_solution") {
     const selectedCase = findCase(body.caseId);
-    const caseTitle = body.caseTitle ?? selectedCase?.title ?? "Caso";
-    const checklist =
-      Array.isArray(body.checklist) && body.checklist.length > 0
-        ? body.checklist
-        : (selectedCase?.solutionChecklist ?? []);
-    const theory = typeof body.theory === "string" ? body.theory.trim() : "";
-
-    if (checklist.length === 0) {
+    if (!selectedCase || selectedCase.solutionChecklist.length === 0) {
       return NextResponse.json(
         { error: "Caso o checklist non trovati." },
         { status: 400 }
       );
     }
+
+    const cast = Array.isArray(body.cast) ? body.cast : [];
+    const checklist = selectedCase.solutionChecklist.map((point) =>
+      interpolatePlaceholders(point, cast)
+    );
+    const theory = typeof body.theory === "string" ? body.theory.trim() : "";
 
     if (theory.length < 15) {
       return NextResponse.json(
@@ -417,19 +451,27 @@ export async function POST(request: Request) {
     }
 
     try {
-      const questions: Record<string, DecisionNoulQuestion> = {};
+      const questions: Record<string, DecisionNoulQuestion> = {
+        is_single_coherent_theory: {
+          type: "noul",
+          instructions:
+            "La teoriaDelGruppo sostiene una ricostruzione unica, chiara e coerente del caso?",
+        },
+      };
+
       checklist.forEach((point, idx) => {
         questions[`point_${idx}`] = {
           type: "noul",
-          instructions: `La teoria proposta dal gruppo copre chiaramente e correttamente questo punto chiave della soluzione (anche usando parole diverse)? Punto chiave: ${point}`,
+          instructions: `La teoriaDelGruppo copre chiaramente e correttamente questo punto: ${point}`,
         };
       });
 
       const statePayload: Record<string, unknown> = {
-        caso: caseTitle,
+        caso: selectedCase.title,
+        checklistCount: checklist.length,
         teoriaDelGruppo: theory,
       };
-      const castLine = formatCastContext(body.cast);
+      const castLine = formatCastContext(cast);
       if (castLine) {
         statePayload.cast = castLine;
       }
@@ -437,23 +479,45 @@ export async function POST(request: Request) {
       const decision = await callOpenRouterDecisions(statePayload, questions);
 
       const answers = decision.answers ?? {};
+      const modelUsed = decision.model ?? process.env.OPENROUTER_MODEL ?? "unknown";
+      const coherenceProb =
+        typeof answers.is_single_coherent_theory?.noul === "number"
+          ? answers.is_single_coherent_theory.noul
+          : 0;
+      const coherencePassed = coherenceProb >= SOLUTION_COHERENCE_THRESHOLD;
+
       let matchedCount = 0;
+      const pointScores: { idx: number; noul: number }[] = [];
       checklist.forEach((_, idx) => {
         const prob =
           typeof answers[`point_${idx}`]?.noul === "number"
             ? (answers[`point_${idx}`].noul as number)
             : 0;
+        pointScores.push({ idx, noul: prob });
         if (prob >= SOLUTION_POINT_THRESHOLD) {
           matchedCount += 1;
         }
       });
 
-      const solved = matchedCount === checklist.length;
+      const solved = matchedCount === checklist.length && coherencePassed;
       const feedback = buildSolutionFeedback(
         matchedCount,
         checklist.length,
-        solved
+        solved,
+        coherencePassed
       );
+
+      console.log("[drama/judge] check_solution scores", {
+        model: modelUsed,
+        caseId: selectedCase.id,
+        coherenceNoul: coherenceProb,
+        coherenceThreshold: SOLUTION_COHERENCE_THRESHOLD,
+        pointThreshold: SOLUTION_POINT_THRESHOLD,
+        matchedCount,
+        total: checklist.length,
+        solved,
+        pointScores,
+      });
 
       return NextResponse.json({
         solved,
