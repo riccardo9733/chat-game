@@ -5,8 +5,8 @@ import type { DramaCase, DramaDifficulty } from "@/types/dramaChat";
 const OPENROUTER_DECISIONS_URL = "https://openrouter.ai/api/v1/decisions";
 const MIN_MESSAGE_LENGTH = 10;
 
-const TARGETED_QUESTION_THRESHOLD = 0.55;
-const CLUE_UNLOCK_THRESHOLD = 0.65;
+const TARGETED_QUESTION_THRESHOLD = 0.45;
+const CLUE_UNLOCK_THRESHOLD = 0.52;
 const SOLUTION_POINT_THRESHOLD = 0.6;
 
 interface RecentMessage {
@@ -240,7 +240,7 @@ export async function POST(request: Request) {
         is_targeted_hypothesis: {
           type: "noul",
           instructions:
-            "L'ultimo messaggio da valutare è una domanda, un'osservazione o un'ipotesi concreta e mirata sul caso investigativo, e NON un elenco generico di parole chiave (es. 'soldi, hotel, auto, chiavi?'), un saluto, una battuta o una frase vaga (es. 'che è successo?', 'avete indizi?').",
+            "L'ultimo messaggio da valutare è una domanda, un'osservazione o un'ipotesi su un aspetto specifico del caso (es. movimenti, incontri, stato d'animo, soldi, oggetti, orari, luoghi, social, alibi) — anche se scritto in italiano colloquiale, con errori di battitura o senza nominare esplicitamente il destinatario o il soggetto — e NON un elenco generico di parole chiave (es. 'soldi, hotel, auto, chiavi?'), un saluto, una battuta o una frase totalmente vaga (es. 'che è successo?', 'avete indizi?').",
         },
       };
 
@@ -250,7 +250,7 @@ export async function POST(request: Request) {
           : "";
         questions[`clue_${clue.id}`] = {
           type: "noul",
-          instructions: `Considerando il contesto della chat, il cast e soprattutto l'ultimo messaggio, è soddisfatta questa condizione di sblocco?${ownerSuffix} Condizione: ${clue.triggerHint}`,
+          instructions: `Considerando il contesto della chat, il cast e soprattutto l'ultimo messaggio, l'utente sta chiedendo o facendo un'ipotesi sullo stesso tema di questa condizione di sblocco?${ownerSuffix} Condizione: ${clue.triggerHint} Nota: sii flessibile con sinonimi, italiano colloquiale, errori di battitura, tempi verbali diversi e nomi sottintesi (es. se il destinatario o la persona indagata sono impliciti dal contesto della chat, considerali validi).`,
         };
       }
 

@@ -49,7 +49,7 @@
         "ownerSlot": "P2",
         "label": "📱 Storia Instagram cancellata",
         "topicHint": "con chi era Marco ieri sera o perché era così agitato",
-        "triggerHint": "Qualcuno chiede a {{P2}} della serata di ieri, di chi ha incontrato Marco o se ha visto storie/foto sui social.",
+        "triggerHint": "Qualcuno chiede a {{P2}} della serata di ieri, se Marco doveva vedere qualcuno o chi ha incontrato, se era strano/agitato o se ha visto storie/foto sui social.",
         "text": "Ieri sera Marco aveva un primo appuntamento con una ragazza conosciuta su un'app. Voleva fare colpo e alle 23:00 ti ha scritto: 'Se le faccio fare un giro in moto è fatta'."
       },
       {
