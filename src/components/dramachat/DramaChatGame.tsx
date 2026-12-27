@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   collection,
+  doc,
   onSnapshot,
   orderBy,
   query,
@@ -32,6 +33,8 @@ import { db } from "@/lib/firebase";
 import { formatCountdown, getAvatarStyle, getInitials } from "@/lib/avatar";
 import { leaveRoom } from "@/lib/gameLogic";
 import {
+  areCluePrereqsMet,
+  checkAndTriggerMidGameEvents,
   handleDramaTimeUp,
   manualUnlockAndShareClue,
   requestDramaHint,
@@ -39,10 +42,12 @@ import {
   sendDramaMessage,
   shareUnlockedClue,
   submitDramaSolution,
+  triggerDramaSpecialAction,
 } from "@/lib/dramaChatLogic";
 import {
   DRAMA_CONSTANTS,
   type DramaMessageDoc,
+  type DramaPrivateBriefingDoc,
 } from "@/types/dramaChat";
 import type { PlayerDoc, RoomDoc } from "@/types/game";
 import { DramaChatView } from "@/components/dramachat/DramaChatView";
@@ -65,6 +70,9 @@ export function DramaChatGame({
 }: DramaChatGameProps) {
   const router = useRouter();
   const [messages, setMessages] = useState<DramaMessageDoc[]>([]);
+  const [privateBriefing, setPrivateBriefing] = useState<string | null>(null);
+  const [briefingDismissed, setBriefingDismissed] = useState(false);
+  const [specialActionBusy, setSpecialActionBusy] = useState(false);
   const [sending, setSending] = useState(false);
   const [remainingMs, setRemainingMs] = useState(0);
   const [hintBusy, setHintBusy] = useState(false);
@@ -83,6 +91,7 @@ export function DramaChatGame({
 
   const timeoutTriggeredRef = useRef(false);
   const prevRevealedIdsRef = useRef<Set<string> | null>(null);
+  const lastMidEventCheckRef = useRef(0);
 
   const drama = room.drama;
   const isHost = room.hostId === currentPlayer.id;
@@ -123,6 +132,26 @@ export function DramaChatGame({
     return () => unsub();
   }, [roomCode]);
 
+  // Subscribe ONLY to current player's own privateBriefing document
+  useEffect(() => {
+    const briefingRef = doc(
+      db,
+      "rooms",
+      roomCode,
+      "privateBriefings",
+      currentPlayer.id
+    );
+    const unsub = onSnapshot(briefingRef, (snap) => {
+      if (snap.exists()) {
+        const data = snap.data() as DramaPrivateBriefingDoc;
+        setPrivateBriefing(data.privateBriefing ?? null);
+      } else {
+        setPrivateBriefing(null);
+      }
+    });
+    return () => unsub();
+  }, [roomCode, currentPlayer.id]);
+
   // Timer + hint cooldown tick
   useEffect(() => {
     if (!drama?.endsAt || room.status !== "PLAYING") {
@@ -151,6 +180,12 @@ export function DramaChatGame({
         handleDramaTimeUp(roomCode).catch(() => {
           timeoutTriggeredRef.current = false;
         });
+      }
+      // Periodically check time-based mid-game events (every 15s)
+      const now = Date.now();
+      if (now - lastMidEventCheckRef.current >= 15_000) {
+        lastMidEventCheckRef.current = now;
+        checkAndTriggerMidGameEvents(roomCode).catch(() => {});
       }
     };
     tick();
@@ -183,9 +218,44 @@ export function DramaChatGame({
 
   const allClues = Object.values(drama.clues);
   const unlockedCountForMe = allClues.filter(
-    (c) => c.ownerId === currentPlayer.id && c.status === "UNLOCKED"
+    (c) =>
+      c.ownerId === currentPlayer.id &&
+      c.status === "UNLOCKED" &&
+      c.visibility !== "public_confrontation"
   ).length;
   const lowTime = remainingMs < 60_000;
+
+  const myCastEntry = drama.cast.find((c) => c.playerId === currentPlayer.id);
+  const mySpecialAction = myCastEntry?.specialAction;
+  const usedActions = drama.usedSpecialActions ?? {};
+  const availableSpecialAction =
+    mySpecialAction &&
+    !usedActions[mySpecialAction.id] &&
+    areCluePrereqsMet(mySpecialAction.requiresClues, drama.clues) &&
+    drama.clues[mySpecialAction.targetClueId]?.status === "LOCKED"
+      ? mySpecialAction
+      : null;
+
+  const handleUseSpecialAction = async () => {
+    if (specialActionBusy || !availableSpecialAction) return;
+    setSpecialActionBusy(true);
+    try {
+      await triggerDramaSpecialAction({
+        roomCode,
+        playerId: currentPlayer.id,
+        playerName: currentPlayer.nickname,
+      });
+      toast.success("Azione speciale usata! Controlla i tuoi indizi.");
+    } catch (err) {
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : "Impossibile usare l'azione speciale."
+      );
+    } finally {
+      setSpecialActionBusy(false);
+    }
+  };
 
   const handleSend = async (text: string) => {
     setSending(true);
@@ -453,6 +523,13 @@ export function DramaChatGame({
         currentPlayerId={currentPlayer.id}
         unlockedCountForMe={unlockedCountForMe}
         sending={sending}
+        myRoleTitle={myCastEntry?.roleTitle}
+        myPublicBio={myCastEntry?.publicBio}
+        myPrivateBriefing={!briefingDismissed ? privateBriefing : null}
+        onDismissBriefing={() => setBriefingDismissed(true)}
+        specialAction={availableSpecialAction}
+        specialActionBusy={specialActionBusy}
+        onUseSpecialAction={handleUseSpecialAction}
         onSendMessage={handleSend}
         onOpenMyClues={() => openInfo("indizi")}
       />
@@ -466,6 +543,7 @@ export function DramaChatGame({
           drama={drama}
           messages={messages}
           currentPlayerId={currentPlayer.id}
+          privateBriefing={privateBriefing}
           hostId={room.hostId}
           isHost={isHost}
           remainingMs={remainingMs}

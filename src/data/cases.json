@@ -12,13 +12,15 @@
         "slot": "P1",
         "required": true,
         "title": "Il Coinquilino della Stanza Accanto",
-        "publicBio": "Dormi nella stanza di fianco a Marco, gestisci bollette e garage di casa e sei il primo a esserti accorto che mancava la busta dell'affitto. Sai anche quanto ci tenga il signor Ferri alle sue cose."
+        "publicBio": "Dormi nella stanza di fianco a Marco, gestisci bollette e garage di casa e sei il primo a esserti accorto che mancava la busta dell'affitto. Sai anche quanto ci tenga il signor Ferri alle sue cose.",
+        "privateBriefing": "Stamattina ti sei svegliato con un brutto presentimento e hai la sensazione di aver sentito qualcosa di strano durante la notte, ma ancora non hai collegato i pezzi. Inoltre il signor Ferri ti mette sempre ansia quando si parla delle sue cose."
       },
       {
         "slot": "P2",
         "required": true,
         "title": "Il Miglior Amico di Marco",
-        "publicBio": "Conosci Marco dal liceo e ti scrive qualsiasi cosa, anche nei momenti peggiori. Ieri sera sapevi che aveva piani fuori casa e hai ancora contatti in comune con lui (inclusi social e amici)."
+        "publicBio": "Conosci Marco dal liceo e ti scrive qualsiasi cosa, anche nei momenti peggiori. Ieri sera sapevi che aveva piani fuori casa e hai ancora contatti in comune con lui (inclusi social e amici).",
+        "privateBriefing": "Marco ti nasconde raramente le cose e sai che quando va nel panico fa scelte impulsive. Ti frulla in testa un dettaglio della sua serata di ieri, ma speri davvero che non c'entri con la sparizione dei soldi."
       }
     ],
     "initialMessages": [
@@ -78,7 +80,13 @@
         "label": "🔊 Rumore notturno",
         "topicHint": "cosa è successo stanotte in casa o in garage",
         "triggerHint": "Qualcuno chiede a {{P1}} se ha sentito rumori stanotte, a che ora è rientrato Marco o cosa è successo in cortile/garage.",
-        "text": "Alle 02:30 hai sentito la serranda del garage aprirsi di nascosto e poi un botto metallico secco. Poco dopo Marco è salito di corsa con i jeans strappati."
+        "text": "Alle 02:30 hai sentito la serranda del garage aprirsi di nascosto e poi un botto metallico secco. Poco dopo Marco è salito di corsa con i jeans strappati.",
+        "visibility": "private",
+        "tier": 1,
+        "requiresClues": [],
+        "clueType": "core",
+        "optional": false,
+        "triggerMode": "peer_required"
       },
       {
         "id": "a2",
@@ -86,7 +94,13 @@
         "label": "📱 Storia Instagram cancellata",
         "topicHint": "con chi era Marco ieri sera o perché era così agitato",
         "triggerHint": "Qualcuno chiede a {{P2}} della serata di ieri, se Marco doveva vedere qualcuno o chi ha incontrato, se era strano/agitato o se ha visto storie/foto sui social.",
-        "text": "Ieri sera Marco aveva un primo appuntamento con una ragazza conosciuta su un'app. Voleva fare colpo e alle 23:00 ti ha scritto: 'Se le faccio fare un giro in moto è fatta'."
+        "text": "Ieri sera Marco aveva un primo appuntamento con una ragazza conosciuta su un'app. Voleva fare colpo e alle 23:00 ti ha scritto: 'Se le faccio fare un giro in moto è fatta'.",
+        "visibility": "private",
+        "tier": 1,
+        "requiresClues": [],
+        "clueType": "core",
+        "optional": false,
+        "triggerMode": "peer_required"
       },
       {
         "id": "a3",
@@ -94,7 +108,13 @@
         "label": "🏍️ Dettaglio sul garage",
         "topicHint": "di chi è la moto in garage o un guaio con il padrone di casa",
         "triggerHint": "Qualcuno chiede della moto, del garage o del padrone di casa.",
-        "text": "Marco non ha una moto! L'unica moto nel vostro garage è la Ducati d'epoca del signor Ferri, il vostro padrone di casa, che vi aveva vietato perfino di toccarla."
+        "text": "Marco non ha una moto! L'unica moto nel vostro garage è la Ducati d'epoca del signor Ferri, il vostro padrone di casa, che vi aveva vietato perfino di toccarla.",
+        "visibility": "private",
+        "tier": 2,
+        "requiresClues": ["a1"],
+        "clueType": "core",
+        "optional": false,
+        "triggerMode": "any"
       },
       {
         "id": "a4",
@@ -102,15 +122,27 @@
         "label": "🧾 Preventivo del meccanico",
         "topicHint": "quanto costa riparare il danno o dove ha portato i 1.200€",
         "triggerHint": "Qualcuno chiede di soldi, riparazioni, meccanico o perché gli servissero proprio 1.200€.",
-        "text": "Stamattina il tuo amico meccanico ti ha mandato un vocale: 'Oh, ma Marco sta bene? È venuto all'alba a spinta con una Ducati graffiata e mi ha lasciato 1.200€ in contanti per sistemarla in nero entro domani'."
+        "text": "Stamattina il tuo amico meccanico ti ha mandato un vocale: 'Oh, ma Marco sta bene? È venuto all'alba a spinta con una Ducati graffiata e mi ha lasciato 1.200€ in contanti per sistemarla in nero entro domani'.",
+        "visibility": "private",
+        "tier": 2,
+        "requiresClues": ["a3"],
+        "clueType": "core",
+        "optional": false,
+        "triggerMode": "any"
       },
       {
         "id": "a5",
         "ownerSlot": "P1",
-        "label": "🔑 Biglietto in cucina (Falso indizio)",
+        "label": "🔑 Biglietto in cucina",
         "topicHint": "se Marco ha debiti o problemi di lavoro",
         "triggerHint": "Qualcuno chiede se Marco ha debiti, problemi di soldi o se è stato licenziato.",
-        "text": "Sul tavolo della cucina c'è la busta paga di Marco: ha appena ricevuto un aumento, quindi non ha debiti né problemi economici."
+        "text": "Sul tavolo della cucina c'è la busta paga di Marco: ha appena ricevuto un aumento, quindi non ha debiti né problemi economici.",
+        "visibility": "private",
+        "tier": 1,
+        "requiresClues": [],
+        "clueType": "red_herring",
+        "optional": false,
+        "triggerMode": "any"
       },
       {
         "id": "a6",
@@ -118,7 +150,23 @@
         "label": "📍 Posizione condivisa",
         "topicHint": "dove si è nascosto Marco ora",
         "triggerHint": "Qualcuno chiede dove sia andato Marco, se ha una casa fuori città o dove si nasconde.",
-        "text": "Marco si è dimenticato attiva la posizione sull'app di corsa: è fermo da tre ore a casa di sua nonna in campagna, probabilmente a nascondersi per la vergogna finché la moto non è pronta."
+        "text": "Marco si è dimenticato attiva la posizione sull'app di corsa: è fermo da tre ore a casa di sua nonna in campagna, probabilmente a nascondersi per la vergogna finché la moto non è pronta.",
+        "visibility": "private",
+        "tier": 3,
+        "requiresClues": ["a4"],
+        "clueType": "core",
+        "optional": false,
+        "triggerMode": "any"
+      }
+    ],
+    "midGameEvents": [
+      {
+        "id": "affitto-ev-1",
+        "triggerAfterCluesCount": 3,
+        "triggerAfterMinutes": 6,
+        "senderName": "Signor Ferri",
+        "senderRole": "Padrone di casa",
+        "text": "Buongiorno ragazzi, sono in ritardo di dieci minuti ma sto passando per l'affitto. Mi fate un favore? Controllate anche che la serranda del garage sia chiusa bene, stamattina passando da fuori mi è sembrata leggermente alzata."
       }
     ],
     "solutionChecklist": [
@@ -141,37 +189,57 @@
         "slot": "P1",
         "required": true,
         "title": "Il Testimone dello Sposo",
-        "publicBio": "Sei il migliore amico di Lorenzo e siete rimasti insieme alla cena pre-matrimonio fino a mezzanotte. Se Lorenzo ha scritto qualcosa a qualcuno stamattina, probabilmente sei il primo."
+        "publicBio": "Sei il migliore amico di Lorenzo e siete rimasti insieme alla cena pre-matrimonio fino a mezzanotte. Se Lorenzo ha scritto qualcosa a qualcuno stamattina, probabilmente sei il primo.",
+        "privateBriefing": "Non capisci perché Lorenzo sia sparito proprio quando tutto sembrava perfetto: ieri sera ti era sembrato sincero e felice. Hai il timore che abbia combinato o frainteso qualcosa all'ultimo minuto."
       },
       {
         "slot": "P2",
         "required": true,
         "title": "Sorella / Fratello della Sposa",
-        "publicBio": "Conosci tutti i segreti di Chiara — anche quelli del suo passato recente — e l'hai aiutata a organizzare il viaggio di nozze."
+        "publicBio": "Conosci tutti i segreti di Chiara — anche quelli del suo passato recente — e l'hai aiutata a organizzare il viaggio di nozze.",
+        "privateBriefing": "Sei molto protettivo verso Chiara, ma in cuor tuo sai che nelle ultime settimane è stata parecchio tesa e distratta. Speri che nessun vecchio fantasma sia tornato a rovinarle il giorno più bello."
       },
       {
         "slot": "P3",
         "required": true,
         "title": "Wedding Planner",
-        "publicBio": "Gestisci l'hotel, lo staff (barista, reception) e i fornitori. Hai accesso alle telecamere del parcheggio per controllare movimenti e partenze."
+        "publicBio": "Gestisci l'hotel, lo staff (barista, reception) e i fornitori. Hai accesso alle telecamere del parcheggio per controllare movimenti e partenze.",
+        "privateBriefing": "Hai passato mesi a pianificare questo evento e il tuo unico incubo è lo scandalo davanti agli invitati. Lo staff dell'hotel ti ha accennato che stanotte non è stata tranquilla come sembrava."
       },
       {
         "slot": "P4",
         "required": true,
         "title": "Amico d'Infanzia",
-        "publicBio": "Dormi nel corridoio di fronte alla camera di Sofia, la cugina della sposa. Conosci bene le dinamiche della famiglia e chi non vede di buon occhio le nozze."
+        "publicBio": "Dormi nel corridoio di fronte alla camera di Sofia, la cugina della sposa. Conosci bene le dinamiche della famiglia e chi non vede di buon occhio le nozze.",
+        "privateBriefing": "Sai che in questa famiglia i sorrisi di facciata nascondono spesso vecchi rancori. Sofia stamattina ti è sembrata stranamente soddisfatta rispetto al caos generale."
       },
       {
         "slot": "P5",
         "required": false,
         "title": "Il Fotografo",
-        "publicBio": "Eri già in hotel alle 07:30 per gli scatti preparatori e hai girato tra hall e giardini mentre gli altri dormivano ancora."
+        "publicBio": "Eri già in hotel alle 07:30 per gli scatti preparatori e hai girato tra hall e giardini mentre gli altri dormivano ancora.",
+        "privateBriefing": "Quando lavori osservi sempre la luce e le espressioni delle persone senza dare nell'occhio. Stamattina hai notato un'atmosfera tesa nella hall molto prima che arrivasse il panico.",
+        "specialAction": {
+          "id": "sa-sposo-p5",
+          "label": "Controlla gli scatti grezzi",
+          "description": "Scorri le foto di prova scattate stamattina presto nella hall per individuare movimenti sospetti.",
+          "targetClueId": "s7",
+          "chatAnnouncement": "📸 {{P5}} ha controllato la scheda SD della macchina fotografica con gli scatti di questa mattina."
+        }
       },
       {
         "slot": "P6",
         "required": false,
         "title": "Il DJ della Festa",
-        "publicBio": "Sei rimasto nel cortile dell'hotel fino a notte fonda a smontare e sistemare la consolle dopo la cena."
+        "publicBio": "Sei rimasto nel cortile dell'hotel fino a notte fonda a smontare e sistemare la consolle dopo la cena.",
+        "privateBriefing": "A fine festa la gente pensa che il DJ non ascolti mai nulla mentre avvolge i cavi. In realtà, nel silenzio del cortile, si sentono conversazioni che non erano destinate a te.",
+        "specialAction": {
+          "id": "sa-sposo-p6",
+          "label": "Ascolta il memo vocale",
+          "description": "Riascolta la registrazione ambientale fatta nel cortile a fine serata per verificare cosa è stato detto.",
+          "targetClueId": "s8",
+          "chatAnnouncement": "🎧 {{P6}} ha recuperato un appunto registrato nel cortile dell'hotel dopo la cena."
+        }
       }
     ],
     "initialMessages": [
@@ -255,7 +323,13 @@
         "label": "🧾 Rapporto del barista",
         "topicHint": "cosa ha fatto Lorenzo in hotel dopo la cena di ieri sera",
         "triggerHint": "Qualcuno chiede a {{P3}} del bar, dello staff dell'hotel o di cosa ha fatto Lorenzo dopo mezzanotte.",
-        "text": "Il barista dell'hotel ti ha confidato che all'01:15 di stanotte ha visto Lorenzo discutere sottovoce nel cortile con Sofia, la cugina di Chiara, tenendo in mano una busta bianca."
+        "text": "Il barista dell'hotel ti ha confidato che all'01:15 di stanotte ha visto Lorenzo discutere sottovoce nel cortile con Sofia, la cugina di Chiara, tenendo in mano una busta bianca.",
+        "visibility": "private",
+        "tier": 1,
+        "requiresClues": [],
+        "clueType": "core",
+        "optional": false,
+        "triggerMode": "any"
       },
       {
         "id": "s2",
@@ -263,7 +337,13 @@
         "label": "📱 Screenshot chat eliminata",
         "topicHint": "cosa c'era nella busta o nei messaggi di Sofia la cugina",
         "triggerHint": "Qualcuno chiede a {{P4}} di Sofia, della sua camera o di messaggi/buste che Sofia ha mostrato a Lorenzo.",
-        "text": "Stamattina hai visto per sbaglio il telefono sbloccato di Sofia sul tavolino: aveva mandato a Lorenzo la foto di un biglietto aereo per Bali intestato a Chiara e a un certo 'Daniele', partenza lunedì."
+        "text": "Stamattina hai visto per sbaglio il telefono sbloccato di Sofia sul tavolino: aveva mandato a Lorenzo la foto di un biglietto aereo per Bali intestato a Chiara e a un certo 'Daniele', partenza lunedì.",
+        "visibility": "private",
+        "tier": 2,
+        "requiresClues": ["s1"],
+        "clueType": "core",
+        "optional": false,
+        "triggerMode": "peer_required"
       },
       {
         "id": "s3",
@@ -271,7 +351,13 @@
         "label": "📸 Telecamere del parcheggio",
         "topicHint": "dove è andato Lorenzo con la sua auto",
         "triggerHint": "Qualcuno chiede a {{P3}} delle telecamere, del parcheggio o in che direzione è andato Lorenzo.",
-        "text": "Le telecamere del parcheggio mostrano Lorenzo caricare in auto solo il suo zaino e la scatola con gli anelli, poi imboccare la statale verso l'aeroporto."
+        "text": "Le telecamere del parcheggio mostrano Lorenzo caricare in auto solo il suo zaino e la scatola con gli anelli, poi imboccare la statale verso l'aeroporto.",
+        "visibility": "private",
+        "tier": 1,
+        "requiresClues": [],
+        "clueType": "core",
+        "optional": false,
+        "triggerMode": "any"
       },
       {
         "id": "s4",
@@ -279,7 +365,13 @@
         "label": "🎙️ Segreto sul viaggio di nozze",
         "topicHint": "chi è questo 'Daniele' e la verità sui biglietti per Bali",
         "triggerHint": "Qualcuno chiede a {{P2}} chi sia Daniele, del viaggio di nozze o dei biglietti per Bali.",
-        "text": "Daniele è il vecchio ex di Chiara! Un mese fa Chiara aveva avuto un momento di crisi e aveva prenotato un volo per Bali con lui, ma poi ci aveva litigato definitivamente e si era solo dimenticata di annullare il biglietto."
+        "text": "Daniele è il vecchio ex di Chiara! Un mese fa Chiara aveva avuto un momento di crisi e aveva prenotato un volo per Bali con lui, ma poi ci aveva litigato definitivamente e si era solo dimenticata di annullare il biglietto.",
+        "visibility": "private",
+        "tier": 3,
+        "requiresClues": ["s2"],
+        "clueType": "core",
+        "optional": false,
+        "triggerMode": "peer_required"
       },
       {
         "id": "s5",
@@ -287,31 +379,72 @@
         "label": "☎️ SMS segreto di Lorenzo",
         "topicHint": "se Lorenzo ha scritto qualcosa al suo testimone {{P1}} stamattina",
         "triggerHint": "Qualcuno chiede a {{P1}} se Lorenzo gli ha scritto, chiamato o spiegato perché se ne è andato.",
-        "text": "Alle 08:05 Lorenzo ti ha mandato un SMS: 'Non posso sposare chi parte con il suo ex. Vado a cambiare il mio biglietto in aeroporto e sparisco. Non cercatemi'."
+        "text": "Alle 08:05 Lorenzo ti ha mandato un SMS: 'Non posso sposare chi parte con il suo ex. Vado a cambiare il mio biglietto in aeroporto e sparisco. Non cercatemi'.",
+        "visibility": "private",
+        "tier": 2,
+        "requiresClues": ["s3"],
+        "clueType": "core",
+        "optional": false,
+        "triggerMode": "peer_required"
       },
       {
         "id": "s6",
         "ownerSlot": "P1",
-        "label": "💳 Ricevuta del fioraio (Falso indizio)",
+        "label": "💳 Ricevuta del fioraio",
         "topicHint": "una spesa strana di Lorenzo stamattina",
         "triggerHint": "Qualcuno chiede a {{P1}} di soldi, spese o del fioraio.",
-        "text": "Alle 07:50 Lorenzo si è fermato dal fioraio vicino alla chiesa, ma solo per saldare il conto residuo dei fiori in anticipo."
+        "text": "Alle 07:50 Lorenzo si è fermato dal fioraio vicino alla chiesa, ma solo per saldare il conto residuo dei fiori in anticipo.",
+        "visibility": "private",
+        "tier": 1,
+        "requiresClues": [],
+        "clueType": "red_herring",
+        "optional": false,
+        "triggerMode": "peer_required"
       },
       {
         "id": "s7",
         "ownerSlot": "P5",
-        "label": "📷 Scatto rubato alle 07:35 (Extra)",
+        "label": "📷 Scatto rubato alle 07:35",
         "topicHint": "chi ha visto Lorenzo uscire dall'hotel stamattina",
         "triggerHint": "Qualcuno chiede a {{P5}} se ha visto o fotografato Lorenzo stamattina presto.",
-        "text": "Hai incrociato Lorenzo nella hall alle 07:35: era pallidissimo, stringeva il passaporto in mano e non ha nemmeno salutato."
+        "text": "Hai incrociato Lorenzo nella hall alle 07:35: era pallidissimo, stringeva il passaporto in mano e non ha nemmeno salutato.",
+        "visibility": "private",
+        "tier": 1,
+        "requiresClues": [],
+        "clueType": "core",
+        "optional": true,
+        "triggerMode": "any"
       },
       {
         "id": "s8",
         "ownerSlot": "P6",
-        "label": "🎧 Conversazione origliata (Extra)",
+        "label": "🎧 Conversazione origliata",
         "topicHint": "cosa si dicevano Sofia e Lorenzo nel cortile ieri sera",
         "triggerHint": "Qualcuno chiede a {{P6}} se ha sentito qualcosa nel cortile mentre smontava la consolle.",
-        "text": "Mentre avvolgevi i cavi all'01:20 hai sentito Sofia dire a Lorenzo: 'Fossi in te controllerei con chi parte davvero Chiara lunedì'."
+        "text": "Mentre avvolgevi i cavi all'01:20 hai sentito Sofia dire a Lorenzo: 'Fossi in te controllerei con chi parte davvero Chiara lunedì'.",
+        "visibility": "private",
+        "tier": 1,
+        "requiresClues": [],
+        "clueType": "core",
+        "optional": true,
+        "triggerMode": "any"
+      }
+    ],
+    "midGameEvents": [
+      {
+        "id": "sposo-ev-1",
+        "triggerAfterCluesCount": 3,
+        "triggerAfterMinutes": 5,
+        "senderName": "Chiara",
+        "senderRole": "La Sposa",
+        "text": "Ragazzi vi prego, gli ospiti stanno iniziando ad arrivare sul piazzale. Qualcuno ha capito dov'è andato Lorenzo? La mia cugina Sofia continua a dirmi di lasciare perdere e tornare a casa..."
+      },
+      {
+        "id": "sposo-ev-2",
+        "triggerAfterMinutes": 9,
+        "senderName": "Reception Hotel",
+        "senderRole": "Staff",
+        "text": "Vi avvisiamo che il parroco ha chiesto una conferma definitiva entro mezz'ora. Inoltre il taxi dello zio dello sposo ha riferito di aver visto una macchina simile a quella di Lorenzo sulla statale per lo scalo internazionale."
       }
     ],
     "solutionChecklist": [
@@ -334,37 +467,57 @@
         "slot": "P1",
         "required": true,
         "title": "La Guida del Gruppo",
-        "publicBio": "Conosci bene la montagna e i dintorni del rifugio. Appena tornata la luce sei uscito subito a controllare la neve fuori dalla porta sul retro."
+        "publicBio": "Conosci bene la montagna e i dintorni del rifugio. Appena tornata la luce sei uscito subito a controllare la neve fuori dalla porta sul retro.",
+        "privateBriefing": "In montagna l'istinto non ti inganna quasi mai, e questa storia non puzza di incidente. Hai come la sensazione che qualcuno stia esagerando apposta il pericolo del bosco."
       },
       {
         "slot": "P2",
         "required": true,
         "title": "Amico del Gestore",
-        "publicBio": "Vieni in questo rifugio da anni e conosci tutte le stanze (inclusa la cantina) e le abitudini di Ettore. Hai tenuto d'occhio anche il resto del gruppo durante la serata."
+        "publicBio": "Vieni in questo rifugio da anni e conosci tutte le stanze (inclusa la cantina) e le abitudini di Ettore. Hai tenuto d'occhio anche il resto del gruppo durante la serata.",
+        "privateBriefing": "Conosci Ettore troppo bene: non se ne andrebbe mai lasciando incustodito il rifugio. Prima della bufera ti è sembrato nervoso per una questione legata al weekend."
       },
       {
         "slot": "P3",
         "required": true,
         "title": "Il Tesoriere del Weekend",
-        "publicBio": "Ti occupi dei conti e dell'incasso della vacanza insieme a Ettore. Stasera indossi un pesante maglione di lana verde."
+        "publicBio": "Ti occupi dei conti e dell'incasso della vacanza insieme a Ettore. Stasera indossi un pesante maglione di lana verde.",
+        "privateBriefing": "Hai l'impressione che gli altri ti stiano facendo troppe domande sul gruppo e cerchi di mantenere la calma. Preferiresti che nessuno curiosasse troppo vicino alla cassa o in cantina."
       },
       {
         "slot": "P4",
         "required": true,
         "title": "Il Tecnico del Gruppo",
-        "publicBio": "Quando è saltata la corrente sei andato subito a controllare il quadro elettrico di sotto per capire se era colpa della bufera."
+        "publicBio": "Quando è saltata la corrente sei andato subito a controllare il quadro elettrico di sotto per capire se era colpa della bufera.",
+        "privateBriefing": "Non ti piace quando ti raccontano bugie tecniche. Da quando hai rimesso piede in sala dopo il blackout, c'è un dettaglio che non ti quadra affatto."
       },
       {
         "slot": "P5",
         "required": false,
         "title": "Il Cuoco del Gruppo",
-        "publicBio": "Poco prima del blackout stavi sistemando la cucina, proprio vicino alla porta che scende verso la cantina."
+        "publicBio": "Poco prima del blackout stavi sistemando la cucina, proprio vicino alla porta che scende verso la cantina.",
+        "privateBriefing": "La cucina era silenziosa mentre riordinavi e il rumore delle scale in legno di solito si sente bene. Hai ancora in testa il trambusto di poco prima che si spegnesse tutto.",
+        "specialAction": {
+          "id": "sa-rifugio-p5",
+          "label": "Controlla la scala della cantina",
+          "description": "Esamina la porta di servizio verso la cantina e ricollega i rumori sentiti prima del buio.",
+          "targetClueId": "r6",
+          "chatAnnouncement": "🚪 {{P5}} ha controllato la porta che dalla cucina scende in cantina."
+        }
       },
       {
         "slot": "P6",
         "required": false,
         "title": "L'Insonne",
-        "publicBio": "Hai passato tutta la serata seduto al bancone del bar, tra un bicchiere e il telefono senza segnale."
+        "publicBio": "Hai passato tutta la serata seduto al bancone del bar, tra un bicchiere e il telefono senza segnale.",
+        "privateBriefing": "Non avendo sonno hai passato l'ultima ora a fissare il bancone e gli oggetti dimenticati lì sopra. Qualcuno potrebbe chiedersi dove sia il cellulare di Ettore.",
+        "specialAction": {
+          "id": "sa-rifugio-p6",
+          "label": "Ispeziona il bancone del bar",
+          "description": "Controlla gli oggetti lasciati sul bancone, incluso il cellulare di Ettore.",
+          "targetClueId": "r7",
+          "chatAnnouncement": "📱 {{P6}} ha esaminato il bancone del bar alla ricerca del telefono di Ettore."
+        }
       }
     ],
     "initialMessages": [
@@ -440,7 +593,13 @@
         "label": "🔦 Ispezione quadro elettrico",
         "topicHint": "la vera causa del blackout delle 22:00",
         "triggerHint": "Qualcuno chiede a {{P4}} del blackout, del quadro elettrico o se è stata la bufera a far saltare la luce.",
-        "text": "Il quadro elettrico in cantina non è saltato per la bufera: l'interruttore generale è stato abbassato a mano, e impigliato nella leva c'è un filo di lana verde."
+        "text": "Il quadro elettrico in cantina non è saltato per la bufera: l'interruttore generale è stato abbassato a mano, e impigliato nella leva c'è un filo di lana verde.",
+        "visibility": "private",
+        "tier": 1,
+        "requiresClues": [],
+        "clueType": "core",
+        "optional": false,
+        "triggerMode": "any"
       },
       {
         "id": "r2",
@@ -448,7 +607,13 @@
         "label": "🥾 Tracce nella neve",
         "topicHint": "dove portano le impronte fuori dalla porta sul retro",
         "triggerHint": "Qualcuno chiede a {{P1}} delle impronte nella neve, della porta sul retro o del bosco.",
-        "text": "Fuori dalla porta sul retro c'è una sola fila di impronte di scarponi che arriva al capanno a 20 metri e poi torna subito indietro nel rifugio. Nessuno è entrato nel bosco."
+        "text": "Fuori dalla porta sul retro c'è una sola fila di impronte di scarponi che arriva al capanno a 20 metri e poi torna subito indietro nel rifugio. Nessuno è entrato nel bosco.",
+        "visibility": "private",
+        "tier": 1,
+        "requiresClues": [],
+        "clueType": "core",
+        "optional": false,
+        "triggerMode": "any"
       },
       {
         "id": "r3",
@@ -456,7 +621,13 @@
         "label": "🗝️ Scoperta in cantina",
         "topicHint": "qualcosa di anomalo nella cantina del rifugio",
         "triggerHint": "Qualcuno chiede a {{P2}} della cantina, di porte chiuse o di dove potrebbe essere nascosto Ettore.",
-        "text": "La porta della vecchia cella frigorifera spenta in cantina è chiusa dall'esterno con il chiavistello, e sul pavimento lì davanti ci sono gli occhiali rotti di Ettore."
+        "text": "La porta della vecchia cella frigorifera spenta in cantina è chiusa dall'esterno con il chiavistello, e sul pavimento lì davanti ci sono gli occhiali rotti di Ettore.",
+        "visibility": "private",
+        "tier": 2,
+        "requiresClues": ["r1"],
+        "clueType": "core",
+        "optional": false,
+        "triggerMode": "peer_required"
       },
       {
         "id": "r4",
@@ -464,7 +635,14 @@
         "label": "📄 Appunto nella cassa",
         "topicHint": "un litigio o un problema di soldi tra {{P3}} ed Ettore",
         "triggerHint": "Qualcuno chiede a {{P3}} dei conti, della cassa del rifugio, di soldi o perché indossa un maglione verde.",
-        "text": "Oggi pomeriggio Ettore ti ha colto con le mani nella cassaforte dell'incasso settimanale e ha scritto sul registro: '{{P3}} ha rubato i soldi. Stasera chiamo i carabinieri appena torna il segnale'."
+        "text": "Oggi pomeriggio Ettore ti ha colto con le mani nella cassaforte dell'incasso settimanale e ha scritto sul registro: '{{P3}} ha rubato i soldi. Stasera chiamo i carabinieri appena torna il segnale'.",
+        "publicText": "Messo alle strette sui conti del rifugio, salta fuori il registro di cassa scritto da Ettore oggi pomeriggio: '{{P3}} ha rubato i soldi dalla cassaforte. Stasera chiamo i carabinieri appena torna il segnale'.",
+        "visibility": "public_confrontation",
+        "tier": 3,
+        "requiresClues": ["r3", "r5"],
+        "clueType": "core",
+        "optional": false,
+        "triggerMode": "peer_required"
       },
       {
         "id": "r5",
@@ -472,23 +650,51 @@
         "label": "⏱️ Alibi mancante",
         "topicHint": "dov'era {{P3}} prima che saltasse la luce",
         "triggerHint": "Qualcuno chiede a {{P2}} dov'era {{P3}} alle 22:00 o chi mancava in sala durante il blackout.",
-        "text": "Alle 21:55 {{P3}} ha detto di andare in bagno, ma è ricomparso in sala solo quando la luce si è riaccesa, con gli scarponi sporchi di neve fresca."
+        "text": "Alle 21:55 {{P3}} ha detto di andare in bagno, ma è ricomparso in sala solo quando la luce si è riaccesa, con gli scarponi sporchi di neve fresca.",
+        "visibility": "private",
+        "tier": 2,
+        "requiresClues": ["r1"],
+        "clueType": "core",
+        "optional": false,
+        "triggerMode": "peer_required"
       },
       {
         "id": "r6",
         "ownerSlot": "P5",
-        "label": "🚪 Rumore dalle scale (Extra)",
+        "label": "🚪 Rumore dalle scale",
         "topicHint": "chi è sceso in cantina poco prima del buio",
         "triggerHint": "Qualcuno chiede a {{P5}} se ha sentito o visto qualcuno vicino alla porta della cantina.",
-        "text": "Due minuti prima del blackout hai sentito la porta della cantina chiudersi piano e un tonfo sordo provenire da sotto la cucina."
+        "text": "Due minuti prima del blackout hai sentito la porta della cantina chiudersi piano e un tonfo sordo provenire da sotto la cucina.",
+        "visibility": "private",
+        "tier": 1,
+        "requiresClues": [],
+        "clueType": "core",
+        "optional": true,
+        "triggerMode": "any"
       },
       {
         "id": "r7",
         "ownerSlot": "P6",
-        "label": "📱 Telefono al bar (Extra / Falso indizio)",
+        "label": "📱 Telefono al bar",
         "topicHint": "lo stato del cellulare di Ettore",
         "triggerHint": "Qualcuno chiede a {{P6}} del cellulare di Ettore o se ha provato a chiamare aiuto.",
-        "text": "Il telefono di Ettore è sul bancone del bar da tutta la sera, semplicemente scarico al 2% già dalle 21:00."
+        "text": "Il telefono di Ettore è sul bancone del bar da tutta la sera, semplicemente scarico al 2% già dalle 21:00.",
+        "visibility": "private",
+        "tier": 1,
+        "requiresClues": [],
+        "clueType": "red_herring",
+        "optional": true,
+        "triggerMode": "any"
+      }
+    ],
+    "midGameEvents": [
+      {
+        "id": "rifugio-ev-1",
+        "triggerAfterCluesCount": 3,
+        "triggerAfterMinutes": 6,
+        "senderName": "Radio Rifugio",
+        "senderRole": "Avviso Meteo",
+        "text": "La bufera sta calando ma la temperatura esterna è scesa a -15°C. Intanto dal piano di sotto si sente un debole rumore metallico, come qualcuno che batte su una lamiera spessa."
       }
     ],
     "solutionChecklist": [
@@ -511,61 +717,85 @@
         "slot": "P1",
         "required": true,
         "title": "Project Manager",
-        "publicBio": "Sei il responsabile del progetto Nova e tutti ti guardano male perché dai log risultano le tue credenziali. Ricorda però bene cosa è successo al buffet ieri sera!"
+        "publicBio": "Sei il responsabile del progetto Nova e tutti ti guardano male perché dai log risultano le tue credenziali. Ricorda però bene cosa è successo al buffet ieri sera!",
+        "privateBriefing": "Sai benissimo di non aver toccato quel computer, ma ti pesa essere diventato subito il sospettato numero uno. Ieri sera alla festa c'è stato un momento confuso che ancora non riesci a ricostruire del tutto."
       },
       {
         "slot": "P2",
         "required": true,
         "title": "Responsabile IT",
-        "publicBio": "Gestisci i server aziendali e stamattina hai analizzato i log del PC della sala riunioni per conto del CEO."
+        "publicBio": "Gestisci i server aziendali e stamattina hai analizzato i log del PC della sala riunioni per conto del CEO.",
+        "privateBriefing": "Il CEO ti ha dato carta bianca ma ti sta mettendo una pressione enorme. Ti puzza che qualcuno sia riuscito ad accedere senza forzare il sistema, come se conoscesse già le abitudini dell'ufficio."
       },
       {
         "slot": "P3",
         "required": true,
         "title": "Marketing Specialist",
-        "publicBio": "Hai curato gli inviti della festa e hai passato gran parte della serata nei pressi del buffet a parlare con colleghi e ospiti."
+        "publicBio": "Hai curato gli inviti della festa e hai passato gran parte della serata nei pressi del buffet a parlare con colleghi e ospiti.",
+        "privateBriefing": "In chat si respira un'aria pesante e sai che tutti cercano un colpevole in fretta. Ti conviene restare sul vago e far sembrare la festa solo un gran caos innocente."
       },
       {
         "slot": "P4",
         "required": true,
         "title": "Fotografo dell'Evento",
-        "publicBio": "Hai girato tutta la sala scattando decine di foto tra le 22:00 e mezzanotte: il tuo rullino potrebbe inchiodare o salvare parecchie persone."
+        "publicBio": "Hai girato tutta la sala scattando decine di foto tra le 22:00 e mezzanotte: il tuo rullino potrebbe inchiodare o salvare parecchie persone.",
+        "privateBriefing": "Hai scattato talmente tante foto ieri sera che non ricordi chi hai ripreso e quando. Se qualcuno ti chiede degli orari, sai che puoi controllare l'archivio sul telefono."
       },
       {
         "slot": "P5",
         "required": true,
         "title": "Responsabile HR",
-        "publicBio": "Conosci i contratti, le richieste di aumento negate e tutte le tensioni interne tra i dipendenti."
+        "publicBio": "Conosci i contratti, le richieste di aumento negate e tutte le tensioni interne tra i dipendenti.",
+        "privateBriefing": "Gestisci i malumori interni ogni giorno e sai bene che non tutti in azienda erano sereni nelle ultime settimane. Esiti a fare nomi senza avere prima un motivo concreto."
       },
       {
         "slot": "P6",
         "required": true,
         "title": "Amministrazione (2° Piano)",
-        "publicBio": "Sei arrivato per primo in ufficio stamattina presto e hai fatto un giro tra stampanti, scrivanie e documenti dimenticati."
+        "publicBio": "Sei arrivato per primo in ufficio stamattina presto e hai fatto un giro tra stampanti, scrivanie e documenti dimenticati.",
+        "privateBriefing": "Quando l'ufficio è vuoto al mattino si notano sempre cose che durante la giornata spariscono. Stamattina hai trovato un dettaglio che ti ha lasciato perplesso."
       },
       {
         "slot": "P7",
         "required": true,
         "title": "Responsabile Catering",
-        "publicBio": "Sei rimasto dietro il tavolo del buffet per tutta la festa e hai visto ogni singola scena che succedeva davanti ai drink."
+        "publicBio": "Sei rimasto dietro il tavolo del buffet per tutta la festa e hai visto ogni singola scena che succedeva davanti ai drink.",
+        "privateBriefing": "La gente pensa che chi sta dietro il buffet sia invisibile. In realtà ricordi un piccolo incidente con un bicchiere che forse non è stato così casuale."
       },
       {
         "slot": "P8",
         "required": true,
         "title": "Assistente di Direzione",
-        "publicBio": "Hai accesso al registro elettronico delle porte badge della sala riunioni con orari precisi al minuto."
+        "publicBio": "Hai accesso al registro elettronico delle porte badge della sala riunioni con orari precisi al minuto.",
+        "privateBriefing": "La sala riunioni di solito resta deserta durante le feste aziendali. Controllare gli accessi ti ha subito confermato che qualcuno ha mentito o nascosto qualcosa."
       },
       {
         "slot": "P9",
         "required": false,
         "title": "Sicurezza all'Ingresso",
-        "publicBio": "Hai controllato il registro ingressi e uscite dell'edificio per tutta la durata della festa aziendale."
+        "publicBio": "Hai controllato il registro ingressi e uscite dell'edificio per tutta la durata della festa aziendale.",
+        "privateBriefing": "La portineria ieri sera è stata un viavai tranquillo, eppure hai tenuto il registro aggiornato minuto per minuto. Puoi verificare subito se c'entrano estranei.",
+        "specialAction": {
+          "id": "sa-talpa-p9",
+          "label": "Esporta registro portineria",
+          "description": "Controlla il registro elettronico di ingressi e uscite dell'edificio durante la festa.",
+          "targetClueId": "u9",
+          "chatAnnouncement": "🛡️ {{P9}} ha esportato il registro ingressi e uscite della portineria."
+        }
       },
       {
         "slot": "P10",
         "required": false,
         "title": "Stagista Team Nova",
-        "publicBio": "Durante la festa sei uscito più volte in terrazza a prendere aria e fumare."
+        "publicBio": "Durante la festa sei uscito più volte in terrazza a prendere aria e fumare.",
+        "privateBriefing": "Essendo l'ultimo arrivato temi per il tuo posto, ma sai anche di aver osservato il comportamento nervoso di un collega quando pensava di essere solo.",
+        "specialAction": {
+          "id": "sa-talpa-p10",
+          "label": "Segnala cosa hai visto in terrazza",
+          "description": "Riporta al team l'episodio sospetto notato sul balcone durante la festa.",
+          "targetClueId": "u10",
+          "chatAnnouncement": "🌃 {{P10}} ha deciso di raccontare un movimento sospetto visto in terrazza ieri sera."
+        }
       }
     ],
     "initialMessages": [
@@ -673,7 +903,13 @@
         "label": "🖥️ Log del PC in sala riunioni",
         "topicHint": "come è stato effettuato il login con l'account di {{P1}}",
         "triggerHint": "Qualcuno chiede a {{P2}} della password, dei log del PC o di come qualcuno abbia usato l'account di {{P1}}.",
-        "text": "Sul PC della sala riunioni non è stata digitata nessuna password: l'accesso è avvenuto tramite la chiavetta USB di backup che {{P1}} tiene sempre agganciata al portabadge."
+        "text": "Sul PC della sala riunioni non è stata digitata nessuna password: l'accesso è avvenuto tramite la chiavetta USB di backup che {{P1}} tiene sempre agganciata al portabadge.",
+        "visibility": "private",
+        "tier": 1,
+        "requiresClues": [],
+        "clueType": "core",
+        "optional": false,
+        "triggerMode": "any"
       },
       {
         "id": "u2",
@@ -681,7 +917,13 @@
         "label": "🥂 Incidente al buffet",
         "topicHint": "se {{P1}} ha perso di vista il proprio badge o la chiavetta durante la festa",
         "triggerHint": "Qualcuno chiede a {{P1}} del suo badge, della chiavetta USB o se l'ha lasciata a qualcuno alla festa.",
-        "text": "Alle 22:15 ti è caduto dello spumante sul vestito al buffet e sei corso in bagno per 15 minuti a pulirti, lasciando borsa e portabadge in mano a qualcuno per non bagnarli."
+        "text": "Alle 22:15 ti è caduto dello spumante sul vestito al buffet e sei corso in bagno per 15 minuti a pulirti, lasciando borsa e portabadge in mano a qualcuno per non bagnarli.",
+        "visibility": "private",
+        "tier": 1,
+        "requiresClues": [],
+        "clueType": "core",
+        "optional": false,
+        "triggerMode": "peer_required"
       },
       {
         "id": "u3",
@@ -689,7 +931,13 @@
         "label": "🍾 Testimonianza al buffet",
         "topicHint": "chi ha rovesciato lo spumante su {{P1}} e gli ha tenuto il badge",
         "triggerHint": "Qualcuno chiede a {{P7}} dello spumante, del buffet o di chi ha tenuto la borsa/badge di {{P1}}.",
-        "text": "Hai visto benissimo la scena: è stato {{P3}} a urtare 'per sbaglio' il bicchiere di spumante addosso a {{P1}}, offrendosi subito di tenergli la borsa e il portabadge."
+        "text": "Hai visto benissimo la scena: è stato {{P3}} a urtare 'per sbaglio' il bicchiere di spumante addosso a {{P1}}, offrendosi subito di tenergli la borsa e il portabadge.",
+        "visibility": "private",
+        "tier": 2,
+        "requiresClues": ["u2"],
+        "clueType": "core",
+        "optional": false,
+        "triggerMode": "peer_required"
       },
       {
         "id": "u4",
@@ -697,7 +945,13 @@
         "label": "📷 Foto tra le 22:25 e le 22:55",
         "topicHint": "chi ha un alibi nelle foto e chi invece era sparito tra le 22:30 e le 23:00",
         "triggerHint": "Qualcuno chiede a {{P4}} delle foto della festa, degli alibi o se ha visto {{P1}}, {{P2}} o {{P3}} tra le 22:30 e le 23:00.",
-        "text": "Nelle 20 foto scattate tra le 22:25 e le 22:55 ci sono sia {{P1}} che {{P2}}, ma {{P3}} è completamente sparito da ogni scatto in quella mezz'ora."
+        "text": "Nelle 20 foto scattate tra le 22:25 e le 22:55 ci sono sia {{P1}} che {{P2}}, ma {{P3}} è completamente sparito da ogni scatto in quella mezz'ora.",
+        "visibility": "private",
+        "tier": 1,
+        "requiresClues": [],
+        "clueType": "core",
+        "optional": false,
+        "triggerMode": "any"
       },
       {
         "id": "u5",
@@ -705,7 +959,13 @@
         "label": "🖨️ Foglio sulla stampante",
         "topicHint": "un documento compromettente trovato stamattina al secondo piano",
         "triggerHint": "Qualcuno chiede a {{P6}} della stampante, di fogli dimenticati o di contatti con i concorrenti.",
-        "text": "Sulla stampante del secondo piano hai trovato una proposta di assunzione dell'azienda rivale 'Vortex' intestata a {{P3}}, con un bonus di 15.000€ per 'informazioni strategiche su Nova'."
+        "text": "Sulla stampante del secondo piano hai trovato una proposta di assunzione dell'azienda rivale 'Vortex' intestata a {{P3}}, con un bonus di 15.000€ per 'informazioni strategiche su Nova'.",
+        "visibility": "private",
+        "tier": 2,
+        "requiresClues": ["u3"],
+        "clueType": "core",
+        "optional": false,
+        "triggerMode": "peer_required"
       },
       {
         "id": "u6",
@@ -713,7 +973,13 @@
         "label": "🚪 Log porta sala riunioni",
         "topicHint": "chi ha aperto fisicamente la porta della sala riunioni",
         "triggerHint": "Qualcuno chiede a {{P8}} degli accessi alla sala riunioni o degli orari della porta.",
-        "text": "La porta elettronica della sala riunioni è stata aperta alle 22:32 usando il badge di {{P1}}, e richiusa alle 22:41."
+        "text": "La porta elettronica della sala riunioni è stata aperta alle 22:32 usando il badge di {{P1}}, e richiusa alle 22:41.",
+        "visibility": "private",
+        "tier": 2,
+        "requiresClues": ["u1"],
+        "clueType": "core",
+        "optional": false,
+        "triggerMode": "any"
       },
       {
         "id": "u7",
@@ -721,31 +987,66 @@
         "label": "📋 Nota HR sui dipendenti",
         "topicHint": "tensioni lavorative o chi voleva lasciare l'azienda",
         "triggerHint": "Qualcuno chiede a {{P5}} di stipendi, dimissioni, liti o chi era insoddisfatto in azienda.",
-        "text": "Settimana scorsa {{P3}} aveva chiesto un aumento urgente ed era stato rifiutato; da allora ha fatto tre colloqui esterni in orario di lavoro."
+        "text": "Settimana scorsa {{P3}} aveva chiesto un aumento urgente ed era stato rifiutato; da allora ha fatto tre colloqui esterni in orario di lavoro.",
+        "visibility": "private",
+        "tier": 2,
+        "requiresClues": ["u4"],
+        "clueType": "core",
+        "optional": false,
+        "triggerMode": "any"
       },
       {
         "id": "u8",
         "ownerSlot": "P3",
-        "label": "📱 Messaggio eliminato (Compromettente)",
+        "label": "📱 Messaggio eliminato",
         "topicHint": "un messaggio o una chiamata di {{P3}} verso l'esterno ieri sera",
         "triggerHint": "Qualcuno chiede direttamente a {{P3}} se ha contatti con Vortex, del bonus o cosa ha fatto tra le 22:30 e le 22:50.",
-        "text": "Alle 22:45 hai inviato un messaggio cifrato a un contatto salvato come 'Vortex': 'File inviato. Confermate il bonifico del bonus domani mattina'."
+        "text": "Alle 22:45 hai inviato un messaggio cifrato a un contatto salvato come 'Vortex': 'File inviato. Confermate il bonifico del bonus domani mattina'.",
+        "publicText": "Sotto la pressione delle prove emerse, dal backup del telefono aziendale di {{P3}} salta fuori un messaggio inviato alle 22:45 al contatto 'Vortex': 'File inviato. Confermate il bonifico del bonus domani mattina'.",
+        "visibility": "public_confrontation",
+        "tier": 3,
+        "requiresClues": ["u5", "u6"],
+        "clueType": "core",
+        "optional": false,
+        "triggerMode": "peer_required"
       },
       {
         "id": "u9",
         "ownerSlot": "P9",
-        "label": "🛡️ Registro ingressi (Extra / Falso indizio)",
+        "label": "🛡️ Registro ingressi",
         "topicHint": "se è entrato qualche estraneo o giornalista alla festa",
         "triggerHint": "Qualcuno chiede a {{P9}} se è entrato qualche estraneo o se qualcuno è uscito dall'edificio.",
-        "text": "Nessun estraneo è entrato alla festa e nessun dipendente è uscito dall'edificio prima delle 23:30: tutto è avvenuto all'interno."
+        "text": "Nessun estraneo è entrato alla festa e nessun dipendente è uscito dall'edificio prima delle 23:30: tutto è avvenuto all'interno.",
+        "visibility": "private",
+        "tier": 1,
+        "requiresClues": [],
+        "clueType": "red_herring",
+        "optional": true,
+        "triggerMode": "any"
       },
       {
         "id": "u10",
         "ownerSlot": "P10",
-        "label": "🌃 Telefonata in terrazza (Extra)",
+        "label": "🌃 Telefonata in terrazza",
         "topicHint": "qualcuno visto al telefono con aria nervosa in terrazza",
         "triggerHint": "Qualcuno chiede a {{P10}} cosa ha visto o sentito in terrazza durante la festa.",
-        "text": "Alle 22:50 hai visto {{P3}} in terrazza visibilmente agitato cancellare delle email dal telefono e poi rientrare velocemente verso il buffet."
+        "text": "Alle 22:50 hai visto {{P3}} in terrazza visibilmente agitato cancellare delle email dal telefono e poi rientrare velocemente verso il buffet.",
+        "visibility": "private",
+        "tier": 1,
+        "requiresClues": [],
+        "clueType": "core",
+        "optional": true,
+        "triggerMode": "any"
+      }
+    ],
+    "midGameEvents": [
+      {
+        "id": "talpa-ev-1",
+        "triggerAfterCluesCount": 4,
+        "triggerAfterMinutes": 6,
+        "senderName": "Segreteria CEO",
+        "senderRole": "Direzione",
+        "text": "Il CEO ha convocato il board tra un'ora. I legali confermano che l'azienda concorrente Vortex ha già aggiornato il proprio listino questa mattina con i prezzi del progetto Nova."
       }
     ],
     "solutionChecklist": [
@@ -768,37 +1069,57 @@
         "slot": "P1",
         "required": true,
         "title": "Art Director",
-        "publicBio": "Ha curato tutta la parte grafica della presentazione per Solaria e ha accesso ai file sul server locale dell'agenzia. Negli ultimi giorni ha lavorato gomito a gomito con il resto del team sui materiali finali."
+        "publicBio": "Ha curato tutta la parte grafica della presentazione per Solaria e ha accesso ai file sul server locale dell'agenzia. Negli ultimi giorni ha lavorato gomito a gomito con il resto del team sui materiali finali.",
+        "privateBriefing": "Hai passato nottate su quel concept e vederlo rubato ti manda su tutte le furie. Ripensando agli ultimi giorni, hai il dubbio di aver notato qualche dettaglio stonato nel comportamento di un collega."
       },
       {
         "slot": "P2",
         "required": true,
         "title": "Copywriter",
-        "publicBio": "Ha ideato il payoff e i testi del pitch per Solaria. Alterna presenza in ufficio e lavoro da casa tramite VPN aziendale, e in passato ha lavorato con diversi professionisti del settore in città."
+        "publicBio": "Ha ideato il payoff e i testi del pitch per Solaria. Alterna presenza in ufficio e lavoro da casa tramite VPN aziendale, e in passato ha lavorato con diversi professionisti del settore in città.",
+        "privateBriefing": "Temi che i tuoi contatti nel settore creativo ti facciano finire subito nel mirino dei sospetti. Non sei stato tu, ma senti che devi chiarire la tua posizione con calma prima che ti inchiodino."
       },
       {
         "slot": "P3",
         "required": true,
         "title": "Account Manager",
-        "publicBio": "Gestisce il rapporto con il cliente Solaria, coordina le consegne e ha caricato il PDF finale sul portale della gara stamattina. Segue anche l'organizzazione della sala riunioni per le presentazioni riservate."
+        "publicBio": "Gestisce il rapporto con il cliente Solaria, coordina le consegne e ha caricato il PDF finale sul portale della gara stamattina. Segue anche l'organizzazione della sala riunioni per le presentazioni riservate.",
+        "privateBriefing": "Ti senti sotto osservazione e preferisci spostare il focus sul danno subito dal team. Sai che se qualcuno iniziasse a scavare nelle routine serali dell'ufficio potresti finire nei guai."
       },
       {
         "slot": "P4",
         "required": true,
         "title": "Responsabile IT",
-        "publicBio": "Gestisce il server locale, la rete interna e gli accessi VPN dell'agenzia. Non partecipa alla parte creativa ma può verificare gli aspetti tecnici della rete d'ufficio."
+        "publicBio": "Gestisce il server locale, la rete interna e gli accessi VPN dell'agenzia. Non partecipa alla parte creativa ma può verificare gli aspetti tecnici della rete d'ufficio.",
+        "privateBriefing": "Non ti interessano le ripicche creative: guardi solo i fatti tecnici. I file sul server locale non spariscono da soli e sai esattamente dove andare a cercare le tracce."
       },
       {
         "slot": "P5",
         "required": false,
         "title": "Stagista Grafico",
-        "publicBio": "Supporta il team creativo con impaginazioni, stampe e allestimento dei materiali cartacei in sala riunioni."
+        "publicBio": "Supporta il team creativo con impaginazioni, stampe e allestimento dei materiali cartacei in sala riunioni.",
+        "privateBriefing": "Hai passato il pomeriggio di ieri a sistemare la sala riunioni e ti è rimasto in testa un piccolo episodio che al momento sembrava banale.",
+        "specialAction": {
+          "id": "sa-pitch-p5",
+          "label": "Controlla appunti della sala",
+          "description": "Rivedi gli appunti presi ieri mentre allestivi le cartelline cartacee in sala riunioni.",
+          "targetClueId": "c9",
+          "chatAnnouncement": "🖥️ {{P5}} ha controllato i suoi appunti di ieri pomeriggio sull'allestimento della sala riunioni."
+        }
       },
       {
         "slot": "P6",
         "required": false,
         "title": "Office Manager",
-        "publicBio": "Gestisce logistica, fornitori, badge d'ingresso e organizzazione generale degli spazi in agenzia."
+        "publicBio": "Gestisce logistica, fornitori, badge d'ingresso e organizzazione generale degli spazi in agenzia.",
+        "privateBriefing": "Tutti si dimenticano che il sistema dei badge tiene traccia di ogni rientro fuori orario. Basta un clic per vedere chi è davvero tornato in agenzia ieri sera.",
+        "specialAction": {
+          "id": "sa-pitch-p6",
+          "label": "Controlla registro badge",
+          "description": "Estrai il log elettronico degli ingressi e delle uscite di ieri sera dal portone principale.",
+          "targetClueId": "c10",
+          "chatAnnouncement": "🪪 {{P6}} ha aperto il registro elettronico dei badge del portone d'ingresso di ieri sera."
+        }
       }
     ],
     "initialMessages": [
@@ -874,7 +1195,13 @@
         "label": "☕ Caffè in stazione",
         "topicHint": "contatti recenti tra qualcuno del team e lo Studio Valli ({{P1}} potrebbe aver notato qualcosa)",
         "triggerHint": "Qualcuno chiede a {{P1}} se qualcuno conosce persone dello Studio Valli, se ha visto colleghi parlare con i rivali o se ha notato qualcosa di strano su {{P2}}",
-        "text": "Martedì pomeriggio, mentre tornavi da una stampa in zona stazione, hai visto {{P2}} seduto a un tavolino del bar d'angolo con Lorenzo Valli, il fondatore dello Studio Valli. Parlavano fitto con un blocco di appunti davanti e non ti hanno notato."
+        "text": "Martedì pomeriggio, mentre tornavi da una stampa in zona stazione, hai visto {{P2}} seduto a un tavolino del bar d'angolo con Lorenzo Valli, il fondatore dello Studio Valli. Parlavano fitto con un blocco di appunti davanti e non ti hanno notato.",
+        "visibility": "private",
+        "tier": 1,
+        "requiresClues": [],
+        "clueType": "core",
+        "optional": false,
+        "triggerMode": "peer_required"
       },
       {
         "id": "c2",
@@ -882,15 +1209,27 @@
         "label": "💻 Notifica mail sospetta",
         "topicHint": "qualcosa di strano notato da {{P1}} vicino a {{P3}} negli ultimi giorni o uscendo ieri sera",
         "triggerHint": "Qualcuno chiede a {{P1}} di {{P3}}, a che ora sono usciti dall'ufficio ieri sera o se ha notato qualcosa di strano sul computer o nel comportamento di {{P3}}",
-        "text": "Ieri sera sei uscito dall'ufficio alle 19:30 insieme a {{P3}}, che ti ha assicurato di andare dritto a casa perché era distrutto. Ripensandoci però, mercoledì pomeriggio mentre guardavate insieme il budget di Solaria sul suo portatile, è spuntata una notifica mail da Lorenzo Valli con oggetto 'Bozza contratto Client Director - Riservato'. {{P3}} l'ha chiusa subito dicendo che era un vecchio messaggio di un recruiter."
+        "text": "Ieri sera sei uscito dall'ufficio alle 19:30 insieme a {{P3}}, che ti ha assicurato di andare dritto a casa perché era distrutto. Ripensandoci però, mercoledì pomeriggio mentre guardavate insieme il budget di Solaria sul suo portatile, è spuntata una notifica mail da Lorenzo Valli con oggetto 'Bozza contratto Client Director - Riservato'. {{P3}} l'ha chiusa subito dicendo che era un vecchio messaggio di un recruiter.",
+        "visibility": "private",
+        "tier": 2,
+        "requiresClues": ["c4"],
+        "clueType": "core",
+        "optional": false,
+        "triggerMode": "peer_required"
       },
       {
         "id": "c3",
         "ownerSlot": "P2",
-        "label": "💬 Caffè con Lorenzo (Falso indizio)",
+        "label": "💬 Caffè con Lorenzo",
         "topicHint": "i rapporti di {{P2}} con Lorenzo Valli o un incontro recente",
         "triggerHint": "Qualcuno chiede a {{P2}} di Lorenzo Valli, dello Studio Valli, dell'incontro al bar in stazione o se ha sentito ex colleghi",
-        "text": "Martedì hai effettivamente preso un caffè con Lorenzo Valli vicino alla stazione, ma per tutt'altro motivo: voleva offrirti un posto da senior copy nel suo studio. Hai ancora su WhatsApp il messaggio che gli hai mandato quella sera alle 20:10 in cui rifiuti l'offerta spiegando che vuoi restare qui."
+        "text": "Martedì hai effettivamente preso un caffè con Lorenzo Valli vicino alla stazione, ma per tutt'altro motivo: voleva offrirti un posto da senior copy nel suo studio. Hai ancora su WhatsApp il messaggio che gli hai mandato quella sera alle 20:10 in cui rifiuti l'offerta spiegando che vuoi restare qui.",
+        "visibility": "private",
+        "tier": 2,
+        "requiresClues": ["c1"],
+        "clueType": "red_herring",
+        "optional": false,
+        "triggerMode": "peer_required"
       },
       {
         "id": "c4",
@@ -898,7 +1237,13 @@
         "label": "🍽️ Cena e logout mancato",
         "topicHint": "l'alibi di {{P2}} ieri sera e come ha gestito i suoi accessi al server",
         "triggerHint": "Qualcuno chiede a {{P2}} del suo alibi ieri sera, del download delle 21:15 con il suo account, di dove fosse dopo le 20 o dell'ultima volta che ha usato un PC in ufficio",
-        "text": "Ieri sera dalle 20:30 alle 23:00 eri a cena alla Trattoria Da Gino per il compleanno di tua sorella: hai lo scontrino digitale e le foto del brindisi alle 21:20, mentre il portatile aziendale era spento a casa tua. Ti ricordi però che ieri mattina, dopo la revisione delle 12:30 in sala riunioni prima di tornare a casa in smart working, hai chiuso la finestra sul PC della sala riunioni senza fare logout dal portale del server."
+        "text": "Ieri sera dalle 20:30 alle 23:00 eri a cena alla Trattoria Da Gino per il compleanno di tua sorella: hai lo scontrino digitale e le foto del brindisi alle 21:20, mentre il portatile aziendale era spento a casa tua. Ti ricordi però che ieri mattina, dopo la revisione delle 12:30 in sala riunioni prima di tornare a casa in smart working, hai chiuso la finestra sul PC della sala riunioni senza fare logout dal portale del server.",
+        "visibility": "private",
+        "tier": 2,
+        "requiresClues": ["c7"],
+        "clueType": "core",
+        "optional": false,
+        "triggerMode": "peer_required"
       },
       {
         "id": "c5",
@@ -906,7 +1251,13 @@
         "label": "🔑 Chiavi sala riunioni",
         "topicHint": "come viene chiusa la sala riunioni la sera e chi ha le chiavi ({{P3}} ne sa qualcosa)",
         "triggerHint": "Qualcuno chiede a {{P3}} chi ha le chiavi della sala riunioni, se la sala riunioni resta aperta la sera o chi poteva accedere a PC-Riunioni dopo l'orario di lavoro",
-        "text": "La direttrice Chiara chiude a chiave la sala riunioni ogni sera alle 19:00 prima di andare via, per proteggere le bozze e i preventivi dei clienti. Oltre a Chiara, l'unica altra persona in agenzia ad avere una copia delle chiavi della sala riunioni sei tu."
+        "text": "La direttrice Chiara chiude a chiave la sala riunioni ogni sera alle 19:00 prima di andare via, per proteggere le bozze e i preventivi dei clienti. Oltre a Chiara, l'unica altra persona in agenzia ad avere una copia delle chiavi della sala riunioni sei tu.",
+        "visibility": "private",
+        "tier": 2,
+        "requiresClues": ["c8"],
+        "clueType": "core",
+        "optional": false,
+        "triggerMode": "peer_required"
       },
       {
         "id": "c6",
@@ -914,7 +1265,14 @@
         "label": "📩 Accordo con Studio Valli",
         "topicHint": "il Wi-Fi serale, una mail di Lorenzo Valli o i piani di carriera di {{P3}}",
         "triggerHint": "Qualcuno confronta {{P3}} sul Wi-Fi delle 21:08, sul ritorno in ufficio ieri sera, sulla mail 'Bozza contratto Client Director' di Lorenzo Valli o lo accusa di aver passato il file",
-        "text": "Due settimane fa Lorenzo Valli ti ha promesso il ruolo di Client Director nel suo studio con un forte aumento, a patto di fargli vincere la gara Solaria per portarti dietro il budget del cliente. Ieri sera sei tornato in ufficio alle 21:08, hai aperto la sala riunioni con le tue chiavi, hai sfruttato la sessione di {{P2}} rimasta aperta su PC-Riunioni per scaricare Solaria_Definitivo.pdf su chiavetta USB e l'hai consegnato di persona a Lorenzo alle 21:40."
+        "text": "Due settimane fa Lorenzo Valli ti ha promesso il ruolo di Client Director nel suo studio con un forte aumento, a patto di fargli vincere la gara Solaria per portarti dietro il budget del cliente. Ieri sera sei tornato in ufficio alle 21:08, hai aperto la sala riunioni con le tue chiavi, hai sfruttato la sessione di {{P2}} rimasta aperta su PC-Riunioni per scaricare Solaria_Definitivo.pdf su chiavetta USB e l'hai consegnato di persona a Lorenzo alle 21:40.",
+        "publicText": "Messo alle strette dalle prove raccolte, emerge l'accordo segreto di {{P3}} con Lorenzo Valli: gli aveva promesso il ruolo di Client Director in cambio della gara Solaria. Ieri sera alle 21:08 {{P3}} è tornato in ufficio, ha aperto la sala riunioni con le sue chiavi, ha sfruttato la sessione aperta di {{P2}} su PC-Riunioni per copiare Solaria_Definitivo.pdf su chiavetta USB e l'ha consegnato a Lorenzo alle 21:40.",
+        "visibility": "public_confrontation",
+        "tier": 3,
+        "requiresClues": ["c2", "c8"],
+        "clueType": "core",
+        "optional": false,
+        "triggerMode": "peer_required"
       },
       {
         "id": "c7",
@@ -922,7 +1280,13 @@
         "label": "📊 Download sul server",
         "topicHint": "i registri del server gestiti da {{P4}} sul file della presentazione",
         "triggerHint": "Qualcuno chiede a {{P4}} di controllare i log del server, chi ha scaricato o aperto Solaria_Definitivo.pdf o gli orari degli accessi di ieri sera",
-        "text": "Dal registro del server risulta un solo download sospetto del file Solaria_Definitivo.pdf dopo l'orario di lavoro: è avvenuto ieri sera alle 21:15 usando l'account di {{P2}}. Il file era stato caricato nella sua versione definitiva da {{P1}} alle 18:40."
+        "text": "Dal registro del server risulta un solo download sospetto del file Solaria_Definitivo.pdf dopo l'orario di lavoro: è avvenuto ieri sera alle 21:15 usando l'account di {{P2}}. Il file era stato caricato nella sua versione definitiva da {{P1}} alle 18:40.",
+        "visibility": "private",
+        "tier": 1,
+        "requiresClues": [],
+        "clueType": "core",
+        "optional": false,
+        "triggerMode": "any"
       },
       {
         "id": "c8",
@@ -930,23 +1294,51 @@
         "label": "📡 IP locale e Wi-Fi",
         "topicHint": "il dispositivo e la rete da cui è partito il download delle 21:15 (controlla con {{P4}})",
         "triggerHint": "Qualcuno chiede a {{P4}} l'indirizzo IP del download delle 21:15, se era da VPN o dall'ufficio, se è stata usata una chiavetta USB o quali dispositivi si sono connessi al Wi-Fi aziendale ieri sera",
-        "text": "Scavando nei log tecnici scopri due dettagli decisivi: il download delle 21:15 non è arrivato dalla VPN di casa di {{P2}}, ma dal PC cablato dentro la sala riunioni (PC-Riunioni), seguito alle 21:16 dalla copia su una chiavetta USB. Inoltre, nei log del router aziendale, lo smartphone di {{P3}} si è riconnesso automaticamente al Wi-Fi dell'ufficio dalle 21:08 alle 21:20."
+        "text": "Scavando nei log tecnici scopri due dettagli decisivi: il download delle 21:15 non è arrivato dalla VPN di casa di {{P2}}, ma dal PC cablato dentro la sala riunioni (PC-Riunioni), seguito alle 21:16 dalla copia su una chiavetta USB. Inoltre, nei log del router aziendale, lo smartphone di {{P3}} si è riconnesso automaticamente al Wi-Fi dell'ufficio dalle 21:08 alle 21:20.",
+        "visibility": "private",
+        "tier": 2,
+        "requiresClues": ["c7"],
+        "clueType": "core",
+        "optional": false,
+        "triggerMode": "any"
       },
       {
         "id": "c9",
         "ownerSlot": "P5",
-        "label": "🖥️ Sessione lasciata aperta (Extra)",
+        "label": "🖥️ Sessione lasciata aperta",
         "topicHint": "qualcosa di insolito notato da {{P5}} in sala riunioni ieri pomeriggio",
         "triggerHint": "Qualcuno chiede a {{P5}} della sala riunioni ieri pomeriggio, di PC-Riunioni, delle cartelline o se ha parlato con {{P3}}",
-        "text": "Ieri verso le 16:00, mentre preparavi le cartelline cartacee in sala riunioni, hai notato che sul PC-Riunioni l'account di {{P2}} era ancora collegato al server. L'hai fatto presente a {{P3}} che stava passando davanti alla porta, e ti ha risposto: 'Tranquillo, lascialo pure acceso che prima di chiudere lo spengo io'."
+        "text": "Ieri verso le 16:00, mentre preparavi le cartelline cartacee in sala riunioni, hai notato che sul PC-Riunioni l'account di {{P2}} era ancora collegato al server. L'hai fatto presente a {{P3}} che stava passando davanti alla porta, e ti ha risposto: 'Tranquillo, lascialo pure acceso che prima di chiudere lo spengo io'.",
+        "visibility": "private",
+        "tier": 1,
+        "requiresClues": [],
+        "clueType": "core",
+        "optional": true,
+        "triggerMode": "any"
       },
       {
         "id": "c10",
         "ownerSlot": "P6",
-        "label": "🪪 Registro badge serale (Extra)",
+        "label": "🪪 Registro badge serale",
         "topicHint": "il registro degli ingressi in ufficio di ieri sera gestito da {{P6}}",
         "triggerHint": "Qualcuno chiede a {{P6}} il registro dei badge, chi è rientrato in agenzia ieri sera o a che ora sono usciti i colleghi",
-        "text": "Controllando il registro elettronico del portone d'ingresso di ieri sera, vedi che {{P1}} e {{P3}} sono usciti insieme alle 19:32. Però alle 21:07 il badge di {{P3}} ha registrato un nuovo ingresso in ufficio, seguito da un'uscita alle 21:21."
+        "text": "Controllando il registro elettronico del portone d'ingresso di ieri sera, vedi che {{P1}} e {{P3}} sono usciti insieme alle 19:32. Però alle 21:07 il badge di {{P3}} ha registrato un nuovo ingresso in ufficio, seguito da un'uscita alle 21:21.",
+        "visibility": "private",
+        "tier": 1,
+        "requiresClues": [],
+        "clueType": "core",
+        "optional": true,
+        "triggerMode": "any"
+      }
+    ],
+    "midGameEvents": [
+      {
+        "id": "pitch-ev-1",
+        "triggerAfterCluesCount": 4,
+        "triggerAfterMinutes": 6,
+        "senderName": "Chiara",
+        "senderRole": "Direttrice Agenzia",
+        "text": "Vi informo che l'ufficio legale di Solaria mi ha appena chiesto la cronologia di consegna del file. Voglio capire entro oggi chi ha aperto la sala riunioni ieri sera o sarò costretta a sospendere l'intero team."
       }
     ],
     "solutionChecklist": [

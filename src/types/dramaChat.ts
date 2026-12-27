@@ -6,17 +6,47 @@ export type DramaCulpritType = "external" | "internal";
 
 export type DramaClueStatus = "LOCKED" | "UNLOCKED" | "SHARED";
 
+export type DramaClueVisibility = "private" | "public_confrontation";
+
+export type DramaClueTier = 1 | 2 | 3;
+
+export type DramaClueType = "core" | "red_herring";
+
+export type DramaClueTriggerMode = "any" | "peer_required";
+
 export type DramaMessageType =
   | "chat"
   | "system"
   | "initial_clue"
-  | "shared_clue";
+  | "shared_clue"
+  | "confrontation"
+  | "external_event";
+
+export interface DramaSpecialAction {
+  id: string;
+  label: string;
+  description: string;
+  targetClueId: string;
+  chatAnnouncement: string;
+  requiresClues?: string[];
+}
+
+export interface DramaMidGameEvent {
+  id: string;
+  triggerAfterCluesCount?: number;
+  triggerAfterMinutes?: number;
+  senderName: string;
+  senderRole: string;
+  text: string;
+}
 
 export interface DramaRoleDef {
   slot: string;
   required: boolean;
   title: string;
   publicBio: string;
+  privateBriefing: string;
+  specialAction?: DramaSpecialAction;
 }
 
 export interface DramaInitialMessage {
@@ -35,6 +65,13 @@ export interface DramaCaseClue {
   topicHint: string;
   triggerHint: string;
   text: string;
+  visibility?: DramaClueVisibility;
+  publicText?: string;
+  tier: DramaClueTier;
+  requiresClues: string[];
+  clueType: DramaClueType;
+  optional: boolean;
+  triggerMode: DramaClueTriggerMode;
 }
 
 export interface DramaCase {
@@ -48,6 +85,7 @@ export interface DramaCase {
   roles: DramaRoleDef[];
   initialMessages: DramaInitialMessage[];
   clues: DramaCaseClue[];
+  midGameEvents?: DramaMidGameEvent[];
   solutionChecklist: string[];
   fullSolution: string;
 }
@@ -64,18 +102,33 @@ export interface DramaCastEntry {
   slot: string | null;
   roleTitle: string;
   publicBio: string;
+  specialAction?: DramaSpecialAction;
+}
+
+export interface DramaPrivateBriefingDoc {
+  playerId: string;
+  slot: string | null;
+  privateBriefing: string;
 }
 
 export interface DramaClueState {
   id: string;
   ownerId: string | null;
   ownerName: string | null;
+  ownerSlot: string | null;
   label: string;
   text: string;
+  publicText?: string;
   topicHint: string;
   triggerHint: string;
   status: DramaClueStatus;
   unlockedByName: string | null;
+  visibility: DramaClueVisibility;
+  tier: DramaClueTier;
+  requiresClues: string[];
+  clueType: DramaClueType;
+  optional: boolean;
+  triggerMode: DramaClueTriggerMode;
 }
 
 export interface DramaState {
@@ -91,8 +144,11 @@ export interface DramaState {
   attemptsLeft: number;
   hintsLeft: number;
   lastHintAt: number | null;
+  startedAtMs?: number;
   endsAt: Timestamp | null;
   clues: Record<string, DramaClueState>;
+  usedSpecialActions?: Record<string, boolean>;
+  triggeredMidGameEvents?: string[];
   lastSolutionFeedback: string | null;
   finalTheory: string | null;
 }
@@ -101,6 +157,7 @@ export interface DramaMessageDoc {
   id: string;
   senderId: string;
   senderName: string;
+  senderRole?: string;
   text: string;
   type: DramaMessageType;
   clueLabel?: string;

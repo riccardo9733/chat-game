@@ -19,7 +19,9 @@ import {
   type DramaClueState,
   type DramaDifficulty,
   type DramaMessageDoc,
+  type DramaMidGameEvent,
   type DramaSettings,
+  type DramaSpecialAction,
   type DramaState,
 } from "@/types/dramaChat";
 import type { PlayerDoc, RoomDoc } from "@/types/game";
@@ -43,6 +45,18 @@ export function interpolateCaseText(
   });
 }
 
+export function buildSlotMapFromCast(
+  cast: DramaCastEntry[]
+): Record<string, string> {
+  const slotMap: Record<string, string> = {};
+  for (const entry of cast) {
+    if (entry.slot) {
+      slotMap[entry.slot] = entry.nickname;
+    }
+  }
+  return slotMap;
+}
+
 export function formatPlayerRange(dramaCase: DramaCase): string {
   if (dramaCase.minPlayers === dramaCase.maxPlayers) {
     return `${dramaCase.minPlayers} giocatori`;
@@ -54,6 +68,25 @@ export function formatCulpritTypeLabel(
   culpritType: DramaCase["culpritType"]
 ): string {
   return culpritType === "internal" ? "Colpevole tra Voi" : "Colpevole Esterno";
+}
+
+export function areCluePrereqsMet(
+  requiresClues: string[] | undefined,
+  clues: Record<string, DramaClueState>
+): boolean {
+  if (!requiresClues || requiresClues.length === 0) return true;
+  return requiresClues.every((reqId) => {
+    const req = clues[reqId];
+    return req !== undefined && req.status !== "LOCKED";
+  });
+}
+
+export function getUnlockableClues(
+  clues: Record<string, DramaClueState>
+): DramaClueState[] {
+  return Object.values(clues).filter(
+    (c) => c.status === "LOCKED" && areCluePrereqsMet(c.requiresClues, clues)
+  );
 }
 
 export function getEffectiveDramaSettings(
@@ -129,11 +162,13 @@ export async function updateDramaSettings(
 
 export async function startDramaGame(roomCode: string): Promise<void> {
   const roomRef = doc(db, "rooms", roomCode);
-  const [roomSnap, playersSnap, oldMessagesSnap] = await Promise.all([
-    getDoc(roomRef),
-    getDocs(collection(db, "rooms", roomCode, "players")),
-    getDocs(collection(db, "rooms", roomCode, "dramaMessages")),
-  ]);
+  const [roomSnap, playersSnap, oldMessagesSnap, oldBriefingsSnap] =
+    await Promise.all([
+      getDoc(roomRef),
+      getDocs(collection(db, "rooms", roomCode, "players")),
+      getDocs(collection(db, "rooms", roomCode, "dramaMessages")),
+      getDocs(collection(db, "rooms", roomCode, "privateBriefings")),
+    ]);
 
   if (!roomSnap.exists()) {
     throw new Error("Stanza non trovata.");
@@ -162,18 +197,29 @@ export async function startDramaGame(roomCode: string): Promise<void> {
   const slotMap: Record<string, string> = {};
   const slotToPlayer: Record<string, PlayerDoc> = {};
   const rawCast: DramaCastEntry[] = [];
+  const rawBriefings: { playerId: string; slot: string | null; text: string }[] =
+    [];
 
   shuffledPlayers.forEach((player, index) => {
     const role = orderedRoles[index];
     if (role) {
       slotMap[role.slot] = player.nickname;
       slotToPlayer[role.slot] = player;
-      rawCast.push({
+      const castEntry: DramaCastEntry = {
         playerId: player.id,
         nickname: player.nickname,
         slot: role.slot,
         roleTitle: role.title,
         publicBio: role.publicBio,
+      };
+      if (role.specialAction) {
+        castEntry.specialAction = { ...role.specialAction };
+      }
+      rawCast.push(castEntry);
+      rawBriefings.push({
+        playerId: player.id,
+        slot: role.slot,
+        text: role.privateBriefing,
       });
     } else {
       rawCast.push({
@@ -184,14 +230,32 @@ export async function startDramaGame(roomCode: string): Promise<void> {
         publicBio:
           "Non hai un ruolo diretto nella storia: fai domande mirate, collega le prove e smaschera la verità!",
       });
+      rawBriefings.push({
+        playerId: player.id,
+        slot: null,
+        text: "Osserva le contraddizioni tra i partecipanti: non hai segreti da nascondere, quindi puoi fare le domande più scomode fin da subito.",
+      });
     }
   });
 
-  // Interpolate publicBio after slotMap is complete
-  const cast: DramaCastEntry[] = rawCast.map((entry) => ({
-    ...entry,
-    publicBio: interpolateCaseText(entry.publicBio, slotMap),
-  }));
+  // Interpolate publicBio and specialAction announcement after slotMap is complete
+  const cast: DramaCastEntry[] = rawCast.map((entry) => {
+    const updated: DramaCastEntry = {
+      ...entry,
+      publicBio: interpolateCaseText(entry.publicBio, slotMap),
+    };
+    if (entry.specialAction) {
+      const sa: DramaSpecialAction = {
+        ...entry.specialAction,
+        chatAnnouncement: interpolateCaseText(
+          entry.specialAction.chatAnnouncement,
+          slotMap
+        ),
+      };
+      updated.specialAction = sa;
+    }
+    return updated;
+  });
 
   const interpolatedSynopsis = interpolateCaseText(
     selectedCase.synopsis,
@@ -210,17 +274,28 @@ export async function startDramaGame(roomCode: string): Promise<void> {
   for (const clue of selectedCase.clues) {
     const owner = slotToPlayer[clue.ownerSlot];
     if (!owner) continue;
-    cluesState[clue.id] = {
+    const stateEntry: DramaClueState = {
       id: clue.id,
       ownerId: owner.id,
       ownerName: owner.nickname,
+      ownerSlot: clue.ownerSlot,
       label: interpolateCaseText(clue.label, slotMap),
       text: interpolateCaseText(clue.text, slotMap),
       topicHint: interpolateCaseText(clue.topicHint, slotMap),
       triggerHint: interpolateCaseText(clue.triggerHint, slotMap),
       status: "LOCKED",
       unlockedByName: null,
+      visibility: clue.visibility ?? "private",
+      tier: clue.tier ?? 1,
+      requiresClues: clue.requiresClues ?? [],
+      clueType: clue.clueType ?? "core",
+      optional: clue.optional ?? false,
+      triggerMode: clue.triggerMode ?? "peer_required",
     };
+    if (clue.publicText) {
+      stateEntry.publicText = interpolateCaseText(clue.publicText, slotMap);
+    }
+    cluesState[clue.id] = stateEntry;
   }
 
   const nowMs = Date.now();
@@ -238,14 +313,18 @@ export async function startDramaGame(roomCode: string): Promise<void> {
     attemptsLeft: DRAMA_CONSTANTS.MAX_ATTEMPTS,
     hintsLeft: DRAMA_CONSTANTS.MAX_HINTS,
     lastHintAt: null,
+    startedAtMs: nowMs,
     endsAt,
     clues: cluesState,
+    usedSpecialActions: {},
+    triggeredMidGameEvents: [],
     lastSolutionFeedback: null,
     finalTheory: null,
   };
 
   const batch = writeBatch(db);
   oldMessagesSnap.forEach((d) => batch.delete(d.ref));
+  oldBriefingsSnap.forEach((d) => batch.delete(d.ref));
 
   batch.update(roomRef, {
     status: "PLAYING",
@@ -255,6 +334,22 @@ export async function startDramaGame(roomCode: string): Promise<void> {
     endsAt,
     lastActivityAt: serverTimestamp(),
   });
+
+  // Store each player's privateBriefing in a separate doc outside shared room.drama.cast
+  for (const briefing of rawBriefings) {
+    const briefingRef = doc(
+      db,
+      "rooms",
+      roomCode,
+      "privateBriefings",
+      briefing.playerId
+    );
+    batch.set(briefingRef, {
+      playerId: briefing.playerId,
+      slot: briefing.slot,
+      privateBriefing: interpolateCaseText(briefing.text, slotMap),
+    });
+  }
 
   // Pre-populate realistic chat bubbles written by active participants
   const msgsCol = collection(db, "rooms", roomCode, "dramaMessages");
@@ -287,6 +382,78 @@ export async function startDramaGame(roomCode: string): Promise<void> {
   await batch.commit();
 }
 
+export async function checkAndTriggerMidGameEvents(
+  roomCode: string
+): Promise<void> {
+  const roomRef = doc(db, "rooms", roomCode);
+  let eventsToPost: DramaMidGameEvent[] = [];
+
+  try {
+    await runTransaction(db, async (tx) => {
+      const snap = await tx.get(roomRef);
+      if (!snap.exists()) return;
+      const room = snap.data() as RoomDoc;
+      if (room.status !== "PLAYING" || !room.drama) return;
+
+      const selectedCase = getDramaCaseById(room.drama.caseId);
+      const caseEvents = selectedCase.midGameEvents ?? [];
+      if (caseEvents.length === 0) return;
+
+      const alreadyTriggered = new Set(room.drama.triggeredMidGameEvents ?? []);
+      const unlockedCount = Object.values(room.drama.clues).filter(
+        (c) => c.status !== "LOCKED"
+      ).length;
+      const startedAtMs = room.drama.startedAtMs ?? Date.now();
+      const elapsedMinutes = (Date.now() - startedAtMs) / 60_000;
+      const slotMap = buildSlotMapFromCast(room.drama.cast);
+
+      const newlyTriggered: DramaMidGameEvent[] = [];
+      for (const ev of caseEvents) {
+        if (alreadyTriggered.has(ev.id)) continue;
+        const clueCond =
+          typeof ev.triggerAfterCluesCount === "number" &&
+          unlockedCount >= ev.triggerAfterCluesCount;
+        const timeCond =
+          typeof ev.triggerAfterMinutes === "number" &&
+          elapsedMinutes >= ev.triggerAfterMinutes;
+        if (clueCond || timeCond) {
+          newlyTriggered.push({
+            ...ev,
+            senderName: interpolateCaseText(ev.senderName, slotMap),
+            senderRole: interpolateCaseText(ev.senderRole, slotMap),
+            text: interpolateCaseText(ev.text, slotMap),
+          });
+          alreadyTriggered.add(ev.id);
+        }
+      }
+
+      if (newlyTriggered.length === 0) return;
+      eventsToPost = newlyTriggered;
+
+      tx.update(roomRef, {
+        "drama.triggeredMidGameEvents": Array.from(alreadyTriggered),
+        lastActivityAt: serverTimestamp(),
+      });
+    });
+
+    if (eventsToPost.length > 0) {
+      const msgsCol = collection(db, "rooms", roomCode, "dramaMessages");
+      for (const ev of eventsToPost) {
+        await addDoc(msgsCol, {
+          senderId: "external",
+          senderName: ev.senderName,
+          senderRole: ev.senderRole,
+          text: ev.text,
+          type: "external_event",
+          createdAt: serverTimestamp(),
+        });
+      }
+    }
+  } catch {
+    // Non-blocking: ignore contention or transient failures
+  }
+}
+
 export async function sendDramaMessage(params: {
   roomCode: string;
   senderId: string;
@@ -310,10 +477,28 @@ export async function sendDramaMessage(params: {
   // Pre-filter client-side to save OpenRouter calls
   if (!isDramaMessageEligible(clean)) return;
 
-  const lockedClues = Object.values(params.drama.clues).filter(
-    (c) => c.status === "LOCKED"
+  const senderCast = params.drama.cast.find(
+    (c) => c.playerId === params.senderId
   );
-  if (lockedClues.length === 0) return;
+  const senderSlot = senderCast?.slot ?? null;
+
+  const unlockedClueIds = Object.values(params.drama.clues)
+    .filter((c) => c.status !== "LOCKED")
+    .map((c) => c.id);
+
+  // Pre-filter candidates by prerequisites AND triggerMode before calling API
+  const unlockableClues = getUnlockableClues(params.drama.clues).filter(
+    (c) => {
+      const isSameOwner =
+        (senderSlot && c.ownerSlot && senderSlot === c.ownerSlot) ||
+        (c.ownerId !== null && c.ownerId === params.senderId);
+      if (c.triggerMode === "peer_required" && isSameOwner) {
+        return false;
+      }
+      return true;
+    }
+  );
+  if (unlockableClues.length === 0) return;
 
   const contextMessages = [
     ...params.recentMessages
@@ -321,7 +506,9 @@ export async function sendDramaMessage(params: {
         (m) =>
           m.type === "chat" ||
           m.type === "initial_clue" ||
-          m.type === "shared_clue"
+          m.type === "shared_clue" ||
+          m.type === "confrontation" ||
+          m.type === "external_event"
       )
       .slice(-3)
       .map((m) => ({ senderName: m.senderName, text: m.text })),
@@ -338,6 +525,7 @@ export async function sendDramaMessage(params: {
         caseId: params.drama.caseId,
         caseTitle: params.drama.caseTitle,
         senderId: params.senderId,
+        senderSlot,
         difficulty: params.drama.difficulty,
         cast: params.drama.cast.map((c) => ({
           nickname: c.nickname,
@@ -345,11 +533,17 @@ export async function sendDramaMessage(params: {
           roleTitle: c.roleTitle,
         })),
         recentMessages: contextMessages,
-        lockedClues: lockedClues.map((c) => ({
+        unlockedClueIds,
+        lockedClues: unlockableClues.map((c) => ({
           id: c.id,
           ownerId: c.ownerId,
           ownerName: c.ownerName,
+          ownerSlot: c.ownerSlot,
           triggerHint: c.triggerHint,
+          triggerMode: c.triggerMode,
+          requiresClues: c.requiresClues,
+          visibility: c.visibility,
+          tier: c.tier,
         })),
       }),
     });
@@ -360,11 +554,10 @@ export async function sendDramaMessage(params: {
     if (!clueId) return;
 
     const roomRef = doc(db, "rooms", params.roomCode);
-    let sharedPayload: {
-      ownerId: string;
-      ownerName: string;
+    let confrontationPayload: {
       label: string;
       text: string;
+      ownerName: string;
     } | null = null;
 
     await runTransaction(db, async (tx) => {
@@ -374,48 +567,123 @@ export async function sendDramaMessage(params: {
       if (room.status !== "PLAYING" || !room.drama) return;
       const target = room.drama.clues[clueId];
       if (!target || target.status !== "LOCKED") return;
-      // Double-check anti-auto-sblocco in easy mode
-      if (
-        room.drama.difficulty === "easy" &&
-        target.ownerId === params.senderId
-      ) {
-        return;
+
+      // Double-check prerequisites
+      if (!areCluePrereqsMet(target.requiresClues, room.drama.clues)) return;
+
+      // Double-check triggerMode
+      const isSameOwner =
+        (senderSlot && target.ownerSlot && senderSlot === target.ownerSlot) ||
+        (target.ownerId !== null && target.ownerId === params.senderId);
+      if (target.triggerMode === "peer_required" && isSameOwner) return;
+
+      if (target.visibility === "public_confrontation") {
+        // Inject directly into public chat as a confrontation event (never sent privately to culprit)
+        confrontationPayload = {
+          label: target.label,
+          text: target.publicText ?? target.text,
+          ownerName: target.ownerName ?? "Sistema",
+        };
+        tx.update(roomRef, {
+          [`drama.clues.${clueId}.status`]: "SHARED",
+          [`drama.clues.${clueId}.unlockedByName`]: params.senderName,
+          lastActivityAt: serverTimestamp(),
+        });
+      } else {
+        // Private clue: unlock only for the owner to inspect and share
+        tx.update(roomRef, {
+          [`drama.clues.${clueId}.status`]: "UNLOCKED",
+          [`drama.clues.${clueId}.unlockedByName`]: params.senderName,
+          lastActivityAt: serverTimestamp(),
+        });
       }
-
-      sharedPayload = {
-        ownerId: target.ownerId ?? "system",
-        ownerName: target.ownerName ?? "Sistema",
-        label: target.label,
-        text: target.text,
-      };
-
-      tx.update(roomRef, {
-        [`drama.clues.${clueId}.status`]: "SHARED",
-        [`drama.clues.${clueId}.unlockedByName`]: params.senderName,
-        lastActivityAt: serverTimestamp(),
-      });
     });
 
-    if (sharedPayload !== null) {
-      const payload = sharedPayload as {
-        ownerId: string;
-        ownerName: string;
+    if (confrontationPayload !== null) {
+      const payload = confrontationPayload as {
         label: string;
         text: string;
+        ownerName: string;
       };
       await addDoc(msgsCol, {
-        senderId: payload.ownerId,
-        senderName: payload.ownerName,
+        senderId: "system",
+        senderName: "Svolta nel caso",
         text: payload.text,
-        type: "shared_clue",
+        type: "confrontation",
         clueLabel: payload.label,
         clueId,
         createdAt: serverTimestamp(),
       });
     }
+
+    await checkAndTriggerMidGameEvents(params.roomCode);
   } catch {
     // Non-blocking: chat works even if judge API fails
   }
+}
+
+export async function triggerDramaSpecialAction(params: {
+  roomCode: string;
+  playerId: string;
+  playerName: string;
+}): Promise<void> {
+  const roomRef = doc(db, "rooms", params.roomCode);
+  let announcement: string | null = null;
+
+  await runTransaction(db, async (tx) => {
+    const snap = await tx.get(roomRef);
+    if (!snap.exists()) throw new Error("Stanza non trovata.");
+    const room = snap.data() as RoomDoc;
+    if (room.status !== "PLAYING" || !room.drama) {
+      throw new Error("Partita Drama non attiva.");
+    }
+
+    const castEntry = room.drama.cast.find(
+      (c) => c.playerId === params.playerId
+    );
+    const action = castEntry?.specialAction;
+    if (!action) {
+      throw new Error("Il tuo ruolo non ha un'azione speciale.");
+    }
+
+    const used = room.drama.usedSpecialActions ?? {};
+    if (used[action.id]) {
+      throw new Error("Hai già utilizzato questa azione speciale.");
+    }
+
+    if (!areCluePrereqsMet(action.requiresClues, room.drama.clues)) {
+      throw new Error(
+        "Devi prima attendere che emergano le prove preliminari."
+      );
+    }
+
+    const targetClue = room.drama.clues[action.targetClueId];
+    const updates: Record<string, unknown> = {
+      [`drama.usedSpecialActions.${action.id}`]: true,
+      lastActivityAt: serverTimestamp(),
+    };
+
+    if (targetClue && targetClue.status === "LOCKED") {
+      updates[`drama.clues.${action.targetClueId}.status`] = "UNLOCKED";
+      updates[`drama.clues.${action.targetClueId}.unlockedByName`] =
+        `${params.playerName} (azione speciale)`;
+    }
+
+    announcement = action.chatAnnouncement;
+    tx.update(roomRef, updates);
+  });
+
+  if (announcement) {
+    await addDoc(collection(db, "rooms", params.roomCode, "dramaMessages"), {
+      senderId: "system",
+      senderName: params.playerName,
+      text: announcement,
+      type: "system",
+      createdAt: serverTimestamp(),
+    });
+  }
+
+  await checkAndTriggerMidGameEvents(params.roomCode);
 }
 
 export async function shareUnlockedClue(params: {
@@ -486,6 +754,11 @@ export async function manualUnlockAndShareClue(params: {
     if (clueState.ownerId !== params.playerId) {
       throw new Error("Puoi sbloccare manualmente solo i tuoi indizi.");
     }
+    if (clueState.visibility === "public_confrontation") {
+      throw new Error(
+        "Questo indizio si sblocca solo tramite confronto pubblico in chat."
+      );
+    }
     if (clueState.status === "SHARED") {
       throw new Error("Questo indizio è già stato condiviso in chat.");
     }
@@ -510,6 +783,7 @@ export async function manualUnlockAndShareClue(params: {
       clueId: params.clueId,
       createdAt: serverTimestamp(),
     });
+    await checkAndTriggerMidGameEvents(params.roomCode);
   }
 }
 
@@ -539,14 +813,16 @@ export async function requestDramaHint(roomCode: string): Promise<void> {
       throw new Error(`Attendi ${waitSec}s prima di chiedere un'altra dritta.`);
     }
 
-    const lockedClues = Object.values(room.drama.clues).filter(
-      (c) => c.status === "LOCKED"
-    );
-    if (lockedClues.length === 0) {
+    // Only pick from currently unlockable clues, prioritizing the lowest available tier
+    const unlockable = getUnlockableClues(room.drama.clues);
+    if (unlockable.length === 0) {
       throw new Error("Tutti gli indizi sono già stati sbloccati!");
     }
 
-    const picked = lockedClues[Math.floor(Math.random() * lockedClues.length)];
+    const lowestTier = Math.min(...unlockable.map((c) => c.tier));
+    const priorityPool = unlockable.filter((c) => c.tier === lowestTier);
+    const picked =
+      priorityPool[Math.floor(Math.random() * priorityPool.length)];
     chosenTopicHint = picked.topicHint;
 
     tx.update(roomRef, {
@@ -686,11 +962,13 @@ export async function handleDramaTimeUp(roomCode: string): Promise<void> {
 
 export async function resetDramaRoomToLobby(roomCode: string): Promise<void> {
   const roomRef = doc(db, "rooms", roomCode);
-  const msgsSnap = await getDocs(
-    collection(db, "rooms", roomCode, "dramaMessages")
-  );
+  const [msgsSnap, briefingsSnap] = await Promise.all([
+    getDocs(collection(db, "rooms", roomCode, "dramaMessages")),
+    getDocs(collection(db, "rooms", roomCode, "privateBriefings")),
+  ]);
   const batch = writeBatch(db);
   msgsSnap.forEach((d) => batch.delete(d.ref));
+  briefingsSnap.forEach((d) => batch.delete(d.ref));
   batch.update(roomRef, {
     status: "LOBBY",
     endsAt: null,

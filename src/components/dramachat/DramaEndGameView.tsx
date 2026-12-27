@@ -51,6 +51,8 @@ export function DramaEndGameView({
         text: c.text,
         status: "LOCKED" as const,
         ownerName: null as string | null,
+        clueType: c.clueType,
+        optional: c.optional,
       }));
 
   const handleReturn = async () => {
@@ -144,10 +146,26 @@ export function DramaEndGameView({
                         : "bg-[#1E2C3A] border-[#242F3D]"
                     )}
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-[#F5F5F5]">
-                        {clue.label}
-                      </span>
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex flex-col gap-1 min-w-0">
+                        <span className="text-xs font-semibold text-[#F5F5F5]">
+                          {clue.label}
+                        </span>
+                        {(clue.clueType === "red_herring" || clue.optional) && (
+                          <div className="flex flex-wrap items-center gap-1">
+                            {clue.clueType === "red_herring" && (
+                              <Badge className="bg-[#E53935]/15 text-[#FF8A80] border-[#E53935]/30 text-[10px]">
+                                Falso indizio
+                              </Badge>
+                            )}
+                            {clue.optional && (
+                              <Badge className="bg-[#7E57C2]/15 text-[#D1C4E9] border-[#7E57C2]/30 text-[10px]">
+                                Indizio extra
+                              </Badge>
+                            )}
+                          </div>
+                        )}
+                      </div>
                       {wasLocked ? (
                         <Badge className="bg-[#F5B041]/15 text-[#F5B041] border-[#F5B041]/30 text-[10px] gap-1 shrink-0">
                           <Lock className="size-3" />

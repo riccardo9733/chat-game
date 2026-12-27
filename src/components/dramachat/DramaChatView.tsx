@@ -1,7 +1,17 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Unlock, FileText, Pin, Sparkles } from "lucide-react";
+import {
+  AlertTriangle,
+  EyeOff,
+  FileText,
+  Pin,
+  Radio,
+  Sparkles,
+  Unlock,
+  X,
+  Zap,
+} from "lucide-react";
 import {
   ChatComposer,
   ChatMessageBubble,
@@ -10,7 +20,11 @@ import {
   formatChatTime,
 } from "@/components/chat";
 import { cn } from "@/lib/utils";
-import type { DramaCastEntry, DramaMessageDoc } from "@/types/dramaChat";
+import type {
+  DramaCastEntry,
+  DramaMessageDoc,
+  DramaSpecialAction,
+} from "@/types/dramaChat";
 
 interface DramaChatViewProps {
   messages: DramaMessageDoc[];
@@ -18,6 +32,13 @@ interface DramaChatViewProps {
   currentPlayerId: string;
   unlockedCountForMe: number;
   sending: boolean;
+  myRoleTitle?: string;
+  myPublicBio?: string;
+  myPrivateBriefing?: string | null;
+  onDismissBriefing?: () => void;
+  specialAction?: DramaSpecialAction | null;
+  specialActionBusy?: boolean;
+  onUseSpecialAction?: () => Promise<void>;
   onSendMessage: (text: string) => Promise<void>;
   onOpenMyClues: () => void;
 }
@@ -28,6 +49,13 @@ export function DramaChatView({
   currentPlayerId,
   unlockedCountForMe,
   sending,
+  myRoleTitle,
+  myPublicBio,
+  myPrivateBriefing,
+  onDismissBriefing,
+  specialAction,
+  specialActionBusy = false,
+  onUseSpecialAction,
   onSendMessage,
   onOpenMyClues,
 }: DramaChatViewProps) {
@@ -75,6 +103,43 @@ export function DramaChatView({
         </button>
       )}
 
+      {/* Card compatta di ingresso con ruolo e briefing privato ("Solo per te") */}
+      {myPrivateBriefing && (
+        <div className="shrink-0 bg-[#17212B] border-b border-[#2AABEE]/30 px-3 py-2.5">
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className="text-[11px] font-semibold text-[#F5F5F5]">
+                  {myRoleTitle ?? "Il tuo ruolo"}
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#2AABEE]/15 px-2 py-0.5 text-[10px] font-semibold text-[#2AABEE]">
+                  <EyeOff className="size-2.5" />
+                  Solo per te
+                </span>
+              </div>
+              {myPublicBio && (
+                <p className="mt-1 text-[11px] text-[#7F91A4] line-clamp-2 leading-snug">
+                  {myPublicBio}
+                </p>
+              )}
+              <p className="mt-1 text-[11px] text-[#F5F5F5]/95 leading-snug border-l-2 border-[#2AABEE]/60 pl-2">
+                {myPrivateBriefing}
+              </p>
+            </div>
+            {onDismissBriefing && (
+              <button
+                type="button"
+                onClick={onDismissBriefing}
+                aria-label="Chiudi scheda ruolo"
+                className="flex size-6 shrink-0 items-center justify-center rounded-full text-[#7F91A4] hover:bg-[#1E2C3A] hover:text-[#F5F5F5] transition-colors"
+              >
+                <X className="size-3.5" />
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Area Messaggi + Composer galleggiante condivisi stile Telegram */}
       <div className="chat-wallpaper flex flex-1 min-h-0 flex-col">
         <ChatThread>
@@ -92,6 +157,63 @@ export function DramaChatView({
                   <Sparkles className="inline size-3.5 mr-1 text-[#F5B041] -mt-0.5" />
                   {msg.text}
                 </ChatSystemBubble>
+              );
+            }
+
+            if (msg.type === "confrontation") {
+              return (
+                <div key={msg.id} className="flex justify-center my-2">
+                  <div className="w-full max-w-[95%] rounded-2xl border border-[#F5B041]/60 bg-[#2A2013]/95 p-3.5 shadow-sm">
+                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#F5B041]/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#F5B041]">
+                        <AlertTriangle className="size-3" />
+                        Svolta nel caso
+                      </span>
+                      <span className="text-[10px] text-[#B8A488] tabular-nums">
+                        {formatChatTime(msg.createdAt)}
+                      </span>
+                    </div>
+                    {msg.clueLabel && (
+                      <p className="text-xs font-semibold text-[#F5B041] mb-1">
+                        {msg.clueLabel}
+                      </p>
+                    )}
+                    <p className="text-sm text-[#FFF3E0] leading-relaxed">
+                      {msg.text}
+                    </p>
+                  </div>
+                </div>
+              );
+            }
+
+            if (msg.type === "external_event") {
+              return (
+                <div key={msg.id} className="flex justify-center my-1.5">
+                  <div className="w-full max-w-[92%] rounded-2xl border border-[#7E57C2]/50 bg-[#1B1930]/95 p-3">
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#7E57C2]/25 px-2 py-0.5 text-[10px] font-semibold text-[#D1C4E9]">
+                          <Radio className="size-3" />
+                          Esterno
+                        </span>
+                        <span className="truncate text-xs font-semibold text-[#EDE7F6]">
+                          {msg.senderName}
+                        </span>
+                        {msg.senderRole && (
+                          <span className="truncate text-[10px] text-[#9E97C2]">
+                            · {msg.senderRole}
+                          </span>
+                        )}
+                      </div>
+                      <span className="shrink-0 text-[10px] text-[#9E97C2] tabular-nums">
+                        {formatChatTime(msg.createdAt)}
+                      </span>
+                    </div>
+                    <p className="text-sm text-[#F3E5F5] leading-relaxed">
+                      {msg.text}
+                    </p>
+                  </div>
+                </div>
               );
             }
 
@@ -122,7 +244,9 @@ export function DramaChatView({
                           <FileText className="size-3" />
                         )}
                         {msg.clueLabel ??
-                          (isInitial ? "Archivio / Prova Iniziale" : "Prova condivisa")}
+                          (isInitial
+                            ? "Archivio / Prova Iniziale"
+                            : "Prova condivisa")}
                       </span>
                       <span className="text-[10px] text-[#7F91A4] tabular-nums">
                         {formatChatTime(msg.createdAt)}
@@ -155,6 +279,26 @@ export function DramaChatView({
           })}
           <div ref={bottomRef} />
         </ChatThread>
+
+        {/* Bottone Azione Speciale (ruoli opzionali, uso singolo) */}
+        {specialAction && onUseSpecialAction && (
+          <div className="shrink-0 px-3 pt-1 pb-0.5 flex justify-center">
+            <button
+              type="button"
+              disabled={specialActionBusy}
+              onClick={onUseSpecialAction}
+              title={specialAction.description}
+              className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-[#2AABEE]/15 border border-[#2AABEE]/50 px-3.5 py-1.5 text-xs font-semibold text-[#52B5F7] hover:bg-[#2AABEE]/25 transition-colors disabled:opacity-50"
+            >
+              <Zap className="size-3.5 shrink-0 text-[#F5B041]" />
+              <span className="truncate">
+                {specialActionBusy
+                  ? "Attivazione…"
+                  : `Usa azione: ${specialAction.label}`}
+              </span>
+            </button>
+          </div>
+        )}
 
         <ChatComposer
           value={draft}

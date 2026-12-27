@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   CheckCircle2,
   Clock,
+  EyeOff,
   FileText,
   Gavel,
   Lightbulb,
@@ -40,6 +41,7 @@ interface CaseRecapModalProps {
   drama: DramaState;
   messages: DramaMessageDoc[];
   currentPlayerId: string;
+  privateBriefing?: string | null;
   hostId?: string;
   isHost?: boolean;
   remainingMs?: number;
@@ -59,6 +61,7 @@ export function CaseRecapModal({
   drama,
   messages,
   currentPlayerId,
+  privateBriefing,
   hostId,
   isHost = false,
   remainingMs = 0,
@@ -82,12 +85,19 @@ export function CaseRecapModal({
   const allClues = Object.values(drama.clues);
   const revealedCount = allClues.filter((c) => c.status !== "LOCKED").length;
   const totalClues = allClues.length;
-  const myClues = allClues.filter((clue) => clue.ownerId === currentPlayerId);
+  const myClues = allClues.filter(
+    (clue) =>
+      clue.ownerId === currentPlayerId &&
+      !(clue.visibility === "public_confrontation" && clue.status === "LOCKED")
+  );
   const unlockedForMeCount = myClues.filter(
     (clue) => clue.status === "UNLOCKED"
   ).length;
   const collectedProofs = messages.filter(
-    (m) => m.type === "shared_clue" || m.type === "initial_clue"
+    (m) =>
+      m.type === "shared_clue" ||
+      m.type === "initial_clue" ||
+      m.type === "confrontation"
   );
   const lowTime = remainingMs > 0 && remainingMs < 60_000;
 
@@ -263,23 +273,36 @@ export function CaseRecapModal({
             )}
           </div>
 
-          {/* Card "Il tuo ruolo" compatta */}
+          {/* Card "Il tuo ruolo" compatta con briefing privato "Solo per te" */}
           {myRole && (
-            <div className="mb-4 flex items-center gap-3 rounded-2xl bg-[#17212B] px-3.5 py-3">
-              <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#2AABEE]/15 text-[#2AABEE]">
-                <User className="size-4" />
+            <div className="mb-4 flex flex-col gap-2.5 rounded-2xl bg-[#17212B] px-3.5 py-3">
+              <div className="flex items-start gap-3">
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#2AABEE]/15 text-[#2AABEE]">
+                  <User className="size-4" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-semibold text-[#F5F5F5] truncate">
+                    {myRole.roleTitle}
+                  </p>
+                  <p className="text-[11px] text-[#7F91A4] leading-snug mt-0.5">
+                    {myRole.publicBio}
+                  </p>
+                </div>
+                <Badge className="shrink-0 bg-[#0E1621] text-[#2AABEE] border-[#242F3D] text-[10px]">
+                  Tu
+                </Badge>
               </div>
-              <div className="min-w-0 flex-1">
-                <p className="text-xs font-semibold text-[#F5F5F5] truncate">
-                  {myRole.roleTitle}
-                </p>
-                <p className="text-[11px] text-[#7F91A4] line-clamp-2 leading-snug mt-0.5">
-                  {myRole.publicBio}
-                </p>
-              </div>
-              <Badge className="shrink-0 bg-[#0E1621] text-[#2AABEE] border-[#242F3D] text-[10px]">
-                Tu
-              </Badge>
+              {privateBriefing && (
+                <div className="rounded-xl bg-[#0E1621] border border-[#2AABEE]/25 px-3 py-2">
+                  <p className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-[#2AABEE] mb-1">
+                    <EyeOff className="size-3" />
+                    Solo per te
+                  </p>
+                  <p className="text-[11px] text-[#F5F5F5]/90 leading-relaxed">
+                    {privateBriefing}
+                  </p>
+                </div>
+              )}
             </div>
           )}
 
@@ -444,7 +467,9 @@ export function CaseRecapModal({
                         </p>
                       )}
 
-                      {isLocked && onManualUnlockClue && (
+                      {isLocked &&
+                        onManualUnlockClue &&
+                        clue.visibility !== "public_confrontation" && (
                         <Button
                           type="button"
                           size="sm"
@@ -515,7 +540,9 @@ export function CaseRecapModal({
                         <span className="text-[10px] text-[#7F91A4]">
                           {isInitial
                             ? `Da: ${proof.senderName}`
-                            : `Condiviso da: ${proof.senderName}`}
+                            : proof.type === "confrontation"
+                              ? "Svolta nel caso"
+                              : `Condiviso da: ${proof.senderName}`}
                         </span>
                       </div>
                     );

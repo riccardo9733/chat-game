@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 import casesData from "@/data/cases.json";
-import type { DramaCase, DramaDifficulty } from "@/types/dramaChat";
+import type {
+  DramaCase,
+  DramaClueTriggerMode,
+  DramaClueVisibility,
+  DramaDifficulty,
+} from "@/types/dramaChat";
 
 const OPENROUTER_DECISIONS_URL = "https://openrouter.ai/api/v1/decisions";
 const MIN_MESSAGE_LENGTH = 10;
@@ -24,7 +29,12 @@ interface LockedClueCandidate {
   id: string;
   ownerId: string | null;
   ownerName?: string | null;
+  ownerSlot?: string | null;
   triggerHint?: string;
+  triggerMode?: DramaClueTriggerMode;
+  requiresClues?: string[];
+  visibility?: DramaClueVisibility;
+  tier?: number;
 }
 
 interface CheckClueRequest {
@@ -33,9 +43,11 @@ interface CheckClueRequest {
   caseId: string;
   caseTitle?: string;
   senderId: string;
+  senderSlot?: string | null;
   difficulty: DramaDifficulty;
   cast?: CastSummary[];
   recentMessages: RecentMessage[];
+  unlockedClueIds?: string[];
   lockedClues: LockedClueCandidate[];
 }
 
@@ -192,12 +204,39 @@ export async function POST(request: Request) {
         );
       }
 
+      const unlockedSet = new Set(
+        Array.isArray(body.unlockedClueIds) ? body.unlockedClueIds : []
+      );
+      const senderSlot = body.senderSlot ?? null;
       const lockedList = Array.isArray(body.lockedClues) ? body.lockedClues : [];
-      // Anti-Auto-Sblocco in easy mode
+
+      // Authoritative server-side filtering BEFORE calling OpenRouter:
+      // 1. Must still be locked
+      // 2. All requiresClues must already be unlocked
+      // 3. Enforce triggerMode ("peer_required" requires senderSlot !== ownerSlot / senderId !== ownerId)
+      const caseCluesById = new Map(
+        (selectedCase?.clues ?? []).map((c) => [c.id, c])
+      );
+
       const eligibleCandidates = lockedList.filter((item) => {
-        if (body.difficulty === "easy" && item.ownerId === body.senderId) {
+        if (unlockedSet.has(item.id)) return false;
+
+        const authClue = caseCluesById.get(item.id);
+        const requires = authClue?.requiresClues ?? item.requiresClues ?? [];
+        const allPrereqsMet = requires.every((reqId) => unlockedSet.has(reqId));
+        if (!allPrereqsMet) return false;
+
+        const triggerMode: DramaClueTriggerMode =
+          authClue?.triggerMode ?? item.triggerMode ?? "peer_required";
+        const ownerSlot = authClue?.ownerSlot ?? item.ownerSlot ?? null;
+        const isSameOwner =
+          (senderSlot && ownerSlot && senderSlot === ownerSlot) ||
+          (item.ownerId !== null && item.ownerId === body.senderId);
+
+        if (triggerMode === "peer_required" && isSameOwner) {
           return false;
         }
+
         return true;
       });
 
@@ -205,6 +244,7 @@ export async function POST(request: Request) {
         console.log("[drama/judge] skipped: no eligible locked clues", {
           difficulty: body.difficulty,
           lockedCount: lockedList.length,
+          unlockedCount: unlockedSet.size,
         });
         return NextResponse.json(
           { unlockClueId: null },
@@ -212,21 +252,38 @@ export async function POST(request: Request) {
         );
       }
 
-      // Prefer interpolated triggerHint sent by client; fall back to cases.json
+      // Build candidate details using authoritative metadata + interpolated triggerHint
       const candidateDetails = eligibleCandidates
         .map((candidate) => {
-          const fallback = selectedCase?.clues.find(
-            (c) => c.id === candidate.id
-          );
-          const triggerHint = candidate.triggerHint ?? fallback?.triggerHint;
+          const authClue = caseCluesById.get(candidate.id);
+          const triggerHint = candidate.triggerHint ?? authClue?.triggerHint;
           if (!triggerHint) return null;
+          const triggerMode: DramaClueTriggerMode =
+            authClue?.triggerMode ?? candidate.triggerMode ?? "peer_required";
+          const ownerSlot = authClue?.ownerSlot ?? candidate.ownerSlot ?? null;
+          const visibility: DramaClueVisibility =
+            authClue?.visibility ?? candidate.visibility ?? "private";
           return {
             id: candidate.id,
             ownerName: candidate.ownerName ?? null,
+            ownerSlot,
+            triggerMode,
+            visibility,
             triggerHint,
           };
         })
-        .filter((c): c is { id: string; ownerName: string | null; triggerHint: string } => c !== null);
+        .filter(
+          (
+            c
+          ): c is {
+            id: string;
+            ownerName: string | null;
+            ownerSlot: string | null;
+            triggerMode: DramaClueTriggerMode;
+            visibility: DramaClueVisibility;
+            triggerHint: string;
+          } => c !== null
+        );
 
       if (candidateDetails.length === 0) {
         return NextResponse.json(
@@ -240,22 +297,27 @@ export async function POST(request: Request) {
         is_targeted_hypothesis: {
           type: "noul",
           instructions:
-            "L'ultimo messaggio da valutare è una domanda, un'osservazione o un'ipotesi su un aspetto specifico del caso (es. movimenti, incontri, stato d'animo, soldi, oggetti, orari, luoghi, social, alibi) — anche se scritto in italiano colloquiale, con errori di battitura o senza nominare esplicitamente il destinatario o il soggetto — e NON un elenco generico di parole chiave (es. 'soldi, hotel, auto, chiavi?'), un saluto, una battuta o una frase totalmente vaga (es. 'che è successo?', 'avete indizi?').",
+            "L'ultimo messaggio da valutare è una domanda, un'osservazione, una proposta di verifica o un'ipotesi su un aspetto specifico del caso (es. movimenti, incontri, stato d'animo, soldi, oggetti, orari, luoghi, social, alibi, controlli tecnici) — anche se scritto in italiano colloquiale, con errori di battitura o senza nominare esplicitamente il destinatario o il soggetto — e NON un elenco generico di parole chiave (es. 'soldi, hotel, auto, chiavi?'), un saluto, una battuta o una frase totalmente vaga (es. 'che è successo?', 'avete indizi?').",
         },
       };
 
       for (const clue of candidateDetails) {
         const ownerSuffix = clue.ownerName
-          ? ` (Indizio posseduto da ${clue.ownerName})`
-          : "";
+          ? ` (Indizio posseduto da ${clue.ownerName}, slot: ${clue.ownerSlot ?? "?"}, triggerMode: ${clue.triggerMode})`
+          : ` (slot: ${clue.ownerSlot ?? "?"}, triggerMode: ${clue.triggerMode})`;
+        const modeNote =
+          clue.triggerMode === "any"
+            ? " L'indizio ha triggerMode='any': è valido anche se lo stesso proprietario propone di controllare o verifica da solo."
+            : ` L'indizio ha triggerMode='peer_required': deve essere un altro giocatore (senderSlot '${senderSlot ?? "?"}' != ownerSlot '${clue.ownerSlot ?? "?"}') a fare la domanda o mettere pressione.`;
         questions[`clue_${clue.id}`] = {
           type: "noul",
-          instructions: `Considerando il contesto della chat, il cast e soprattutto l'ultimo messaggio, l'utente sta chiedendo o facendo un'ipotesi sullo stesso tema di questa condizione di sblocco?${ownerSuffix} Condizione: ${clue.triggerHint} Nota: sii flessibile con sinonimi, italiano colloquiale, errori di battitura, tempi verbali diversi e nomi sottintesi (es. se il destinatario o la persona indagata sono impliciti dal contesto della chat, considerali validi).`,
+          instructions: `Considerando il contesto della chat, il cast, il senderSlot '${senderSlot ?? "?"}' e soprattutto l'ultimo messaggio, l'utente sta chiedendo, proponendo una verifica o facendo un'ipotesi sullo stesso tema di questa condizione di sblocco?${ownerSuffix}${modeNote} Condizione: ${clue.triggerHint} Nota: sii flessibile con sinonimi, italiano colloquiale, errori di battitura, tempi verbali diversi e nomi sottintesi (es. se il destinatario o la persona indagata sono impliciti dal contesto della chat, considerali validi).`,
         };
       }
 
       const statePayload: Record<string, unknown> = {
         caso: caseTitle,
+        senderSlotUltimoMessaggio: senderSlot,
         ultimiMessaggi: recent,
         ultimoMessaggioDaValutare: lastMsg,
       };
@@ -279,7 +341,7 @@ export async function POST(request: Request) {
         );
       }
 
-      let bestClueId: string | null = null;
+      let bestClue: (typeof candidateDetails)[number] | null = null;
       let bestProb = 0;
 
       for (const clue of candidateDetails) {
@@ -289,19 +351,22 @@ export async function POST(request: Request) {
             : 0;
         if (prob > bestProb) {
           bestProb = prob;
-          bestClueId = clue.id;
+          bestClue = clue;
         }
       }
 
       console.log("[drama/judge] decision result", {
         targetedProb,
-        bestClueId,
+        bestClueId: bestClue?.id ?? null,
         bestProb,
       });
 
-      if (bestClueId && bestProb >= CLUE_UNLOCK_THRESHOLD) {
+      if (bestClue && bestProb >= CLUE_UNLOCK_THRESHOLD) {
         return NextResponse.json(
-          { unlockClueId: bestClueId },
+          {
+            unlockClueId: bestClue.id,
+            visibility: bestClue.visibility,
+          },
           { headers: { "x-drama-judge-reason": "unlocked" } }
         );
       }
@@ -326,7 +391,6 @@ export async function POST(request: Request) {
   if (body.action === "check_solution") {
     const selectedCase = findCase(body.caseId);
     const caseTitle = body.caseTitle ?? selectedCase?.title ?? "Caso";
-    // Prefer interpolated checklist sent by client; fall back to cases.json
     const checklist =
       Array.isArray(body.checklist) && body.checklist.length > 0
         ? body.checklist

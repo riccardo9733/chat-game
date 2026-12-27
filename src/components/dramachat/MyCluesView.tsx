@@ -3,6 +3,7 @@
 import { useState } from "react";
 import {
   CheckCircle2,
+  EyeOff,
   FileText,
   Lock,
   Pin,
@@ -22,6 +23,7 @@ interface MyCluesViewProps {
   drama: DramaState;
   messages: DramaMessageDoc[];
   currentPlayerId: string;
+  privateBriefing?: string | null;
   onShareClue: (clueId: string) => Promise<void>;
 }
 
@@ -29,16 +31,21 @@ export function MyCluesView({
   drama,
   messages,
   currentPlayerId,
+  privateBriefing,
   onShareClue,
 }: MyCluesViewProps) {
   const [sharingId, setSharingId] = useState<string | null>(null);
 
   const myRole = drama.cast.find((c) => c.playerId === currentPlayerId);
   const myClues = Object.values(drama.clues).filter(
-    (clue) => clue.ownerId === currentPlayerId
+    (clue) =>
+      clue.ownerId === currentPlayerId &&
+      !(clue.visibility === "public_confrontation" && clue.status === "LOCKED")
   );
 
-  const collectedProofs = messages.filter((m) => m.type === "shared_clue");
+  const collectedProofs = messages.filter(
+    (m) => m.type === "shared_clue" || m.type === "confrontation"
+  );
 
   const handleShare = async (clueId: string) => {
     setSharingId(clueId);
@@ -71,6 +78,17 @@ export function MyCluesView({
                 <p className="text-xs text-[#7F91A4] leading-relaxed mt-0.5">
                   {myRole.publicBio}
                 </p>
+                {privateBriefing && (
+                  <div className="mt-2 rounded-xl bg-[#0E1621] border border-[#2AABEE]/25 px-3 py-2">
+                    <p className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-[#2AABEE] mb-0.5">
+                      <EyeOff className="size-3" />
+                      Solo per te
+                    </p>
+                    <p className="text-xs text-[#F5F5F5]/90 leading-relaxed">
+                      {privateBriefing}
+                    </p>
+                  </div>
+                )}
               </div>
             </CardContent>
           </Card>
