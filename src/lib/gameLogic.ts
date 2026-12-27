@@ -7,11 +7,85 @@ import {
   doc,
   getDoc,
   getDocs,
+  limit,
+  query,
   runTransaction,
   serverTimestamp,
   updateDoc,
+  where,
   writeBatch,
+  type DocumentReference,
 } from "firebase/firestore";
+
+const ROOM_MAX_AGE_MS = 24 * 60 * 60 * 1000; // 24 ore
+const CLEANUP_MAX_ROOMS = 5;
+const BATCH_CHUNK_SIZE = 450;
+
+async function deleteRefsInChunks(refs: DocumentReference[]): Promise<void> {
+  for (let i = 0; i < refs.length; i += BATCH_CHUNK_SIZE) {
+    const chunk = refs.slice(i, i + BATCH_CHUNK_SIZE);
+    const batch = writeBatch(db);
+    for (const ref of chunk) {
+      batch.delete(ref);
+    }
+    await batch.commit();
+  }
+}
+
+/**
+ * Elimina completamente una stanza e tutte le sue sottocollezioni
+ * (players, teams, messages).
+ */
+export async function deleteRoomCompletely(roomCode: string): Promise<void> {
+  const roomRef = doc(db, "rooms", roomCode);
+  const [playersSnap, teamsSnap, messagesSnap] = await Promise.all([
+    getDocs(collection(db, "rooms", roomCode, "players")),
+    getDocs(collection(db, "rooms", roomCode, "teams")),
+    getDocs(collection(db, "rooms", roomCode, "messages")),
+  ]);
+
+  const refs: DocumentReference[] = [
+    ...playersSnap.docs.map((d) => d.ref),
+    ...teamsSnap.docs.map((d) => d.ref),
+    ...messagesSnap.docs.map((d) => d.ref),
+    roomRef,
+  ];
+
+  await deleteRefsInChunks(refs);
+}
+
+/**
+ * Pulisce al massimo `maxRooms` stanze create da più di `maxAgeMs` ms
+ * (saltando quelle che hanno avuto attività recente tramite `lastActivityAt`).
+ * Funziona sul piano gratuito Spark senza TTL né Cloud Functions.
+ */
+export async function cleanupExpiredRooms(
+  maxAgeMs: number = ROOM_MAX_AGE_MS,
+  maxRooms: number = CLEANUP_MAX_ROOMS
+): Promise<number> {
+  const cutoffMs = Date.now() - maxAgeMs;
+  const cutoffTs = Timestamp.fromMillis(cutoffMs);
+
+  const expiredQuery = query(
+    collection(db, "rooms"),
+    where("createdAt", "<", cutoffTs),
+    limit(maxRooms)
+  );
+  const snap = await getDocs(expiredQuery);
+  if (snap.empty) return 0;
+
+  let deletedCount = 0;
+  for (const roomDoc of snap.docs) {
+    const data = roomDoc.data() as Partial<RoomDoc>;
+    if (data.lastActivityAt && data.lastActivityAt.toMillis() > cutoffMs) {
+      continue;
+    }
+    await deleteRoomCompletely(roomDoc.id);
+    deletedCount += 1;
+  }
+
+  return deletedCount;
+}
 import wordsData from "@/data/words.json";
 import { db } from "@/lib/firebase";
 import type {
@@ -115,6 +189,7 @@ export async function createRoom(hostId: string, nickname: string): Promise<stri
     lastErrorCount: null,
     wordSetUsed: [],
     createdAt: serverTimestamp(),
+    lastActivityAt: serverTimestamp(),
   });
 
   batch.set(playerRef, {
@@ -132,6 +207,10 @@ export async function createRoom(hostId: string, nickname: string): Promise<stri
   });
 
   await batch.commit();
+  // Pulizia opportunistica in background: non blocca la creazione della stanza
+  void cleanupExpiredRooms().catch((err) => {
+    console.warn("Pulizia automatica stanze scadute non riuscita:", err);
+  });
   return code;
 }
 
@@ -179,6 +258,7 @@ export async function joinRoom(
     clueUpdatedAt: null,
     joinedAt: serverTimestamp(),
   });
+  batch.update(roomRef, { lastActivityAt: serverTimestamp() });
   await batch.commit();
 }
 
@@ -188,7 +268,10 @@ export async function updateRoomConfig(
     Pick<RoomDoc, "difficulty" | "teamCount" | "timerSeconds" | "mode" | "impostorCount">
   >
 ): Promise<void> {
-  await updateDoc(doc(db, "rooms", roomCode), updates);
+  await updateDoc(doc(db, "rooms", roomCode), {
+    ...updates,
+    lastActivityAt: serverTimestamp(),
+  });
 }
 
 export async function updatePlayerClue(
@@ -304,6 +387,7 @@ export async function startGame(roomCode: string): Promise<void> {
     endsAt,
     lastErrorCount: null,
     wordSetUsed: selectedWords,
+    lastActivityAt: serverTimestamp(),
   });
 
   await batch.commit();
@@ -717,6 +801,7 @@ export async function resetRoomToLobby(roomCode: string): Promise<void> {
     endsAt: null,
     lastErrorCount: null,
     wordSetUsed: [],
+    lastActivityAt: serverTimestamp(),
   });
 
   await batch.commit();
@@ -733,6 +818,14 @@ export async function leaveRoom(
     getDocs(collection(db, "rooms", roomCode, "players")),
     getDocs(collection(db, "rooms", roomCode, "teams")),
   ]);
+
+  const remainingPlayers = playersSnap.docs.filter((d) => d.id !== playerId);
+
+  // Se era l'ultimo giocatore nella stanza, elimina subito stanza e sottocollezioni
+  if (remainingPlayers.length === 0) {
+    await deleteRoomCompletely(roomCode);
+    return;
+  }
 
   const batch = writeBatch(db);
   batch.delete(playerRef);
@@ -756,9 +849,12 @@ export async function leaveRoom(
   if (roomSnap.exists()) {
     const room = roomSnap.data() as RoomDoc;
     if (room.hostId === playerId) {
-      const nextHost = playersSnap.docs.find((d) => d.id !== playerId);
+      const nextHost = remainingPlayers[0];
       if (nextHost) {
-        batch.update(roomRef, { hostId: nextHost.id });
+        batch.update(roomRef, {
+          hostId: nextHost.id,
+          lastActivityAt: serverTimestamp(),
+        });
         batch.update(nextHost.ref, { isHost: true });
       }
     }

@@ -28,6 +28,7 @@ export interface RoomDoc {
   lastErrorCount: number | null;
   wordSetUsed: string[];
   createdAt: Timestamp;
+  lastActivityAt?: Timestamp;
 }
 
 export interface PlayerDoc {
