@@ -24,58 +24,50 @@
     "initialMessages": [
       {
         "senderSlot": "P1",
-        "offsetMinutes": 8,
-        "text": {
-          "easy": "@{{P2}} dimmi che sei sveglio",
-          "hard": "@{{P2}} dimmi che è uno scherzo"
-        }
-      },
-      {
-        "senderSlot": "P1",
-        "offsetMinutes": 8,
-        "text": {
-          "easy": "Non c'è più la busta dell'affitto. 1.200€ spariti dal mobile in ingresso. Marco ha mandato un messaggio alle 6:45 dicendo che ci ridà tutto il mese prossimo e poi ha staccato il telefono",
-          "hard": "In ingresso manca la busta dell'affitto e Marco non risponde. Ha scritto due righe assurde stamattina presto poi è sparito"
-        }
-      },
-      {
-        "senderSlot": "P2",
         "offsetMinutes": 7,
         "text": {
-          "easy": "Ma cosa dici?? Ieri sera fino a tardi ci ho parlato, era carico a mille mica nei guai coi soldi… cioè strano sì, ma per altro. A che ora è tornato stanotte?",
-          "hard": "Aspetta che?? L'ho sentito ieri sera ed era un po' su di giri, non sembrava uno con l'acqua alla gola. È rientrato stanotte?"
+          "easy": "@{{P2}} sei sveglio??",
+          "hard": "@{{P2}} dimmi che sei sveglio"
         }
       },
       {
         "senderSlot": "P1",
-        "offsetMinutes": 5,
+        "offsetMinutes": 7,
         "text": {
-          "easy": "Boh, verso le due e mezza mi ha svegliato un casino giù dal cortile o dal garage, non so bene… ero cotto e non son sceso. Stamattina non c'era già più. Ma con chi è uscito ieri?",
-          "hard": "Boh, stanotte mi pare di aver sentito casino di sotto ma ero mezzo addormentato. Com'era ieri quando l'hai lasciato?"
+          "easy": "Manca la busta dell'affitto. I 1.200€ non ci sono più. Marco ha scritto alle 6:45 che li ha presi lui e di non cercarlo, poi ha staccato tutto",
+          "hard": "Non c'è più la busta dell'affitto e Marco ha staccato il telefono dopo quel messaggio assurdo di stamattina"
         }
       },
       {
         "senderSlot": "P2",
-        "offsetMinutes": 4,
+        "offsetMinutes": 6,
         "text": {
-          "easy": "Usciva con una ragazza, voleva fare il figo a tutti i costi… non capisco cosa c'entrino 1.200€ in contanti all'alba però",
-          "hard": "Era gasatissimo per la serata, voleva fare bella figura… boh mi sembra fuori di testa che sparisca per i soldi così. Manca altro in casa?"
+          "easy": "Che?? Aspetta, stai scherzando?",
+          "hard": "Ma che stai dicendo??"
+        }
+      },
+      {
+        "senderSlot": "P2",
+        "offsetMinutes": 5,
+        "text": {
+          "easy": "Cioè non è da lui una roba così, proprio zero. Io l'ho anche sentito ieri e boh, non mi sembrava uno nei casini coi soldi",
+          "hard": "Impossibile dai, lo conosco da una vita. Non sparisce così a caso"
         }
       },
       {
         "senderSlot": "P1",
-        "offsetMinutes": 2,
+        "offsetMinutes": 3,
         "text": {
-          "easy": "In cucina ha lasciato tutto sul tavolo, pure le chiavi e la busta paga. Non ho ancora avuto il coraggio di scendere in garage, se ha toccato qualcosa di Ferri siamo fottuti",
-          "hard": "In casa è tutto al suo posto a parte la sua roba in cucina. Di sotto non sono ancora andato a guardare"
+          "easy": "Eh lo so ma i soldi non ci sono. E tra poco passa pure Ferri, che gli dico?? Io mi son svegliato ora e non ci capisco niente",
+          "hard": "E invece è sparito davvero. Se passa Ferri siamo nei guai, non so neanche che dirgli"
         }
       },
       {
         "senderSlot": "P2",
         "offsetMinutes": 1,
         "text": {
-          "easy": "Ok calma. Provo a sentire un po' di amici nostri se l'hanno visto o se ha scritto a qualcuno… intanto controllo pure se mi ha lasciato la posizione o qualche app attiva da qualche parte",
-          "hard": "Sento un paio di amici nostri se ne sanno qualcosa. Intanto se ti viene in mente altro dimmelo"
+          "easy": "Ok fermo un attimo, non agitarti. Provo a chiamarlo di nuovo o a scrivere a qualcuno del giro… dimmi te se hai capito qualcosa in più intanto",
+          "hard": "Aspetta, provo a richiamarlo. Tu resta lì e dimmi se risponde da qualche parte"
         }
       }
     ],
@@ -185,90 +177,74 @@
     "initialMessages": [
       {
         "senderSlot": "P3",
-        "offsetMinutes": 10,
+        "offsetMinutes": 9,
         "text": {
-          "easy": "Ragazzi casino grosso. Chiara mi ha appena chiamata in lacrime",
-          "hard": "Ragazzi fermate tutto, c'è un casino con lo sposo"
+          "easy": "Raga fermate tutto, problema grosso",
+          "hard": "Ragazzi c'è un casino serio"
         }
       },
       {
         "senderSlot": "P3",
-        "offsetMinutes": 10,
+        "offsetMinutes": 9,
         "text": {
-          "easy": "Lorenzo ha lasciato il gruppo alle 7:41, la reception lo ha visto correre al parcheggio verso le sette e mezza e non risponde a nessuno. Tra due ore dovrebbero sposarsi eh",
-          "hard": "Lorenzo ha abbandonato il gruppo stamattina presto e non risponde a nessuno. Chiara è nel panico totale"
+          "easy": "Chiara mi ha appena chiamata in lacrime. Lorenzo ha lasciato il gruppo stamattina, ha preso la macchina ed è sparito. Non risponde a nessuno e tra due ore c'è la cerimonia",
+          "hard": "Lorenzo ha abbandonato il gruppo ed è sparito con la macchina. Nessuno riesce a trovarlo e Chiara è nel panico"
         }
       },
       {
         "senderSlot": "P1",
-        "offsetMinutes": 9,
+        "offsetMinutes": 8,
         "text": {
-          "easy": "Aspetta ma com'è possibile?? Ieri a cena fino a mezzanotte stava benissimo, abbiamo riso tutto il tempo. Aspetta che controllo il telefono se mi ha scritto qualcosa",
-          "hard": "Ma non ci credo, ieri sera a cena rideva con tutti. Qualcuno l'ha sentito dopo mezzanotte?"
+          "easy": "Ma non è possibile dai. Fino a mezzanotte eravamo a cena insieme e rideva, era tranquillissimo",
+          "hard": "Aspetta cosa?? Ieri sera stava benissimo, non ci credo"
         }
       },
       {
         "senderSlot": "P2",
-        "offsetMinutes": 8,
+        "offsetMinutes": 7,
         "text": {
-          "easy": "Chiara giura che non hanno litigato, è proprio distrutta. Non capisce cosa possa essergli preso tutto d'un tratto… era pure tutto pronto per il viaggio di nozze",
-          "hard": "Sono con Chiara adesso, non ha idea di cosa sia successo. Ieri tra loro era tutto tranquillissimo"
+          "easy": "Sono qui con Chiara, è distrutta. Mi giura che non hanno litigato e non ha idea di che gli sia preso",
+          "hard": "Sono con Chiara adesso. Non sa proprio cosa pensare, ieri tra loro era tutto a posto"
         }
       },
       {
         "senderSlot": "P4",
-        "offsetMinutes": 6,
+        "offsetMinutes": 5,
         "text": {
-          "easy": "Non voglio mettere zizzania ma stamattina passando davanti alla camera di Sofia (sua cugina) l'ho vista con una faccia stranissima… @{{P3}} lo staff ha visto Lorenzo dopo cena?",
-          "hard": "Oh, anche nel mio corridoio stamattina c'era un'aria pesante eh. @{{P3}} lo staff ha visto qualcosa?"
+          "easy": "Scusate ma com'è che non lo ha fermato nessuno? Ma almeno si sa dov'è andato?",
+          "hard": "Ma nessuno l'ha visto uscire stamattina?"
         }
       },
       {
         "senderSlot": "P5",
-        "offsetMinutes": 5,
+        "offsetMinutes": 4,
         "text": {
-          "easy": "Io ero già giù in hall stamattina presto con la macchina fotografica. Ho visto uno passare di corsa verso le sette e mezza ma mica ci ho fatto caso lì per lì",
-          "hard": "Ero già in hall stamattina presto per gli scatti, un po' di via vai c'era ma non pensavo a una roba del genere"
+          "easy": "Oddio io sono già in hotel per gli scatti… dite che dobbiamo bloccare tutto o c'è speranza?",
+          "hard": "Sono già in hotel per lavorare, che sta succedendo di preciso?"
         }
       },
       {
         "senderSlot": "P6",
-        "offsetMinutes": 4,
+        "offsetMinutes": 3,
         "text": {
-          "easy": "Io son rimasto in cortile a smontare fino all'una passata… diciamo che non ero proprio da solo lì fuori",
-          "hard": "Io sono stato l'ultimo ad andare a dormire ieri notte in cortile e non era proprio calma la situazione"
+          "easy": "Mi son svegliato mo con sto messaggio, raga ma state scherzando?",
+          "hard": "Ho appena letto tutto, ditemi che è uno scherzo"
         }
       },
       {
         "senderSlot": "P3",
-        "offsetMinutes": 3,
+        "offsetMinutes": 2,
         "text": {
-          "easy": "Ho sentito il barista di stanotte e ho chiesto di farmi vedere le telecamere del parcheggio. Vediamo intanto se è ancora in zona o se ha proprio preso la macchina per andarsene",
-          "hard": "Sto sentendo lo staff e provo a recuperare qualcosa dai video. Scrivete qui se vi viene in mente qualcosa"
+          "easy": "No purtroppo zero scherzi. Intanto calmi tutti, cerchiamo di capire cosa cavolo è successo tra stanotte e stamattina prima che salti il matrimonio",
+          "hard": "Niente scherzi. Cerchiamo di capirci qualcosa velocemente prima che arrivi tutta la gente"
         }
       },
       {
         "senderSlot": "P1",
-        "offsetMinutes": 2,
-        "text": {
-          "easy": "Ma non è che dopo mezzanotte è successo qualcosa con qualcuno in hotel? Cioè non sparisci a caso il giorno del tuo matrimonio",
-          "hard": "Non lo so, mi sembra assurdo che manchi un pezzo così grosso. Ha discusso con qualcuno ieri?"
-        }
-      },
-      {
-        "senderSlot": "P2",
         "offsetMinutes": 1,
         "text": {
-          "easy": "Io provo a tenere calma Chiara, ma ditemi se devo chiederle qualcosa… non so più cosa pensare",
-          "hard": "Ditemi se devo provare a chiedere qualcosa a Chiara senza farla peggiorare. Sto provando a restare lucido"
-        }
-      },
-      {
-        "senderSlot": "P4",
-        "offsetMinutes": 1,
-        "text": {
-          "easy": "Prima di dare tutta la colpa a Lorenzo io capirei cosa è girato stanotte tra i parenti… poi fate voi",
-          "hard": "Boh io ho una brutta sensazione, meglio capire bene prima di giudicare Lorenzo"
+          "easy": "Non ho parole davvero. Se qualcuno ha idea di qualcosa parli subito",
+          "hard": "Boh, non ha nessun senso sta cosa. Dite tutto quello che sapete"
         }
       }
     ],
@@ -394,82 +370,66 @@
     "initialMessages": [
       {
         "senderSlot": "P2",
-        "offsetMinutes": 10,
-        "text": {
-          "easy": "Ho appena girato tutte le camere, Ettore non c'è. Il suo piumone rosso è ancora appeso all'ingresso… col cavolo che esce a -12 gradi senza giacca",
-          "hard": "Non si trova da nessuna parte. La sua giacca è ancora all'ingresso, non torna"
-        }
-      },
-      {
-        "senderSlot": "P1",
-        "offsetMinutes": 9,
-        "text": {
-          "easy": "La porta sul retro era spalancata. Son uscito un attimo con la torcia a guardare la neve, boh c'è una roba strana",
-          "hard": "La porta sul retro era aperta, sono uscito un secondo ma fuori c'è un muro di neve"
-        }
-      },
-      {
-        "senderSlot": "P4",
         "offsetMinutes": 8,
         "text": {
-          "easy": "Raga io son sceso al quadro elettrico appena è saltata la luce. Non sono mica convinto sia stata la bufera…",
-          "hard": "Comunque quel blackout alle 22:00 è durato un po' troppo preciso, dieci minuti secchi"
-        }
-      },
-      {
-        "senderSlot": "P3",
-        "offsetMinutes": 6,
-        "text": {
-          "easy": "Oh calma però, non partiamo subito col film thriller. Magari è uscito un secondo per il generatore o che ne so",
-          "hard": "Dai non fasciamoci la testa, sarà andato a controllare qualcosa fuori. Non agitiamoci"
-        }
-      },
-      {
-        "senderSlot": "P5",
-        "offsetMinutes": 5,
-        "text": {
-          "easy": "Io stavo sistemando in cucina poco prima del buio… non son proprio sicuro che Ettore fosse salito su",
-          "hard": "Ero in cucina quando è saltata la corrente, al buio non si vedeva niente"
-        }
-      },
-      {
-        "senderSlot": "P6",
-        "offsetMinutes": 4,
-        "text": {
-          "easy": "Poi il telefono ce l'ha qui sul bancone del bar da ore eh, non l'ha nemmeno preso",
-          "hard": "Qui al bar è tutto fermo, ha lasciato un po' di roba sul bancone"
+          "easy": "Ettore non si trova. Ho girato tutto il rifugio, zero",
+          "hard": "Raga ma dov'è Ettore? Non c'è da nessuna parte"
         }
       },
       {
         "senderSlot": "P2",
-        "offsetMinutes": 3,
+        "offsetMinutes": 8,
         "text": {
-          "easy": "Senti @{{P4}} spiegati meglio. E intanto dov'eravamo tutti quando è saltata la luce? Qualcuno mancava in sala o sbaglio",
-          "hard": "Ok mettiamo ordine: chi era dove quando è andata via la corrente?"
-        }
-      },
-      {
-        "senderSlot": "P3",
-        "offsetMinutes": 2,
-        "text": {
-          "easy": "Io sono tornato su poco dopo che è tornata la luce, stavo solo finendo due robe con i conti. Ma scusate non abbiamo guardato in cantina?",
-          "hard": "Io prima stavo solo sistemando i conti del weekend, poi ci siamo trovati tutti qua. In cantina c'è andato qualcuno?"
+          "easy": "E il suo piumone rosso è ancora appeso lì all'ingresso. Col cavolo che esce a -12 così",
+          "hard": "La sua giacca è ancora all'attaccapanni, non torna sta roba"
         }
       },
       {
         "senderSlot": "P1",
-        "offsetMinutes": 1,
+        "offsetMinutes": 7,
         "text": {
-          "easy": "Secondo me nel bosco non c'è andato proprio nessuno. Le impronte fuori arrivano fino al capanno e poi basta",
-          "hard": "Boh, sta storia del bosco non mi convince proprio"
+          "easy": "Poi la porta sul retro era aperta eh. Fuori c'è una bufera assurda, non si vede a un metro",
+          "hard": "Ho trovato la porta sul retro spalancata. Fuori è un delirio"
         }
       },
       {
         "senderSlot": "P4",
+        "offsetMinutes": 5,
+        "text": {
+          "easy": "Tutto dopo che è saltata la corrente… dieci minuti di buio totale e sparisce",
+          "hard": "Proprio in quei dieci minuti di buio doveva succedere"
+        }
+      },
+      {
+        "senderSlot": "P3",
+        "offsetMinutes": 4,
+        "text": {
+          "easy": "Oh calma un attimo però, sarà qui intorno o magari è uscito un secondo per controllare qualcosa… non andiamo subito nel panico",
+          "hard": "Dai non fasciamoci la testa subito, magari è solo da qualche parte qui vicino"
+        }
+      },
+      {
+        "senderSlot": "P5",
+        "offsetMinutes": 3,
+        "text": {
+          "easy": "Ragazzi ma senza segnale non possiamo nemmeno chiamare nessuno. Qualcuno l'ha visto poco prima che andasse via la luce?",
+          "hard": "Qui zero campo tra l'altro. Chi l'ha visto per ultimo?"
+        }
+      },
+      {
+        "senderSlot": "P6",
+        "offsetMinutes": 2,
+        "text": {
+          "easy": "Boh io lo davo per scontato che fosse in giro per il rifugio, che cavolo",
+          "hard": "Non so proprio che pensare, stamattina era normalissimo"
+        }
+      },
+      {
+        "senderSlot": "P2",
         "offsetMinutes": 1,
         "text": {
-          "easy": "Comunque… ma qualcuno aveva discusso con Ettore oggi? Chiedo eh",
-          "hard": "Speriamo solo non sia successo davvero qualcosa di brutto qua dentro"
+          "easy": "No raga qui c'è qualcosa che non quadra. Parliamoci chiaro, dov'eravamo tutti quando è andata via la luce?",
+          "hard": "Smettiamola di indovinare, ricostruiamo quei dieci minuti"
         }
       }
     ],
@@ -611,106 +571,98 @@
     "initialMessages": [
       {
         "senderSlot": "P2",
-        "offsetMinutes": 14,
+        "offsetMinutes": 11,
         "text": {
           "easy": "Appena chiusa la call col CEO. È nero",
-          "hard": "Giornata di merda ragazzi. Il CEO è fuori di testa"
+          "hard": "Giornata assurda. Il CEO è fuori di testa"
         }
       },
       {
         "senderSlot": "P2",
-        "offsetMinutes": 14,
+        "offsetMinutes": 11,
         "text": {
-          "easy": "Il PDF di Nova è finito sui giornali. Dai log risulta scaricato ieri tra le 22:30 e le 23:00 dalla sala riunioni con l'account di @{{P1}}",
-          "hard": "Il file di Nova è uscito ieri sera tardi dalla sala riunioni. Dai log risulta l'account di @{{P1}}"
+          "easy": "Il PDF di Nova è finito sui giornali. Risulta scaricato ieri tra le 22:30 e le 23:00 dalla sala riunioni con l'account di @{{P1}}",
+          "hard": "Il file di Nova è sui giornali. Dai log risulta scaricato ieri sera tardi con l'account di @{{P1}}"
         }
       },
       {
         "senderSlot": "P1",
-        "offsetMinutes": 13,
-        "text": {
-          "easy": "Ma cosa dici?? Non sono stato io, ero alla festa con tutti e non ho dato la password a nessuno. Controlla come cavolo hanno fatto ad accedere",
-          "hard": "State scherzando spero. Non sono nemmeno entrato in sala riunioni ieri sera"
-        }
-      },
-      {
-        "senderSlot": "P8",
-        "offsetMinutes": 12,
-        "text": {
-          "easy": "Io ho appena aperto il log del badge della porta. C'è un'entrata proprio in quell'orario",
-          "hard": "Ho anch'io i log delle porte di quel piano se serve guardare gli orari"
-        }
-      },
-      {
-        "senderSlot": "P4",
-        "offsetMinutes": 11,
-        "text": {
-          "easy": "Ho un sacco di foto della festa tra le dieci e mezza e le undici, se serve controllo chi c'era in sala",
-          "hard": "Al massimo vi posso dare una mano con le foto della serata per capire chi c'era"
-        }
-      },
-      {
-        "senderSlot": "P7",
         "offsetMinutes": 10,
         "text": {
-          "easy": "Ah ma @{{P1}} ieri al buffet quando hai fatto quel casino col bicchiere di spumante… io ero proprio lì dietro",
-          "hard": "Dal buffet si vedeva un bel casino ieri sera comunque"
+          "easy": "Ma stai scherzando?? Non sono stato io, non ho neanche messo piede in sala riunioni ieri sera",
+          "hard": "Cosa?! Non ho toccato nessun PC ieri sera, dai"
         }
       },
       {
         "senderSlot": "P3",
         "offsetMinutes": 9,
         "text": {
-          "easy": "Oh calma un attimo prima di puntare il dito. Alla festa c'era un sacco di gente, non può essere entrato qualcuno da fuori?",
-          "hard": "Dai non iniziamo la caccia alle streghe. E se fosse uno esterno o un casino tecnico?"
-        }
-      },
-      {
-        "senderSlot": "P9",
-        "offsetMinutes": 8,
-        "text": {
-          "easy": "Io ero all'ingresso tutto il tempo e ho il registro… non mi pare proprio sia passata gente strana",
-          "hard": "Ero alla porta tutta sera, sugli ingressi posso confermare io"
+          "easy": "Oh calma un attimo, non partiamo subito ad accusare gente. C'era un sacco di casino alla festa",
+          "hard": "Calma tutti, prima di puntare il dito cerchiamo di capire"
         }
       },
       {
         "senderSlot": "P5",
+        "offsetMinutes": 8,
+        "text": {
+          "easy": "Il problema è che il CEO vuole un nome entro oggi, se no salta la testa a mezzo team",
+          "hard": "Intanto il CEO è incazzato nero e minaccia licenziamenti"
+        }
+      },
+      {
+        "senderSlot": "P4",
         "offsetMinutes": 7,
         "text": {
-          "easy": "Non per fare la cattiva ma ultimi giorni c'era un'aria tesissima in ufficio… aumenti negati, gente incazzata, colloqui in giro",
-          "hard": "Senza fare nomi, in ufficio ultimamente l'aria era abbastanza tesa"
+          "easy": "Ma come diamine è possibile che esca un file segreto proprio la sera della festa?",
+          "hard": "Bella tempistica di merda comunque"
+        }
+      },
+      {
+        "senderSlot": "P8",
+        "offsetMinutes": 6,
+        "text": {
+          "easy": "Qualcuno si ricorda cosa stava succedendo verso quell'ora? Io con la musica e tutto ho perso un po' il conto",
+          "hard": "Io verso le undici non ci capivo più niente dal casino"
         }
       },
       {
         "senderSlot": "P6",
-        "offsetMinutes": 6,
+        "offsetMinutes": 5,
         "text": {
-          "easy": "Sì beh e io stamattina al secondo piano vicino alla stampante ho trovato un foglio che non doveva stare proprio lì…",
-          "hard": "Io sono arrivato presto in amministrazione stamattina e ho trovato una robina strana"
+          "easy": "Io ci sono arrivato stamattina e ancora non ci credo. Siamo nella merda fino al collo",
+          "hard": "Che risveglio di merda ragazzi"
+        }
+      },
+      {
+        "senderSlot": "P7",
+        "offsetMinutes": 4,
+        "text": {
+          "easy": "Beh se serve qualcosa da chi era in sala ditemelo, io sono rimasto lì tutta la sera",
+          "hard": "Ditemi voi se posso essere utile in qualche modo"
+        }
+      },
+      {
+        "senderSlot": "P9",
+        "offsetMinutes": 3,
+        "text": {
+          "easy": "Stesso discorso per me",
+          "hard": "Pure io"
         }
       },
       {
         "senderSlot": "P10",
-        "offsetMinutes": 5,
+        "offsetMinutes": 2,
         "text": {
-          "easy": "Io son uscito a fumare in terrazza verso le undici meno dieci, c'era già qualcun altro lì fuori agitatissimo al telefono",
-          "hard": "Sono uscito un paio di volte in terrazza ieri sera ma non ho fatto troppo caso a chi c'era"
+          "easy": "Scusate ma io ci ho appena iniziato a lavorare qua, mi devo preoccupare?",
+          "hard": "Dite che rischio il posto pure io? Fantastico"
         }
       },
       {
         "senderSlot": "P1",
-        "offsetMinutes": 3,
+        "offsetMinutes": 1,
         "text": {
-          "easy": "Oddio aspettate… ma allora qualcuno mi ha preso il badge quando mi sono sporcato al buffet?! Mica me lo porto dietro a lavarmi",
-          "hard": "In quella confusione può essere successo di tutto, anche perdere di vista le cose per dieci minuti"
-        }
-      },
-      {
-        "senderSlot": "P2",
-        "offsetMinutes": 2,
-        "text": {
-          "easy": "Ok allora iniziamo a incrociare gli orari che se no il CEO ci ammazza tutti entro mezzogiorno",
-          "hard": "Cerchiamo di venirne a capo velocemente prima che il CEO inizi a fare nomi a caso"
+          "easy": "Io voglio solo sapere chi cavolo ha usato il mio account. Non ci sto a fare il capro espiatorio",
+          "hard": "Non mi faccio incastrare così, chiariamo subito sta storia"
         }
       }
     ],
@@ -802,5 +754,206 @@
       "Lo ha fatto per ottenere l'assunzione e il bonus di 15.000€ promessi dall'azienda concorrente Vortex."
     ],
     "fullSolution": "{{P3}}, insoddisfatto per l'aumento negato, aveva accettato un'offerta dall'azienda rivale Vortex con un bonus di 15.000€ per il progetto Nova. Alla festa ha rovesciato apposta dello spumante su {{P1}} per farsi tenere il portabadge con la chiavetta USB di backup, si è intrufolato in sala riunioni tra le 22:32 e le 22:41 e ha scaricato il file incastrando {{P1}}."
+  },
+  {
+    "id": "pitch-fotocopia",
+    "title": "Il Pitch Fotocopia",
+    "category": "Scandalo in Azienda",
+    "minPlayers": 4,
+    "maxPlayers": 6,
+    "culpritType": "internal",
+    "synopsis": "L'agenzia creativa ha appena perso la gara per il rebranding del marchio Solaria: lo Studio Valli ha presentato esattamente lo stesso concept visivo e lo stesso payoff che il team di {{P1}}, {{P2}}, {{P3}} e {{P4}} aveva chiuso ieri. Il cliente ha inviato una mail gelida parlando di idee riciclate e la direttrice Chiara ha sospeso tutti i progetti finché non emerge chi ha passato la presentazione. Poiché nessun esterno aveva accesso al server locale dell'ufficio, la fuga di notizie è partita da qualcuno in questa chat.",
+    "roles": [
+      {
+        "slot": "P1",
+        "required": true,
+        "title": "Art Director",
+        "publicBio": "Ha curato tutta la parte grafica della presentazione per Solaria e ha accesso ai file sul server locale dell'agenzia. Negli ultimi giorni ha lavorato gomito a gomito con il resto del team sui materiali finali."
+      },
+      {
+        "slot": "P2",
+        "required": true,
+        "title": "Copywriter",
+        "publicBio": "Ha ideato il payoff e i testi del pitch per Solaria. Alterna presenza in ufficio e lavoro da casa tramite VPN aziendale, e in passato ha lavorato con diversi professionisti del settore in città."
+      },
+      {
+        "slot": "P3",
+        "required": true,
+        "title": "Account Manager",
+        "publicBio": "Gestisce il rapporto con il cliente Solaria, coordina le consegne e ha caricato il PDF finale sul portale della gara stamattina. Segue anche l'organizzazione della sala riunioni per le presentazioni riservate."
+      },
+      {
+        "slot": "P4",
+        "required": true,
+        "title": "Responsabile IT",
+        "publicBio": "Gestisce il server locale, la rete interna e gli accessi VPN dell'agenzia. Non partecipa alla parte creativa ma può verificare gli aspetti tecnici della rete d'ufficio."
+      },
+      {
+        "slot": "P5",
+        "required": false,
+        "title": "Stagista Grafico",
+        "publicBio": "Supporta il team creativo con impaginazioni, stampe e allestimento dei materiali cartacei in sala riunioni."
+      },
+      {
+        "slot": "P6",
+        "required": false,
+        "title": "Office Manager",
+        "publicBio": "Gestisce logistica, fornitori, badge d'ingresso e organizzazione generale degli spazi in agenzia."
+      }
+    ],
+    "initialMessages": [
+      {
+        "senderSlot": "P3",
+        "offsetMinutes": 10,
+        "text": {
+          "easy": "Ragazzi vi ho appena girato la mail di Solaria. Non ci credo, è un disastro",
+          "hard": "Avete letto la mail di Solaria?"
+        }
+      },
+      {
+        "senderSlot": "P3",
+        "offsetMinutes": 10,
+        "text": {
+          "easy": "Hanno dato la gara allo Studio Valli e ci accusano pure di aver riciclato roba vecchia. Chiara è furiosa",
+          "hard": "Gara persa. E ci hanno praticamente dato dei copioni. Chiara ha bloccato tutto"
+        }
+      },
+      {
+        "senderSlot": "P1",
+        "offsetMinutes": 8,
+        "text": {
+          "easy": "Aspetta in che senso riciclato?? Il concept visivo l'ho chiuso letteralmente ieri, non l'ha visto nessuno fuori da qui",
+          "hard": "Ma che stanno dicendo, quella grafica non esisteva fino a ieri"
+        }
+      },
+      {
+        "senderSlot": "P2",
+        "offsetMinutes": 7,
+        "text": {
+          "easy": "Ho appena visto gli screenshot che ha mandato il cliente... è il mio payoff. Parola per parola",
+          "hard": "Ho visto gli allegati. È il nostro testo identico"
+        }
+      },
+      {
+        "senderSlot": "P2",
+        "offsetMinutes": 7,
+        "text": {
+          "easy": "Non è una coincidenza, è impossibile che a Studio Valli sia venuta la stessa frase esatta",
+          "hard": "Non può essere un caso"
+        }
+      },
+      {
+        "senderSlot": "P4",
+        "offsetMinutes": 5,
+        "text": {
+          "easy": "Calma un attimo, prima di impazzire... i file erano solo sul nostro server interno, giusto? Fuori non li aveva nessuno",
+          "hard": "Quei file non erano solo sul server interno?"
+        }
+      },
+      {
+        "senderSlot": "P1",
+        "offsetMinutes": 3,
+        "text": {
+          "easy": "Sì solo lì. E Chiara ci ha appena scritto che finché non capisce chi ha fatto uscire la presentazione resta tutto fermo",
+          "hard": "Sì. E Chiara non ci fa toccare nient'altro finché non salta fuori chi è stato"
+        }
+      },
+      {
+        "senderSlot": "P3",
+        "offsetMinutes": 1,
+        "text": {
+          "easy": "Bellissimo, mesi di lavoro buttati e adesso ci guardiamo pure in cagnesco tra di noi",
+          "hard": "Fantastico. Mesi buttati e adesso caccia alle streghe"
+        }
+      }
+    ],
+    "clues": [
+      {
+        "id": "c1",
+        "ownerSlot": "P1",
+        "label": "☕ Caffè in stazione",
+        "topicHint": "contatti recenti tra qualcuno del team e lo Studio Valli ({{P1}} potrebbe aver notato qualcosa)",
+        "triggerHint": "Qualcuno chiede a {{P1}} se qualcuno conosce persone dello Studio Valli, se ha visto colleghi parlare con i rivali o se ha notato qualcosa di strano su {{P2}}",
+        "text": "Martedì pomeriggio, mentre tornavi da una stampa in zona stazione, hai visto {{P2}} seduto a un tavolino del bar d'angolo con Lorenzo Valli, il fondatore dello Studio Valli. Parlavano fitto con un blocco di appunti davanti e non ti hanno notato."
+      },
+      {
+        "id": "c2",
+        "ownerSlot": "P1",
+        "label": "💻 Notifica mail sospetta",
+        "topicHint": "qualcosa di strano notato da {{P1}} vicino a {{P3}} negli ultimi giorni o uscendo ieri sera",
+        "triggerHint": "Qualcuno chiede a {{P1}} di {{P3}}, a che ora sono usciti dall'ufficio ieri sera o se ha notato qualcosa di strano sul computer o nel comportamento di {{P3}}",
+        "text": "Ieri sera sei uscito dall'ufficio alle 19:30 insieme a {{P3}}, che ti ha assicurato di andare dritto a casa perché era distrutto. Ripensandoci però, mercoledì pomeriggio mentre guardavate insieme il budget di Solaria sul suo portatile, è spuntata una notifica mail da Lorenzo Valli con oggetto 'Bozza contratto Client Director - Riservato'. {{P3}} l'ha chiusa subito dicendo che era un vecchio messaggio di un recruiter."
+      },
+      {
+        "id": "c3",
+        "ownerSlot": "P2",
+        "label": "💬 Caffè con Lorenzo (Falso indizio)",
+        "topicHint": "i rapporti di {{P2}} con Lorenzo Valli o un incontro recente",
+        "triggerHint": "Qualcuno chiede a {{P2}} di Lorenzo Valli, dello Studio Valli, dell'incontro al bar in stazione o se ha sentito ex colleghi",
+        "text": "Martedì hai effettivamente preso un caffè con Lorenzo Valli vicino alla stazione, ma per tutt'altro motivo: voleva offrirti un posto da senior copy nel suo studio. Hai ancora su WhatsApp il messaggio che gli hai mandato quella sera alle 20:10 in cui rifiuti l'offerta spiegando che vuoi restare qui."
+      },
+      {
+        "id": "c4",
+        "ownerSlot": "P2",
+        "label": "🍽️ Cena e logout mancato",
+        "topicHint": "l'alibi di {{P2}} ieri sera e come ha gestito i suoi accessi al server",
+        "triggerHint": "Qualcuno chiede a {{P2}} del suo alibi ieri sera, del download delle 21:15 con il suo account, di dove fosse dopo le 20 o dell'ultima volta che ha usato un PC in ufficio",
+        "text": "Ieri sera dalle 20:30 alle 23:00 eri a cena alla Trattoria Da Gino per il compleanno di tua sorella: hai lo scontrino digitale e le foto del brindisi alle 21:20, mentre il portatile aziendale era spento a casa tua. Ti ricordi però che ieri mattina, dopo la revisione delle 12:30 in sala riunioni prima di tornare a casa in smart working, hai chiuso la finestra sul PC della sala riunioni senza fare logout dal portale del server."
+      },
+      {
+        "id": "c5",
+        "ownerSlot": "P3",
+        "label": "🔑 Chiavi sala riunioni",
+        "topicHint": "come viene chiusa la sala riunioni la sera e chi ha le chiavi ({{P3}} ne sa qualcosa)",
+        "triggerHint": "Qualcuno chiede a {{P3}} chi ha le chiavi della sala riunioni, se la sala riunioni resta aperta la sera o chi poteva accedere a PC-Riunioni dopo l'orario di lavoro",
+        "text": "La direttrice Chiara chiude a chiave la sala riunioni ogni sera alle 19:00 prima di andare via, per proteggere le bozze e i preventivi dei clienti. Oltre a Chiara, l'unica altra persona in agenzia ad avere una copia delle chiavi della sala riunioni sei tu."
+      },
+      {
+        "id": "c6",
+        "ownerSlot": "P3",
+        "label": "📩 Accordo con Studio Valli",
+        "topicHint": "il Wi-Fi serale, una mail di Lorenzo Valli o i piani di carriera di {{P3}}",
+        "triggerHint": "Qualcuno confronta {{P3}} sul Wi-Fi delle 21:08, sul ritorno in ufficio ieri sera, sulla mail 'Bozza contratto Client Director' di Lorenzo Valli o lo accusa di aver passato il file",
+        "text": "Due settimane fa Lorenzo Valli ti ha promesso il ruolo di Client Director nel suo studio con un forte aumento, a patto di fargli vincere la gara Solaria per portarti dietro il budget del cliente. Ieri sera sei tornato in ufficio alle 21:08, hai aperto la sala riunioni con le tue chiavi, hai sfruttato la sessione di {{P2}} rimasta aperta su PC-Riunioni per scaricare Solaria_Definitivo.pdf su chiavetta USB e l'hai consegnato di persona a Lorenzo alle 21:40."
+      },
+      {
+        "id": "c7",
+        "ownerSlot": "P4",
+        "label": "📊 Download sul server",
+        "topicHint": "i registri del server gestiti da {{P4}} sul file della presentazione",
+        "triggerHint": "Qualcuno chiede a {{P4}} di controllare i log del server, chi ha scaricato o aperto Solaria_Definitivo.pdf o gli orari degli accessi di ieri sera",
+        "text": "Dal registro del server risulta un solo download sospetto del file Solaria_Definitivo.pdf dopo l'orario di lavoro: è avvenuto ieri sera alle 21:15 usando l'account di {{P2}}. Il file era stato caricato nella sua versione definitiva da {{P1}} alle 18:40."
+      },
+      {
+        "id": "c8",
+        "ownerSlot": "P4",
+        "label": "📡 IP locale e Wi-Fi",
+        "topicHint": "il dispositivo e la rete da cui è partito il download delle 21:15 (controlla con {{P4}})",
+        "triggerHint": "Qualcuno chiede a {{P4}} l'indirizzo IP del download delle 21:15, se era da VPN o dall'ufficio, se è stata usata una chiavetta USB o quali dispositivi si sono connessi al Wi-Fi aziendale ieri sera",
+        "text": "Scavando nei log tecnici scopri due dettagli decisivi: il download delle 21:15 non è arrivato dalla VPN di casa di {{P2}}, ma dal PC cablato dentro la sala riunioni (PC-Riunioni), seguito alle 21:16 dalla copia su una chiavetta USB. Inoltre, nei log del router aziendale, lo smartphone di {{P3}} si è riconnesso automaticamente al Wi-Fi dell'ufficio dalle 21:08 alle 21:20."
+      },
+      {
+        "id": "c9",
+        "ownerSlot": "P5",
+        "label": "🖥️ Sessione lasciata aperta (Extra)",
+        "topicHint": "qualcosa di insolito notato da {{P5}} in sala riunioni ieri pomeriggio",
+        "triggerHint": "Qualcuno chiede a {{P5}} della sala riunioni ieri pomeriggio, di PC-Riunioni, delle cartelline o se ha parlato con {{P3}}",
+        "text": "Ieri verso le 16:00, mentre preparavi le cartelline cartacee in sala riunioni, hai notato che sul PC-Riunioni l'account di {{P2}} era ancora collegato al server. L'hai fatto presente a {{P3}} che stava passando davanti alla porta, e ti ha risposto: 'Tranquillo, lascialo pure acceso che prima di chiudere lo spengo io'."
+      },
+      {
+        "id": "c10",
+        "ownerSlot": "P6",
+        "label": "🪪 Registro badge serale (Extra)",
+        "topicHint": "il registro degli ingressi in ufficio di ieri sera gestito da {{P6}}",
+        "triggerHint": "Qualcuno chiede a {{P6}} il registro dei badge, chi è rientrato in agenzia ieri sera o a che ora sono usciti i colleghi",
+        "text": "Controllando il registro elettronico del portone d'ingresso di ieri sera, vedi che {{P1}} e {{P3}} sono usciti insieme alle 19:32. Però alle 21:07 il badge di {{P3}} ha registrato un nuovo ingresso in ufficio, seguito da un'uscita alle 21:21."
+      }
+    ],
+    "solutionChecklist": [
+      "{{P3}} è il colpevole: ha sottratto la presentazione di Solaria e l'ha consegnata a Lorenzo Valli.",
+      "Ieri sera {{P3}} è tornato in ufficio tra le 21:08 e le 21:20 (confermato dal Wi-Fi aziendale), ha aperto la sala riunioni con le sue chiavi e alle 21:15 ha scaricato Solaria_Definitivo.pdf su chiavetta USB usando la sessione lasciata aperta da {{P2}} su PC-Riunioni.",
+      "{{P3}} ha tradito l'agenzia perché Lorenzo Valli gli aveva offerto il ruolo di Client Director allo Studio Valli a condizione di fargli vincere la gara Solaria."
+    ],
+    "fullSolution": "Il responsabile della fuga di notizie è {{P3}}, l'Account Manager. Sebbene il download delle 21:15 sul server risulti fatto con l'account di {{P2}} e il suo caffè di martedì con Lorenzo Valli sembri incriminarlo, {{P2}} è innocente: aveva solo rifiutato un'offerta di lavoro e ieri sera era a cena con la sorella, ma la mattina alle 12:30 aveva dimenticato aperto il proprio login sul computer della sala riunioni. I log tecnici di {{P4}} dimostrano che il file Solaria_Definitivo.pdf è stato scaricato proprio da PC-Riunioni su una chiavetta USB alle 21:15-21:16, nello stesso intervallo in cui lo smartphone di {{P3}} si è riconnesso al Wi-Fi aziendale (21:08-21:20). Essendo l'unico oltre alla direttrice Chiara ad avere le chiavi della sala riunioni chiusa alle 19:00, {{P3}} è tornato di nascosto dopo aver finto di andare a casa con {{P1}} alle 19:30 e ha consegnato la chiavetta a Lorenzo Valli alle 21:40 per assicurarsi il contratto da Client Director allo Studio Valli."
   }
 ]
