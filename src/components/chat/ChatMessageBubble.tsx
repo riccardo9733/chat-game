@@ -54,6 +54,7 @@ interface ChatMessageBubbleProps {
   timestamp?: TimestampLike;
   currentPlayerName?: string;
   showAvatar?: boolean;
+  grouped?: boolean;
   headerSlot?: ReactNode;
 }
 
@@ -66,6 +67,7 @@ export function ChatMessageBubble({
   timestamp,
   currentPlayerName,
   showAvatar = true,
+  grouped = false,
   headerSlot,
 }: ChatMessageBubbleProps) {
   const timeStr = formatChatTime(timestamp);
@@ -74,35 +76,42 @@ export function ChatMessageBubble({
     <div
       className={cn(
         "flex items-end gap-2",
-        isMine ? "justify-end" : "justify-start"
+        isMine ? "justify-end" : "justify-start",
+        grouped && "-mt-1"
       )}
     >
       {!isMine && showAvatar && (
-        <Avatar className="size-7 shrink-0 mb-0.5">
-          <AvatarFallback
-            style={getAvatarStyle(senderId)}
-            className="text-[10px] font-bold"
-          >
-            {getInitials(senderName)}
-          </AvatarFallback>
-        </Avatar>
+        grouped ? (
+          <div className="w-7 shrink-0" aria-hidden="true" />
+        ) : (
+          <Avatar className="size-7 shrink-0 mb-0.5">
+            <AvatarFallback
+              style={getAvatarStyle(senderId)}
+              className="text-[11px] font-bold"
+            >
+              {getInitials(senderName)}
+            </AvatarFallback>
+          </Avatar>
+        )
       )}
       <div
         className={cn(
-          "max-w-[78%] rounded-2xl px-3 py-2 text-sm leading-relaxed",
+          "max-w-[82%] sm:max-w-[78%] rounded-2xl px-3 py-2 text-[15px] leading-snug",
           isMine
-            ? "bg-[#2B5278] text-[#F5F5F5] rounded-br-sm"
-            : "bg-[#182533] text-[#F5F5F5] border border-[#242F3D]/60 rounded-bl-sm"
+            ? "bg-[#2B5278] text-foreground rounded-br-sm"
+            : "bg-secondary text-foreground border border-border/60 rounded-bl-sm",
+          grouped && (isMine ? "rounded-tr-md" : "rounded-tl-md")
         )}
       >
         {!isMine &&
+          !grouped &&
           (headerSlot ?? (
             <p className="mb-0.5 flex flex-wrap items-baseline gap-x-1.5 leading-tight">
-              <span className="text-[11px] font-semibold text-[#2AABEE]">
+              <span className="text-xs font-semibold text-primary">
                 {senderName}
               </span>
               {senderRole && (
-                <span className="text-[10px] font-normal text-[#7F91A4]">
+                <span className="text-[11px] font-normal text-muted-foreground">
                   {senderRole}
                 </span>
               )}
@@ -114,8 +123,8 @@ export function ChatMessageBubble({
         {timeStr && (
           <p
             className={cn(
-              "mt-1 text-[10px] text-right tabular-nums leading-none",
-              isMine ? "text-[#B8D4EE]/80" : "text-[#7F91A4]"
+              "mt-1 text-[11px] text-right tabular-nums leading-none",
+              isMine ? "text-[#B8D4EE]/80" : "text-muted-foreground"
             )}
           >
             {timeStr}

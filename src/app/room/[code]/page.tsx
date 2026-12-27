@@ -34,6 +34,8 @@ import {
 import { toast } from "sonner";
 import { db } from "@/lib/firebase";
 import { formatCountdown } from "@/lib/avatar";
+import { hapticTap } from "@/lib/haptics";
+import { useMobileViewport } from "@/lib/useMobileViewport";
 import {
   getRoomMode,
   handleTimeUp,
@@ -84,7 +86,7 @@ function RoomPageContent() {
   const [exitBusy, setExitBusy] = useState<"leave" | "lobby" | null>(null);
   const [seenGeneralCount, setSeenGeneralCount] = useState(0);
   const [seenTeamCount, setSeenTeamCount] = useState(0);
-  const [viewportStyle, setViewportStyle] = useState<React.CSSProperties | undefined>(undefined);
+  const viewportStyle = useMobileViewport();
   const [remainingMs, setRemainingMs] = useState<number>(0);
 
   const timeoutTriggeredRef = useRef(false);
@@ -95,23 +97,31 @@ function RoomPageContent() {
     setNicknameDraft(getSavedNickname());
   }, []);
 
-  // Sincronizza l'altezza del contenitore con la visualViewport quando si apre la tastiera mobile
+  // Sincronizza activeView con la cronologia browser così il tasto/swipe Indietro mobile
+  // torna alla lista chat invece di uscire dalla stanza.
+  const navigateView = (next: PlayingView) => {
+    if (next === activeView) return;
+    if (typeof window !== "undefined") {
+      if (next === "list") {
+        if (window.history.state?.roomView) {
+          window.history.back();
+          return;
+        }
+      } else {
+        window.history.pushState({ roomView: next }, "");
+      }
+    }
+    setActiveView(next);
+  };
+
   useEffect(() => {
-    if (typeof window === "undefined" || !window.visualViewport) return;
-    const vv = window.visualViewport;
-    const updateViewport = () => {
-      setViewportStyle({
-        height: `${vv.height}px`,
-        top: `${vv.offsetTop}px`,
-      });
+    if (typeof window === "undefined") return;
+    const onPopState = (e: PopStateEvent) => {
+      const view = e.state?.roomView as PlayingView | undefined;
+      setActiveView(view ?? "list");
     };
-    updateViewport();
-    vv.addEventListener("resize", updateViewport);
-    vv.addEventListener("scroll", updateViewport);
-    return () => {
-      vv.removeEventListener("resize", updateViewport);
-      vv.removeEventListener("scroll", updateViewport);
-    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
   }, []);
 
   useEffect(() => {
@@ -224,6 +234,7 @@ function RoomPageContent() {
       room.lastErrorCount > 0 &&
       room.lastErrorCount !== prevErrorCountRef.current
     ) {
+      hapticTap([30, 40, 30]);
       toast.error(
         `Ci sono ${room.lastErrorCount} giocatori nella squadra sbagliata! Correggete prima che scada il tempo.`
       );
@@ -499,8 +510,8 @@ function RoomPageContent() {
       style={viewportStyle}
       className="fixed inset-x-0 top-0 h-[100dvh] flex flex-col bg-[#0E1621] text-[#F5F5F5] overflow-hidden"
     >
-      {/* Header fisso h-14 contestuale stile Telegram */}
-      <header className="shrink-0 h-14 bg-[#17212B] border-b border-[#242F3D] px-2.5 flex items-center justify-between gap-2">
+      {/* Header fisso safe-area contestuale stile Telegram */}
+      <header className="header-safe shrink-0 bg-card border-b border-border px-2 flex items-center justify-between gap-2">
         {activeView === "list" ? (
           <>
             <div className="flex items-center gap-1 min-w-0">
@@ -508,7 +519,7 @@ function RoomPageContent() {
                 type="button"
                 onClick={() => setExitOpen(true)}
                 aria-label="Esci dalla partita"
-                className="flex size-9 shrink-0 items-center justify-center rounded-full text-[#7F91A4] hover:bg-[#1E2C3A] hover:text-[#F5F5F5]"
+                className="flex size-10 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground"
               >
                 <LogOut className="size-4" />
               </button>
@@ -552,7 +563,7 @@ function RoomPageContent() {
               <button
                 type="button"
                 onClick={() =>
-                  setActiveView(
+                  navigateView(
                     activeView === "teamInfo" && myTeam
                       ? "team"
                       : activeView === "generalInfo"
@@ -561,7 +572,7 @@ function RoomPageContent() {
                   )
                 }
                 aria-label="Indietro"
-                className="flex size-9 shrink-0 items-center justify-center rounded-full text-[#F5F5F5] hover:bg-[#1E2C3A]"
+                className="flex size-10 shrink-0 items-center justify-center rounded-full text-foreground hover:bg-accent"
               >
                 <ArrowLeft className="size-5" />
               </button>
@@ -569,8 +580,8 @@ function RoomPageContent() {
               {activeView === "team" && myTeam ? (
                 <button
                   type="button"
-                  onClick={() => setActiveView("teamInfo")}
-                  className="min-w-0 flex-1 text-left rounded-lg px-1.5 py-0.5 hover:bg-[#1E2C3A] transition-colors"
+                  onClick={() => navigateView("teamInfo")}
+                  className="min-w-0 flex-1 text-left rounded-lg px-1.5 py-0.5 hover:bg-accent transition-colors"
                 >
                   <div className="flex items-center gap-1 min-w-0">
                     <span className="truncate text-[15px] font-semibold text-[#F5F5F5] leading-tight">
@@ -603,8 +614,8 @@ function RoomPageContent() {
               ) : (
                 <button
                   type="button"
-                  onClick={() => setActiveView("generalInfo")}
-                  className="min-w-0 flex-1 text-left rounded-lg px-1.5 py-0.5 hover:bg-[#1E2C3A] transition-colors"
+                  onClick={() => navigateView("generalInfo")}
+                  className="min-w-0 flex-1 text-left rounded-lg px-1.5 py-0.5 hover:bg-accent transition-colors"
                 >
                   <div className="flex items-center gap-1 min-w-0">
                     <span className="truncate text-[15px] font-semibold text-[#F5F5F5] leading-tight">
@@ -654,13 +665,13 @@ function RoomPageContent() {
           teamUnread={teamUnread}
           onOpenGeneral={() => {
             setSeenGeneralCount(generalMessages.length);
-            setActiveView("general");
+            navigateView("general");
           }}
           onOpenTeamChat={() => {
             setSeenTeamCount(myTeamMessages.length);
-            setActiveView("team");
+            navigateView("team");
           }}
-          onOpenTeamInfo={() => setActiveView("teamInfo")}
+          onOpenTeamInfo={() => navigateView("teamInfo")}
         />
       )}
 
@@ -739,7 +750,7 @@ function RoomPageContent() {
       {/* Dialog uscita / termina partita (montato solo se aperto) */}
       {exitOpen && (
         <Dialog open={exitOpen} onOpenChange={setExitOpen}>
-          <DialogContent className="bg-[#1E2C3A] border-[#242F3D] text-[#F5F5F5] max-w-[92vw] sm:max-w-sm rounded-2xl shadow-none">
+          <DialogContent className="mobile-sheet bg-popover border-border text-foreground sm:max-w-sm rounded-2xl shadow-none">
             <DialogHeader>
               <DialogTitle className="text-base font-semibold">
                 Uscire dalla partita?

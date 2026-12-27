@@ -28,8 +28,6 @@ export const viewport: Viewport = {
   themeColor: "#17212B",
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
   viewportFit: "cover",
   interactiveWidget: "resizes-content",
 };
@@ -40,7 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="it"
       className={`${geistSans.variable} ${geistMono.variable} dark h-full antialiased`}
     >
-      <body className="min-h-[100dvh] bg-[#0E1621] text-[#F5F5F5] flex flex-col overflow-x-hidden">
+      <body className="min-h-[100dvh] bg-background text-foreground flex flex-col overflow-x-hidden">
         {children}
         <Toaster position="top-center" richColors closeButton />
       </body>

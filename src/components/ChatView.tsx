@@ -41,7 +41,7 @@ function ChatViewInner({
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const bottomRef = useRef<HTMLDivElement | null>(null);
-  const inputRef = useRef<HTMLInputElement | null>(null);
+  const inputRef = useRef<HTMLTextAreaElement | HTMLInputElement | null>(null);
 
   const playersById = useMemo(
     () => new Map(players.map((p) => [p.id, p])),
@@ -103,8 +103,10 @@ function ChatViewInner({
             )}
           </div>
         ) : (
-          messages.map((msg) => {
+          messages.map((msg, idx) => {
             const isMine = msg.senderId === currentPlayerId;
+            const prevMsg = idx > 0 ? messages[idx - 1] : null;
+            const grouped = Boolean(prevMsg && prevMsg.senderId === msg.senderId);
             return (
               <ChatMessageBubble
                 key={msg.id}
@@ -114,8 +116,9 @@ function ChatViewInner({
                 text={msg.text}
                 timestamp={msg.createdAt}
                 currentPlayerName={currentPlayerName}
+                grouped={grouped}
                 headerSlot={
-                  !isMine ? (
+                  !isMine && !grouped ? (
                     <PlayerActionMenu
                       roomCode={roomCode}
                       targetId={msg.senderId}

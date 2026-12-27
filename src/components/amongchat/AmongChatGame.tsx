@@ -50,6 +50,7 @@ import {
 import { toast } from "sonner";
 import { db } from "@/lib/firebase";
 import { formatCountdown, getAvatarStyle, getInitials } from "@/lib/avatar";
+import { useMobileViewport } from "@/lib/useMobileViewport";
 import { leaveRoom } from "@/lib/gameLogic";
 import {
   callEmergency,
@@ -114,12 +115,10 @@ export function AmongChatGame({
     task: AmongTask | null;
     simulate: boolean;
   } | null>(null);
-  const [viewportStyle, setViewportStyle] = useState<
-    React.CSSProperties | undefined
-  >(undefined);
+  const viewportStyle = useMobileViewport();
 
   const bottomRef = useRef<HTMLDivElement | null>(null);
-  const inputRef = useRef<HTMLInputElement | null>(null);
+  const inputRef = useRef<HTMLTextAreaElement | HTMLInputElement | null>(null);
   const moveCompleteTriggeredRef = useRef<number | null>(null);
   const sabotageTimeoutRef = useRef<number | null>(null);
 
@@ -129,25 +128,6 @@ export function AmongChatGame({
   const isAlive = Boolean(pAmong?.isAlive);
   const isImpostor = pAmong?.role === "impostor";
   const currentChannel = pAmong?.currentChannel ?? "mensa";
-
-  // Visual viewport for mobile keyboard
-  useEffect(() => {
-    if (typeof window === "undefined" || !window.visualViewport) return;
-    const vv = window.visualViewport;
-    const update = () => {
-      setViewportStyle({
-        height: `${vv.height}px`,
-        top: `${vv.offsetTop}px`,
-      });
-    };
-    update();
-    vv.addEventListener("resize", update);
-    vv.addEventListener("scroll", update);
-    return () => {
-      vv.removeEventListener("resize", update);
-      vv.removeEventListener("scroll", update);
-    };
-  }, []);
 
   // Firestore listeners for amongMessages & amongLogs
   useEffect(() => {
@@ -410,16 +390,16 @@ export function AmongChatGame({
       style={viewportStyle}
       className="fixed inset-x-0 top-0 h-[100dvh] flex flex-col bg-[#0E1621] text-[#F5F5F5] overflow-hidden"
     >
-      {/* Header fisso */}
-      <header className="shrink-0 bg-[#17212B] border-b border-[#242F3D]">
-        <div className="h-14 px-2.5 flex items-center justify-between gap-2">
+      {/* Header fisso safe-area */}
+      <header className="pt-safe shrink-0 bg-card border-b border-border">
+        <div className="h-14 px-2 flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 min-w-0 flex-1">
             {openChannelId && !isMeeting ? (
               <button
                 type="button"
                 onClick={() => setViewingChannel(null)}
                 aria-label="Torna ai canali"
-                className="flex size-9 shrink-0 items-center justify-center rounded-full text-[#F5F5F5] hover:bg-[#1E2C3A]"
+                className="flex size-10 shrink-0 items-center justify-center rounded-full text-foreground hover:bg-accent"
               >
                 <ArrowLeft className="size-5" />
               </button>
@@ -428,7 +408,7 @@ export function AmongChatGame({
                 type="button"
                 onClick={() => setExitOpen(true)}
                 aria-label="Esci"
-                className="flex size-9 shrink-0 items-center justify-center rounded-full text-[#7F91A4] hover:bg-[#1E2C3A] hover:text-[#F5F5F5]"
+                className="flex size-10 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground"
               >
                 <LogOut className="size-4" />
               </button>

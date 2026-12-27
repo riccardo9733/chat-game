@@ -31,6 +31,7 @@ import {
 import { toast } from "sonner";
 import { db } from "@/lib/firebase";
 import { formatCountdown, getAvatarStyle, getInitials } from "@/lib/avatar";
+import { useMobileViewport } from "@/lib/useMobileViewport";
 import { leaveRoom } from "@/lib/gameLogic";
 import {
   areCluePrereqsMet,
@@ -85,9 +86,7 @@ export function DramaChatGame({
   const [solveBusy, setSolveBusy] = useState(false);
   const [exitOpen, setExitOpen] = useState(false);
   const [exitBusy, setExitBusy] = useState<"leave" | "lobby" | null>(null);
-  const [viewportStyle, setViewportStyle] = useState<
-    React.CSSProperties | undefined
-  >(undefined);
+  const viewportStyle = useMobileViewport();
 
   const timeoutTriggeredRef = useRef(false);
   const prevRevealedIdsRef = useRef<Set<string> | null>(null);
@@ -95,25 +94,6 @@ export function DramaChatGame({
 
   const drama = room.drama;
   const isHost = room.hostId === currentPlayer.id;
-
-  // Sync mobile visualViewport for keyboard resize
-  useEffect(() => {
-    if (typeof window === "undefined" || !window.visualViewport) return;
-    const vv = window.visualViewport;
-    const updateViewport = () => {
-      setViewportStyle({
-        height: `${vv.height}px`,
-        top: `${vv.offsetTop}px`,
-      });
-    };
-    updateViewport();
-    vv.addEventListener("resize", updateViewport);
-    vv.addEventListener("scroll", updateViewport);
-    return () => {
-      vv.removeEventListener("resize", updateViewport);
-      vv.removeEventListener("scroll", updateViewport);
-    };
-  }, []);
 
   // Subscribe to dramaMessages
   useEffect(() => {
@@ -392,8 +372,8 @@ export function DramaChatGame({
       style={viewportStyle}
       className="fixed inset-x-0 top-0 h-[100dvh] flex flex-col bg-[#0E1621] text-[#F5F5F5] overflow-hidden"
     >
-      {/* Header pulito stile Telegram */}
-      <header className="relative shrink-0 h-14 bg-[#17212B] border-b border-[#242F3D] px-1.5 flex items-center gap-1">
+      {/* Header pulito safe-area stile Telegram */}
+      <header className="header-safe relative shrink-0 bg-card border-b border-border px-1.5 flex items-center gap-1">
         <button
           type="button"
           onClick={() => setExitOpen(true)}
@@ -441,12 +421,24 @@ export function DramaChatGame({
           </div>
         </button>
 
+        {isHost && (
+          <button
+            type="button"
+            onClick={() => setSolveOpen(true)}
+            aria-label="Chiudi il caso"
+            title="Chiudi il caso"
+            className="flex size-10 shrink-0 items-center justify-center rounded-full text-primary hover:bg-accent transition-colors"
+          >
+            <Gavel className="size-5" />
+          </button>
+        )}
+
         <button
           type="button"
           onClick={() => setMenuOpen((prev) => !prev)}
           aria-label="Opzioni chat"
           aria-expanded={menuOpen}
-          className="flex size-10 shrink-0 items-center justify-center rounded-full text-[#7F91A4] hover:bg-[#1E2C3A] hover:text-[#F5F5F5] transition-colors"
+          className="flex size-10 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
         >
           <MoreVertical className="size-5" />
         </button>
@@ -457,7 +449,7 @@ export function DramaChatGame({
               className="fixed inset-0 z-30"
               onClick={() => setMenuOpen(false)}
             />
-            <div className="absolute right-2 top-13 z-40 w-52 rounded-xl bg-[#1E2C3A] border border-[#242F3D] py-1.5 shadow-xl">
+            <div className="top-header-safe absolute right-2 z-40 w-52 rounded-xl bg-popover border border-border py-1.5 shadow-xl">
               <button
                 type="button"
                 onClick={() => openInfo("membri")}
@@ -561,7 +553,7 @@ export function DramaChatGame({
       {/* Modale Chiudi il Caso (Host) */}
       {solveOpen && (
         <Dialog open={solveOpen} onOpenChange={setSolveOpen}>
-          <DialogContent className="bg-[#1E2C3A] border-[#242F3D] text-[#F5F5F5] max-w-[94vw] sm:max-w-md rounded-2xl shadow-none">
+          <DialogContent className="mobile-sheet bg-popover border-border text-foreground sm:max-w-md rounded-2xl shadow-none">
             <DialogHeader>
               <DialogTitle className="text-base font-semibold flex items-center gap-2">
                 <Gavel className="size-4 text-[#2AABEE]" />
@@ -611,7 +603,7 @@ export function DramaChatGame({
       {/* Dialog Uscita */}
       {exitOpen && (
         <Dialog open={exitOpen} onOpenChange={setExitOpen}>
-          <DialogContent className="bg-[#1E2C3A] border-[#242F3D] text-[#F5F5F5] max-w-[92vw] sm:max-w-sm rounded-2xl shadow-none">
+          <DialogContent className="mobile-sheet bg-popover border-border text-foreground sm:max-w-sm rounded-2xl shadow-none">
             <DialogHeader>
               <DialogTitle className="text-base font-semibold">
                 Uscire dalla partita?

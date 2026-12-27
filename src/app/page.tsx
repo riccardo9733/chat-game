@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { MessageSquareLock, Plus, LogIn, AlertTriangle } from "lucide-react";
+import { MessageSquareLock, Plus, LogIn, AlertTriangle, ClipboardPaste } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -95,20 +95,35 @@ export default function HomePage() {
     }
   };
 
+  const handlePasteCode = async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      const normalized = normalizeRoomCode(text);
+      if (normalized.length === 0) {
+        toast.error("Nessun codice numerico negli appunti.");
+        return;
+      }
+      setRoomCode(normalized);
+      toast.success("Codice stanza incollato.");
+    } catch {
+      toast.error("Impossibile leggere gli appunti.");
+    }
+  };
+
   const hasNickname = nickname.trim().length > 0;
 
   return (
-    <main className="chat-wallpaper flex min-h-[100dvh] flex-col items-center justify-center p-4">
-      <div className="w-full max-w-sm flex flex-col gap-4">
-        {/* Branding */}
-        <div className="flex flex-col items-center text-center gap-2 mb-1">
-          <div className="flex size-16 items-center justify-center rounded-2xl bg-[#2AABEE] text-white">
-            <MessageSquareLock className="size-9" />
+    <main className="chat-wallpaper pt-safe pb-safe flex min-h-[100dvh] flex-col items-center justify-center p-3.5 sm:p-4">
+      <div className="w-full max-w-sm flex flex-col gap-3">
+        {/* Branding compatto per restare above-the-fold su smartphone piccoli */}
+        <div className="flex flex-col items-center text-center gap-1.5 mb-0.5">
+          <div className="flex size-12 sm:size-14 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
+            <MessageSquareLock className="size-7 sm:size-8" />
           </div>
-          <h1 className="text-3xl font-bold tracking-tight text-[#F5F5F5]">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
             Incognito Chat
           </h1>
-          <p className="text-sm text-[#7F91A4] max-w-xs">
+          <p className="text-xs sm:text-sm text-muted-foreground max-w-xs leading-snug">
             Trova la tua squadra segreta con indizi e bluff prima che scada il
             tempo. Da 4 a 20+ giocatori.
           </p>
@@ -128,23 +143,23 @@ export default function HomePage() {
         )}
 
         {/* Step 1: Nickname valido per entrambe le azioni */}
-        <Card className="bg-[#17212B] border-[#242F3D] py-4 gap-3 shadow-none">
-          <CardHeader className="px-5 pb-0">
+        <Card className="bg-card border-border py-3.5 gap-2.5 shadow-none">
+          <CardHeader className="px-4 pb-0">
             <div className="flex items-center gap-2">
-              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#2AABEE] text-xs font-bold text-white">
+              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
                 1
               </span>
-              <CardTitle className="text-base font-semibold text-[#F5F5F5]">
+              <CardTitle className="text-base font-semibold text-foreground">
                 Il tuo nickname
               </CardTitle>
             </div>
-            <CardDescription className="text-xs text-[#7F91A4] pl-8">
-              Serve sia per <strong className="text-[#F5F5F5]">creare</strong> che
-              per <strong className="text-[#F5F5F5]">entrare</strong> in una stanza.
+            <CardDescription className="text-xs text-muted-foreground pl-8">
+              Serve sia per <strong className="text-foreground">creare</strong> che
+              per <strong className="text-foreground">entrare</strong> in una stanza.
             </CardDescription>
           </CardHeader>
 
-          <CardContent className="px-5 flex flex-col gap-1.5">
+          <CardContent className="px-4 flex flex-col gap-1.5">
             <Input
               ref={nicknameRef}
               id="nickname"
@@ -160,14 +175,14 @@ export default function HomePage() {
               autoComplete="nickname"
               aria-invalid={nicknameError}
               className={cn(
-                "h-12 rounded-xl bg-[#0E1621] text-base text-[#F5F5F5] placeholder:text-[#7F91A4] focus-visible:ring-[#2AABEE]",
+                "h-12 rounded-xl bg-background text-base text-foreground placeholder:text-muted-foreground focus-visible:ring-ring",
                 nicknameError
-                  ? "border-[#E53935] ring-1 ring-[#E53935]"
-                  : "border-[#242F3D]"
+                  ? "border-destructive ring-1 ring-destructive"
+                  : "border-border"
               )}
             />
             {nicknameError && (
-              <p className="text-xs font-medium text-[#E53935]">
+              <p className="text-xs font-medium text-destructive">
                 Inserisci un nickname per continuare.
               </p>
             )}
@@ -175,32 +190,32 @@ export default function HomePage() {
         </Card>
 
         {/* Step 2: Crea o Entra */}
-        <Card className="bg-[#17212B] border-[#242F3D] py-4 gap-4 shadow-none">
-          <CardHeader className="px-5 pb-0">
+        <Card className="bg-card border-border py-3.5 gap-3 shadow-none">
+          <CardHeader className="px-4 pb-0">
             <div className="flex items-center gap-2">
               <span
                 className={cn(
                   "flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold transition-colors",
                   hasNickname
-                    ? "bg-[#2AABEE] text-white"
-                    : "bg-[#242F3D] text-[#7F91A4]"
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-border text-muted-foreground"
                 )}
               >
                 2
               </span>
-              <CardTitle className="text-base font-semibold text-[#F5F5F5]">
+              <CardTitle className="text-base font-semibold text-foreground">
                 Crea o entra in una stanza
               </CardTitle>
             </div>
           </CardHeader>
 
-          <CardContent className="px-5 flex flex-col gap-4">
+          <CardContent className="px-4 flex flex-col gap-3">
             {/* Crea Nuova Stanza */}
             <Button
               type="button"
               disabled={busy !== null}
               onClick={handleCreate}
-              className="w-full h-12 rounded-xl bg-[#2AABEE] text-white hover:bg-[#229ED9] font-semibold text-base"
+              className="w-full h-12 rounded-xl bg-primary text-primary-foreground hover:bg-[#229ED9] font-semibold text-base"
             >
               <Plus className="size-5 mr-2" />
               {busy === "create" ? "Creazione in corso…" : "Crea Nuova Stanza"}
@@ -208,31 +223,42 @@ export default function HomePage() {
 
             {/* Separatore */}
             <div className="relative flex items-center">
-              <div className="flex-grow border-t border-[#242F3D]" />
-              <span className="mx-3 shrink-0 text-[11px] uppercase tracking-wider text-[#7F91A4]">
+              <div className="flex-grow border-t border-border" />
+              <span className="mx-3 shrink-0 text-[11px] uppercase tracking-wider text-muted-foreground">
                 oppure
               </span>
-              <div className="flex-grow border-t border-[#242F3D]" />
+              <div className="flex-grow border-t border-border" />
             </div>
 
             {/* Entra in stanza */}
             <form onSubmit={handleJoin} className="flex flex-col gap-2.5">
-              <Input
-                inputMode="numeric"
-                pattern="[0-9]*"
-                value={roomCode}
-                onChange={(e) => setRoomCode(normalizeRoomCode(e.target.value))}
-                placeholder="Codice 6 cifre (es. 482910)"
-                maxLength={6}
-                className="h-12 rounded-xl bg-[#0E1621] border-[#242F3D] text-center font-mono text-base tracking-[0.2em] text-[#F5F5F5] placeholder:tracking-normal placeholder:font-sans placeholder:text-[#7F91A4] focus-visible:ring-[#2AABEE]"
-              />
+              <div className="relative flex items-center">
+                <Input
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  value={roomCode}
+                  onChange={(e) => setRoomCode(normalizeRoomCode(e.target.value))}
+                  placeholder="Codice 6 cifre (es. 482910)"
+                  maxLength={6}
+                  className="h-12 rounded-xl bg-background border-border pr-12 text-center font-mono text-base tracking-[0.2em] text-foreground placeholder:tracking-normal placeholder:font-sans placeholder:text-muted-foreground focus-visible:ring-ring"
+                />
+                <button
+                  type="button"
+                  onClick={handlePasteCode}
+                  aria-label="Incolla codice stanza"
+                  title="Incolla codice"
+                  className="absolute right-1.5 flex size-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+                >
+                  <ClipboardPaste className="size-4" />
+                </button>
+              </div>
               <Button
                 type="submit"
                 variant="outline"
                 disabled={busy !== null}
-                className="w-full h-11 rounded-xl bg-[#1E2C3A] border-[#242F3D] text-[#F5F5F5] hover:bg-[#242F3D] font-semibold text-base"
+                className="w-full h-11 rounded-xl bg-accent border-border text-foreground hover:bg-border font-semibold text-base"
               >
-                <LogIn className="size-4 mr-2 text-[#2AABEE]" />
+                <LogIn className="size-4 mr-2 text-primary" />
                 {busy === "join" ? "Connessione…" : "Entra in Stanza"}
               </Button>
             </form>

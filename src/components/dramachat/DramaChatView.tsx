@@ -61,7 +61,7 @@ export function DramaChatView({
 }: DramaChatViewProps) {
   const [draft, setDraft] = useState("");
   const bottomRef = useRef<HTMLDivElement | null>(null);
-  const inputRef = useRef<HTMLInputElement | null>(null);
+  const inputRef = useRef<HTMLTextAreaElement | HTMLInputElement | null>(null);
 
   const roleByPlayerId = useMemo(
     () => new Map(cast.map((c) => [c.playerId, c.roleTitle])),
@@ -150,7 +150,7 @@ export function DramaChatView({
             </div>
           )}
 
-          {messages.map((msg) => {
+          {messages.map((msg, idx) => {
             if (msg.type === "system") {
               return (
                 <ChatSystemBubble key={msg.id}>
@@ -265,6 +265,12 @@ export function DramaChatView({
               );
             }
 
+            const prevMsg = idx > 0 ? messages[idx - 1] : null;
+            const grouped = Boolean(
+              prevMsg &&
+                prevMsg.type === "chat" &&
+                prevMsg.senderId === msg.senderId
+            );
             return (
               <ChatMessageBubble
                 key={msg.id}
@@ -274,6 +280,7 @@ export function DramaChatView({
                 senderRole={roleByPlayerId.get(msg.senderId)}
                 text={msg.text}
                 timestamp={msg.createdAt}
+                grouped={grouped}
               />
             );
           })}

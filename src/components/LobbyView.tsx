@@ -235,14 +235,14 @@ export function LobbyView({
 
   return (
     <div className="flex h-[100dvh] flex-col bg-[#0E1621] text-[#F5F5F5]">
-      {/* Header */}
-      <header className="shrink-0 h-14 bg-[#17212B] border-b border-[#242F3D] px-3 flex items-center justify-between gap-2">
+      {/* Header safe-area */}
+      <header className="header-safe shrink-0 bg-card border-b border-border px-2.5 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <button
             type="button"
             onClick={() => setLeaveOpen(true)}
             aria-label="Esci dalla stanza"
-            className="flex size-9 shrink-0 items-center justify-center rounded-full text-[#7F91A4] hover:bg-[#1E2C3A] hover:text-[#F5F5F5]"
+            className="flex size-10 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground"
           >
             <LogOut className="size-4" />
           </button>

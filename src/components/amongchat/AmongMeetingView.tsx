@@ -51,7 +51,7 @@ export function AmongMeetingView({
   const [voting, setVoting] = useState(false);
   const [remainingMs, setRemainingMs] = useState(0);
   const bottomRef = useRef<HTMLDivElement | null>(null);
-  const inputRef = useRef<HTMLInputElement | null>(null);
+  const inputRef = useRef<HTMLTextAreaElement | HTMLInputElement | null>(null);
   const phaseTriggeredRef = useRef<string>("");
 
   const meeting = among.meeting;
