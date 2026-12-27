@@ -344,6 +344,13 @@ export async function sendDramaMessage(params: {
     if (!clueId) return;
 
     const roomRef = doc(db, "rooms", params.roomCode);
+    let sharedPayload: {
+      ownerId: string;
+      ownerName: string;
+      label: string;
+      text: string;
+    } | null = null;
+
     await runTransaction(db, async (tx) => {
       const snap = await tx.get(roomRef);
       if (!snap.exists()) return;
@@ -359,12 +366,37 @@ export async function sendDramaMessage(params: {
         return;
       }
 
+      sharedPayload = {
+        ownerId: target.ownerId ?? "system",
+        ownerName: target.ownerName ?? "Sistema",
+        label: target.label,
+        text: target.text,
+      };
+
       tx.update(roomRef, {
-        [`drama.clues.${clueId}.status`]: "UNLOCKED",
+        [`drama.clues.${clueId}.status`]: "SHARED",
         [`drama.clues.${clueId}.unlockedByName`]: params.senderName,
         lastActivityAt: serverTimestamp(),
       });
     });
+
+    if (sharedPayload !== null) {
+      const payload = sharedPayload as {
+        ownerId: string;
+        ownerName: string;
+        label: string;
+        text: string;
+      };
+      await addDoc(msgsCol, {
+        senderId: payload.ownerId,
+        senderName: payload.ownerName,
+        text: payload.text,
+        type: "shared_clue",
+        clueLabel: payload.label,
+        clueId,
+        createdAt: serverTimestamp(),
+      });
+    }
   } catch {
     // Non-blocking: chat works even if judge API fails
   }
@@ -399,6 +431,55 @@ export async function shareUnlockedClue(params: {
 
     tx.update(roomRef, {
       [`drama.clues.${params.clueId}.status`]: "SHARED",
+      lastActivityAt: serverTimestamp(),
+    });
+  });
+
+  if (clueText) {
+    await addDoc(collection(db, "rooms", params.roomCode, "dramaMessages"), {
+      senderId: params.playerId,
+      senderName: params.playerName,
+      text: clueText,
+      type: "shared_clue",
+      clueLabel,
+      clueId: params.clueId,
+      createdAt: serverTimestamp(),
+    });
+  }
+}
+
+export async function manualUnlockAndShareClue(params: {
+  roomCode: string;
+  playerId: string;
+  playerName: string;
+  clueId: string;
+}): Promise<void> {
+  const roomRef = doc(db, "rooms", params.roomCode);
+  let clueLabel = "📌 Prova condivisa";
+  let clueText = "";
+
+  await runTransaction(db, async (tx) => {
+    const snap = await tx.get(roomRef);
+    if (!snap.exists()) throw new Error("Stanza non trovata.");
+    const room = snap.data() as RoomDoc;
+    if (room.status !== "PLAYING" || !room.drama) {
+      throw new Error("Partita Drama non attiva.");
+    }
+    const clueState = room.drama.clues[params.clueId];
+    if (!clueState) throw new Error("Indizio non trovato.");
+    if (clueState.ownerId !== params.playerId) {
+      throw new Error("Puoi sbloccare manualmente solo i tuoi indizi.");
+    }
+    if (clueState.status === "SHARED") {
+      throw new Error("Questo indizio è già stato condiviso in chat.");
+    }
+
+    clueLabel = clueState.label;
+    clueText = clueState.text;
+
+    tx.update(roomRef, {
+      [`drama.clues.${params.clueId}.status`]: "SHARED",
+      [`drama.clues.${params.clueId}.unlockedByName`]: `${params.playerName} (manuale)`,
       lastActivityAt: serverTimestamp(),
     });
   });

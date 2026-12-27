@@ -10,12 +10,10 @@ import {
 } from "firebase/firestore";
 import {
   Clock,
-  FileSearch,
-  FileText,
   Gavel,
+  Info,
   Lightbulb,
   LogOut,
-  MessageSquare,
   RotateCcw,
   ShieldAlert,
 } from "lucide-react";
@@ -35,6 +33,7 @@ import { formatCountdown } from "@/lib/avatar";
 import { leaveRoom } from "@/lib/gameLogic";
 import {
   handleDramaTimeUp,
+  manualUnlockAndShareClue,
   requestDramaHint,
   resetDramaRoomToLobby,
   sendDramaMessage,
@@ -47,7 +46,6 @@ import {
 } from "@/types/dramaChat";
 import type { PlayerDoc, RoomDoc } from "@/types/game";
 import { DramaChatView } from "@/components/dramachat/DramaChatView";
-import { MyCluesView } from "@/components/dramachat/MyCluesView";
 import { CaseRecapModal } from "@/components/dramachat/CaseRecapModal";
 import { cn } from "@/lib/utils";
 
@@ -57,8 +55,6 @@ interface DramaChatGameProps {
   currentPlayer: PlayerDoc;
 }
 
-type ActiveTab = "chat" | "clues";
-
 export function DramaChatGame({
   roomCode,
   room,
@@ -66,7 +62,6 @@ export function DramaChatGame({
 }: DramaChatGameProps) {
   const router = useRouter();
   const [messages, setMessages] = useState<DramaMessageDoc[]>([]);
-  const [activeTab, setActiveTab] = useState<ActiveTab>("chat");
   const [sending, setSending] = useState(false);
   const [remainingMs, setRemainingMs] = useState(0);
   const [hintBusy, setHintBusy] = useState(false);
@@ -82,7 +77,7 @@ export function DramaChatGame({
   >(undefined);
 
   const timeoutTriggeredRef = useRef(false);
-  const prevUnlockedIdsRef = useRef<Set<string> | null>(null);
+  const prevRevealedIdsRef = useRef<Set<string> | null>(null);
 
   const drama = room.drama;
   const isHost = room.hostId === currentPlayer.id;
@@ -158,28 +153,26 @@ export function DramaChatGame({
     return () => clearInterval(interval);
   }, [drama?.endsAt, drama?.lastHintAt, room.status, roomCode]);
 
-  // Toast when a clue owned by me transitions to UNLOCKED
+  // Toast when a clue is automatically unlocked & shared in chat
   useEffect(() => {
     if (!drama) return;
-    const myUnlocked = new Set(
+    const revealed = new Set(
       Object.values(drama.clues)
-        .filter(
-          (c) => c.ownerId === currentPlayer.id && c.status === "UNLOCKED"
-        )
+        .filter((c) => c.status !== "LOCKED")
         .map((c) => c.id)
     );
-    if (prevUnlockedIdsRef.current !== null) {
-      for (const id of myUnlocked) {
-        if (!prevUnlockedIdsRef.current.has(id)) {
+    if (prevRevealedIdsRef.current !== null) {
+      for (const id of revealed) {
+        if (!prevRevealedIdsRef.current.has(id)) {
           toast.success(
-            "🔓 Hai sbloccato un indizio! Vai su 'I Miei Indizi' per inoltrarlo."
+            "🔓 Indizio sbloccato e inoltrato automaticamente in chat!"
           );
           break;
         }
       }
     }
-    prevUnlockedIdsRef.current = myUnlocked;
-  }, [drama, currentPlayer.id]);
+    prevRevealedIdsRef.current = revealed;
+  }, [drama]);
 
   if (!drama) return null;
 
@@ -220,10 +213,29 @@ export function DramaChatGame({
         clueId,
       });
       toast.success("Prova inoltrata in chat!");
-      setActiveTab("chat");
+      setRecapOpen(false);
     } catch (err) {
       toast.error(
         err instanceof Error ? err.message : "Impossibile inoltrare la prova."
+      );
+    }
+  };
+
+  const handleManualUnlockClue = async (clueId: string) => {
+    try {
+      await manualUnlockAndShareClue({
+        roomCode,
+        playerId: currentPlayer.id,
+        playerName: currentPlayer.nickname,
+        clueId,
+      });
+      toast.success("Indizio sbloccato manualmente e inoltrato in chat!");
+      setRecapOpen(false);
+    } catch (err) {
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : "Impossibile sbloccare manualmente l'indizio."
       );
     }
   };
@@ -234,7 +246,6 @@ export function DramaChatGame({
     try {
       await requestDramaHint(roomCode);
       toast.success("Dritta pubblicata in chat!");
-      setActiveTab("chat");
     } catch (err) {
       toast.error(
         err instanceof Error ? err.message : "Impossibile richiedere una dritta."
@@ -262,7 +273,6 @@ export function DramaChatGame({
         toast.error(
           `Tentativo respinto (${res.matchedCount}/${res.totalPoints} punti centrati).`
         );
-        setActiveTab("chat");
       }
     } catch (err) {
       toast.error(
@@ -339,10 +349,10 @@ export function DramaChatGame({
             variant="outline"
             onClick={() => setRecapOpen(true)}
             className="h-8 px-2 rounded-lg bg-[#1E2C3A] border-[#242F3D] text-[#F5F5F5] hover:bg-[#242F3D] text-[11px] font-semibold gap-1"
-            title="Apri riepilogo del caso e cast"
+            title="Info chat, indizi e cast"
           >
-            <FileText className="size-3.5 text-[#2AABEE]" />
-            Caso
+            <Info className="size-3.5 text-[#2AABEE]" />
+            Info
           </Button>
           <Badge className="bg-[#1E2C3A] text-[#F5B041] border-[#F5B041]/30 text-[10px] px-1.5 py-0.5 tabular-nums gap-1">
             <ShieldAlert className="size-3" />
@@ -384,61 +394,17 @@ export function DramaChatGame({
         )}
       </header>
 
-      {/* Body Tab */}
-      {activeTab === "chat" ? (
-        <DramaChatView
-          messages={messages}
-          currentPlayerId={currentPlayer.id}
-          unlockedCountForMe={unlockedCountForMe}
-          sending={sending}
-          onSendMessage={handleSend}
-          onOpenMyClues={() => setActiveTab("clues")}
-        />
-      ) : (
-        <MyCluesView
-          drama={drama}
-          messages={messages}
-          currentPlayerId={currentPlayer.id}
-          onShareClue={handleShareClue}
-        />
-      )}
+      {/* Area Chat a tutto schermo */}
+      <DramaChatView
+        messages={messages}
+        currentPlayerId={currentPlayer.id}
+        unlockedCountForMe={unlockedCountForMe}
+        sending={sending}
+        onSendMessage={handleSend}
+        onOpenMyClues={() => setRecapOpen(true)}
+      />
 
-      {/* Bottom Tab Bar */}
-      <nav className="shrink-0 grid grid-cols-2 bg-[#17212B] border-t border-[#242F3D] h-12">
-        <button
-          type="button"
-          onClick={() => setActiveTab("chat")}
-          className={cn(
-            "flex items-center justify-center gap-2 text-xs font-semibold transition-colors",
-            activeTab === "chat"
-              ? "text-[#2AABEE] bg-[#1E2C3A]/60"
-              : "text-[#7F91A4] hover:text-[#F5F5F5]"
-          )}
-        >
-          <MessageSquare className="size-4" />
-          Chat Indagine
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab("clues")}
-          className={cn(
-            "relative flex items-center justify-center gap-2 text-xs font-semibold transition-colors",
-            activeTab === "clues"
-              ? "text-[#2AABEE] bg-[#1E2C3A]/60"
-              : "text-[#7F91A4] hover:text-[#F5F5F5]"
-          )}
-        >
-          <FileSearch className="size-4" />
-          I Miei Indizi
-          {unlockedCountForMe > 0 && (
-            <span className="inline-flex size-4 items-center justify-center rounded-full bg-[#4DCD5E] text-[10px] font-bold text-[#0E1621]">
-              {unlockedCountForMe}
-            </span>
-          )}
-        </button>
-      </nav>
-
-      {/* Modale Recap del Caso e Cast */}
+      {/* Modale Info Chat (Caso, Ruolo, Indizi, Cast, Prove) */}
       {recapOpen && (
         <CaseRecapModal
           open={recapOpen}
@@ -446,6 +412,8 @@ export function DramaChatGame({
           drama={drama}
           messages={messages}
           currentPlayerId={currentPlayer.id}
+          onShareClue={handleShareClue}
+          onManualUnlockClue={handleManualUnlockClue}
         />
       )}
 
