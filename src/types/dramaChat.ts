@@ -20,10 +20,12 @@ export interface DramaRoleDef {
 }
 
 export interface DramaInitialMessage {
-  senderSlot?: string;
-  senderName: string;
-  clueLabel: string;
-  text: string;
+  senderSlot: string;
+  text: {
+    easy: string;
+    hard: string;
+  };
+  offsetMinutes?: number;
 }
 
 export interface DramaCaseClue {

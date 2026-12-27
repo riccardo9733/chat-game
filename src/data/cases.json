@@ -6,33 +6,69 @@
     "minPlayers": 2,
     "maxPlayers": 2,
     "culpritType": "external",
-    "synopsis": "Marco, il vostro terzo coinquilino, è sparito stamattina portandosi via la busta con i 1.200€ dell'affitto comune. {{P1}} e {{P2}} sono rimasti soli in chat a cercare di capire perché lo abbia fatto e dove sia finito.",
+    "synopsis": "Stamattina alle 06:45 Marco, il vostro terzo coinquilino, vi ha scritto di aver preso la busta con i 1.200€ dell'affitto comune prima di sparire e staccare l'ultimo accesso. Ora {{P1}} e {{P2}} si trovano nella chat di casa a ricostruire cosa sia successo davvero tra ieri sera e stamattina — prima che il padrone di casa, il signor Ferri, passi a ritirare i soldi.",
     "roles": [
       {
         "slot": "P1",
         "required": true,
         "title": "Il Coinquilino della Stanza Accanto",
-        "publicBio": "Dormi nella stanza di fianco a Marco e gestisci le bollette di casa."
+        "publicBio": "Dormi nella stanza di fianco a Marco, gestisci bollette e garage di casa e sei il primo a esserti accorto che mancava la busta dell'affitto. Sai anche quanto ci tenga il signor Ferri alle sue cose."
       },
       {
         "slot": "P2",
         "required": true,
         "title": "Il Miglior Amico di Marco",
-        "publicBio": "Conosci Marco dal liceo e siete usciti insieme fino a ieri sera."
+        "publicBio": "Conosci Marco dal liceo e ti scrive qualsiasi cosa, anche nei momenti peggiori. Ieri sera sapevi che aveva piani fuori casa e hai ancora contatti in comune con lui (inclusi social e amici)."
       }
     ],
     "initialMessages": [
       {
-        "senderSlot": "NPC",
-        "senderName": "Marco",
-        "clueLabel": "💬 Messaggio fissato (06:45)",
-        "text": "Scusatemi @{{P1}} e @{{P2}}, ho dovuto prendere la busta dell'affitto. Non posso spiegare ora, vi ridarò tutto il mese prossimo. Non cercatemi."
+        "senderSlot": "P1",
+        "offsetMinutes": 8,
+        "text": {
+          "easy": "@{{P2}} svegliati ti prego!! La busta con i 1.200€ dell'affitto è sparita dal mobile in ingresso. Marco ha lasciato un messaggio alle 6:45 dicendo 'scusatemi, vi ridò tutto il mese prossimo, non cercatemi' e poi ha staccato il telefono.",
+          "hard": "@{{P2}} dimmi che è uno scherzo. In ingresso non c'è più la busta dell'affitto e Marco non risponde al telefono. Mi ha scritto solo due righe assurde stamattina presto e poi è sparito."
+        }
       },
       {
-        "senderSlot": "NPC",
-        "senderName": "Sistema",
-        "clueLabel": "📌 Archivio",
-        "text": "Marco ha disattivato l'ultimo accesso e non risponde alle chiamate."
+        "senderSlot": "P2",
+        "offsetMinutes": 7,
+        "text": {
+          "easy": "Ma che stai dicendo?! L'ho visto fino a tardi ieri sera e non era tipo da scappare per debiti… Anzi, era super agitato ma per tutt'altro. A che ora è rientrato stanotte?",
+          "hard": "Aspetta cosa?? Io ieri sera l'ho sentito ed era strano, ma non sembrava uno nei guai con i soldi. Hai guardato se è tornato a dormire stanotte?"
+        }
+      },
+      {
+        "senderSlot": "P1",
+        "offsetMinutes": 5,
+        "text": {
+          "easy": "Guarda, io ho il sonno leggero e stanotte verso le 2:30 mi ha svegliato qualcosa dal cortile/garage… ma non sono sceso a controllare. Poi stamattina Marco non c'era già più. Tu sai con chi è uscito ieri sera?",
+          "hard": "Non lo so di preciso, mi pare di aver sentito casino giù stanotte ma ero mezzo addormentato e non ho collegato. Da te com'era quando l'hai lasciato ieri?"
+        }
+      },
+      {
+        "senderSlot": "P2",
+        "offsetMinutes": 4,
+        "text": {
+          "easy": "Ieri sera voleva assolutamente fare colpo su una ragazza, mi sembrava gasatissimo. Però perché diavolo gli servirebbero proprio 1.200€ in contanti all'alba?! Non ha senso, a meno che non abbia rotto qualcosa…",
+          "hard": "Era su di giri, tutta la sera a parlare di fare bella figura… Boh, mi sembra assurdo che sparisca per i soldi proprio adesso. Qualcosa in casa è fuori posto?"
+        }
+      },
+      {
+        "senderSlot": "P1",
+        "offsetMinutes": 2,
+        "text": {
+          "easy": "In cucina sul tavolo c'è ancora la sua busta paga e qualche chiave, e poi c'è la storia del garage condiviso con il signor Ferri… Se è successo qualcosa lì sotto siamo nei guai neri.",
+          "hard": "In casa tutto normale tranne le sue cose buttate in giro in cucina. Non ho ancora controllato di sotto, ma ho una brutta sensazione."
+        }
+      },
+      {
+        "senderSlot": "P2",
+        "offsetMinutes": 1,
+        "text": {
+          "easy": "Controllo se ha lasciato qualche app aperta o se mi scrive il nostro giro di amici, tipo quelli che lavorano con le auto o le moto. E poi dobbiamo capire dove si sia nascosto adesso!",
+          "hard": "Intanto provo a sentire un paio di amici che lo conoscono bene e vedo se mi risponde da qualche parte. Non può essere andato lontano."
+        }
       }
     ],
     "clues": [
@@ -99,57 +135,125 @@
     "minPlayers": 4,
     "maxPlayers": 6,
     "culpritType": "external",
-    "synopsis": "Mancano 2 ore al matrimonio di Lorenzo e Chiara, ma Lorenzo ha lasciato il gruppo ed è sparito con la sua auto. {{P1}}, {{P2}}, {{P3}} e {{P4}} devono ricostruire cosa sia successo prima che salti tutta la cerimonia.",
+    "synopsis": "Mancano solo 2 ore al matrimonio di Lorenzo e Chiara nell'hotel sul lago, ma stamattina Lorenzo ha abbandonato il gruppo WhatsApp, ha caricato la sua auto ed è sparito senza rispondere a nessuno. Chiara è in lacrime e {{P1}}, {{P2}}, {{P3}} e {{P4}} (con gli altri presenti in hotel) devono ricostruire cos'è successo stanotte prima che salti tutta la cerimonia.",
     "roles": [
       {
         "slot": "P1",
         "required": true,
         "title": "Il Testimone dello Sposo",
-        "publicBio": "Sei stato con Lorenzo alla cena pre-matrimonio fino a mezzanotte."
+        "publicBio": "Sei il migliore amico di Lorenzo e siete rimasti insieme alla cena pre-matrimonio fino a mezzanotte. Se Lorenzo ha scritto qualcosa a qualcuno stamattina, probabilmente sei il primo."
       },
       {
         "slot": "P2",
         "required": true,
         "title": "Sorella / Fratello della Sposa",
-        "publicBio": "Conosci tutti i segreti di Chiara e hai aiutato a organizzare il viaggio di nozze."
+        "publicBio": "Conosci tutti i segreti di Chiara — anche quelli del suo passato recente — e l'hai aiutata a organizzare il viaggio di nozze."
       },
       {
         "slot": "P3",
         "required": true,
         "title": "Wedding Planner",
-        "publicBio": "Gestisci l'hotel, i fornitori e hai accesso alle telecamere e allo staff."
+        "publicBio": "Gestisci l'hotel, lo staff (barista, reception) e i fornitori. Hai accesso alle telecamere del parcheggio per controllare movimenti e partenze."
       },
       {
         "slot": "P4",
         "required": true,
         "title": "Amico d'Infanzia",
-        "publicBio": "Dormivi nella camera di fronte a quella di Sofia, la cugina della sposa."
+        "publicBio": "Dormi nel corridoio di fronte alla camera di Sofia, la cugina della sposa. Conosci bene le dinamiche della famiglia e chi non vede di buon occhio le nozze."
       },
       {
         "slot": "P5",
         "required": false,
         "title": "Il Fotografo",
-        "publicBio": "Eri già in hotel alle 07:30 per gli scatti preparatori."
+        "publicBio": "Eri già in hotel alle 07:30 per gli scatti preparatori e hai girato tra hall e giardini mentre gli altri dormivano ancora."
       },
       {
         "slot": "P6",
         "required": false,
         "title": "Il DJ della Festa",
-        "publicBio": "Hai allestito la consolle nel cortile dell'hotel ieri sera fino a tardi."
+        "publicBio": "Sei rimasto nel cortile dell'hotel fino a notte fonda a smontare e sistemare la consolle dopo la cena."
       }
     ],
     "initialMessages": [
       {
-        "senderSlot": "NPC",
-        "senderName": "Chiara (Sposa)",
-        "clueLabel": "💬 Messaggio fissato (09:12)",
-        "text": "Ragazzi non è uno scherzo! @{{P1}} e @{{P3}}, Lorenzo non è in hotel, non risponde al telefono e la receptionist dice che è uscito di corsa alle 7:30."
+        "senderSlot": "P3",
+        "offsetMinutes": 10,
+        "text": {
+          "easy": "Emergenza assoluta: Chiara mi ha appena chiamata in lacrime. Lorenzo ha lasciato il gruppo alle 7:41, la receptionist lo ha visto uscire di corsa verso il parcheggio alle 7:30 e ora non risponde a nessuno. Mancano 2 ore al sì!",
+          "hard": "Ragazzi fermate tutto, c'è un problema serio con lo sposo. Lorenzo ha abbandonato la chat stamattina presto e nessuno riesce a rintracciarlo. Chiara è nel panico."
+        }
       },
       {
-        "senderSlot": "NPC",
-        "senderName": "Sistema",
-        "clueLabel": "📌 Archivio",
-        "text": "Lorenzo ha lasciato il gruppo alle 07:41."
+        "senderSlot": "P1",
+        "offsetMinutes": 9,
+        "text": {
+          "easy": "Aspettate… ma com'è possibile?! Ieri sera a cena fino a mezzanotte era tranquillissimo. Però stamattina mi sono svegliato tardi e non ho controllato se mi avesse mandato SMS o se avesse pagato qualcosa in giro.",
+          "hard": "Non ci credo, ieri sera a cena stava bene e rideva con tutti. Qualcuno l'ha sentito dopo mezzanotte?"
+        }
+      },
+      {
+        "senderSlot": "P2",
+        "offsetMinutes": 8,
+        "text": {
+          "easy": "Chiara giura che non hanno litigato! È solo disperata e continua a ripetere di non capire cosa possa aver visto Lorenzo. E il viaggio di nozze era già pronto…",
+          "hard": "Io sono con Chiara e non ha la minima idea di cosa gli sia preso. Tra loro ieri era tutto normale, vi giuro."
+        }
+      },
+      {
+        "senderSlot": "P4",
+        "offsetMinutes": 6,
+        "text": {
+          "easy": "Ragazzi, non voglio fare gossip eh, ma Sofia (la cugina di Chiara) stamattina aveva una faccia stranissima quando sono passato davanti alla sua camera. @{{P3}} lo staff ha visto Lorenzo dopo mezzanotte?",
+          "hard": "Scusate ma qui c'è qualcosa di strano in hotel… anche nel mio corridoio stamattina c'era un'aria tesissima. @{{P3}} il personale sa nulla?"
+        }
+      },
+      {
+        "senderSlot": "P5",
+        "offsetMinutes": 5,
+        "text": {
+          "easy": "Io ero già nella hall alle 07:35 con la macchina fotografica per i preparativi! Credo proprio di aver visto passare qualcuno di corsa ma non gli ho dato peso subito.",
+          "hard": "Io sono arrivato presto stamattina per lavorare nella hall, c'era un po' di via vai ma non pensavo stesse succedendo un casino simile."
+        }
+      },
+      {
+        "senderSlot": "P6",
+        "offsetMinutes": 4,
+        "text": {
+          "easy": "Io ieri notte ho finito di avvolgere i cavi nel cortile verso l'1:20… e di gente sveglia a quell'ora ce n'era più di quanto credete.",
+          "hard": "Beh io sono stato l'ultimo ad andare a dormire ieri notte nel cortile, e sinceramente la serata non era proprio calma."
+        }
+      },
+      {
+        "senderSlot": "P3",
+        "offsetMinutes": 3,
+        "text": {
+          "easy": "Ho chiesto sia al barista di turno stanotte che ai ragazzi delle telecamere del parcheggio. Intanto cerchiamo di capire se ha preso una direzione precisa o se è solo in giro vicino alla chiesa.",
+          "hard": "Sto provando a sentire un po' di gente dello staff e a capire se riusciamo a rivedere qualcosa. Tenetemi aggiornata se vi vengono in mente dettagli."
+        }
+      },
+      {
+        "senderSlot": "P1",
+        "offsetMinutes": 2,
+        "text": {
+          "easy": "Ma secondo voi gli è arrivato qualche messaggio strano dopo cena? Tipo da @{{P2}}, da qualcuno della famiglia, o da Sofia?",
+          "hard": "Non lo so ragazzi, mi sembra che manchi un pezzo gigante. Qualcuno sa se ha discusso con qualche invitato ieri?"
+        }
+      },
+      {
+        "senderSlot": "P2",
+        "offsetMinutes": 1,
+        "text": {
+          "easy": "Io sono qui accanto a Chiara, chiedetemi pure qualsiasi cosa sul suo passato o sul viaggio di nozze se vi serve — basta che capiamo perché Lorenzo è scappato!",
+          "hard": "Ditemi cosa devo chiedere a Chiara senza farla agitare ancora di più. Io sto provando a non perdere la calma."
+        }
+      },
+      {
+        "senderSlot": "P4",
+        "offsetMinutes": 1,
+        "text": {
+          "easy": "Prima di giudicare Lorenzo, io verificherei cosa gira sui telefoni di certi parenti… Secondo me c'è un nome che qui in chat non è ancora uscito.",
+          "hard": "Boh, ho una sensazione bruttissima. Parliamoci chiaro prima che qualcuno faccia una stupidaggine."
+        }
       }
     ],
     "clues": [
@@ -232,57 +336,125 @@
     "minPlayers": 4,
     "maxPlayers": 6,
     "culpritType": "internal",
-    "synopsis": "Siete bloccati in un rifugio di montagna durante una bufera. Alle 22:00 salta la luce per 10 minuti; quando torna, il gestore Ettore è sparito e la porta sul retro è spalancata. Uno tra {{P1}}, {{P2}}, {{P3}} e {{P4}} nasconde la verità.",
+    "synopsis": "Siete bloccati in un rifugio di montagna durante una bufera a -12 gradi, senza segnale esterno. Alle 22:00 la luce è saltata di colpo per 10 minuti; quando è tornata, il gestore Ettore era sparito nel nulla, il suo piumone rosso era ancora appeso all'attaccapanni e la porta sul retro verso il bosco era spalancata. Uno tra {{P1}}, {{P2}}, {{P3}} e {{P4}} sta mentendo.",
     "roles": [
       {
         "slot": "P1",
         "required": true,
         "title": "La Guida del Gruppo",
-        "publicBio": "Conosci bene la montagna e hai controllato subito le tracce fuori dal rifugio."
+        "publicBio": "Conosci bene la montagna e i dintorni del rifugio. Appena tornata la luce sei uscito subito a controllare la neve fuori dalla porta sul retro."
       },
       {
         "slot": "P2",
         "required": true,
         "title": "Amico del Gestore",
-        "publicBio": "Vieni in questo rifugio da anni e conosci tutte le stanze, inclusa la cantina."
+        "publicBio": "Vieni in questo rifugio da anni e conosci tutte le stanze (inclusa la cantina) e le abitudini di Ettore. Hai tenuto d'occhio anche il resto del gruppo durante la serata."
       },
       {
         "slot": "P3",
         "required": true,
         "title": "Il Tesoriere del Weekend",
-        "publicBio": "Ti occupi dei conti della vacanza e indossi un pesante maglione di lana verde."
+        "publicBio": "Ti occupi dei conti e dell'incasso della vacanza insieme a Ettore. Stasera indossi un pesante maglione di lana verde."
       },
       {
         "slot": "P4",
         "required": true,
         "title": "Il Tecnico del Gruppo",
-        "publicBio": "Sei andato subito a controllare il quadro elettrico quando è saltata la corrente."
+        "publicBio": "Quando è saltata la corrente sei andato subito a controllare il quadro elettrico di sotto per capire se era colpa della bufera."
       },
       {
         "slot": "P5",
         "required": false,
         "title": "Il Cuoco del Gruppo",
-        "publicBio": "Stavi sistemando la cucina vicino alla porta della cantina prima del blackout."
+        "publicBio": "Poco prima del blackout stavi sistemando la cucina, proprio vicino alla porta che scende verso la cantina."
       },
       {
         "slot": "P6",
         "required": false,
         "title": "L'Insonne",
-        "publicBio": "Eri seduto al bancone del bar per tutto il tempo della bufera."
+        "publicBio": "Hai passato tutta la serata seduto al bancone del bar, tra un bicchiere e il telefono senza segnale."
       }
     ],
     "initialMessages": [
       {
-        "senderSlot": "NPC",
-        "senderName": "Sistema",
-        "clueLabel": "⚠️ Emergenza (22:12)",
-        "text": "La luce è tornata dopo 10 minuti di buio totale. Ettore il gestore non si trova in nessuna stanza e la porta sul retro verso il bosco è aperta."
+        "senderSlot": "P2",
+        "offsetMinutes": 10,
+        "text": {
+          "easy": "Ragazzi ho appena finito di girare tutte le camere: Ettore non è in rifugio! E il suo piumone rosso è ancora appeso all'attaccapanni… impossibile che sia uscito da solo a -12 gradi.",
+          "hard": "Non lo trovo da nessuna parte. Le sue cose invernali sono ancora all'ingresso, non ha senso."
+        }
       },
       {
-        "senderSlot": "NPC",
-        "senderName": "Nota del Rifugio",
-        "clueLabel": "🧥 Dettaglio all'ingresso",
-        "text": "Il piumone rosso di Ettore è ancora appeso all'attaccapanni: impossibile sia uscito volontariamente a -12 gradi."
+        "senderSlot": "P1",
+        "offsetMinutes": 9,
+        "text": {
+          "easy": "La porta sul retro verso il bosco era spalancata! Sono uscito un attimo con la torcia a controllare la neve fresca e il sentiero, c'è qualcosa che non mi torna proprio.",
+          "hard": "La porta sul retro era aperta, sono uscito a dare un'occhiata veloce ma fuori c'è una bufera assurda."
+        }
+      },
+      {
+        "senderSlot": "P4",
+        "offsetMinutes": 8,
+        "text": {
+          "easy": "Aspettate un attimo… tutti diamo per scontato che sia stata la bufera a far saltare la luce alle 22:00, ma io il quadro elettrico l'ho guardato da vicino…",
+          "hard": "Comunque quel blackout alle 22:00 è stato strano forte, dieci minuti secchi di buio totale."
+        }
+      },
+      {
+        "senderSlot": "P3",
+        "offsetMinutes": 6,
+        "text": {
+          "easy": "Calma ragazzi, non iniziamo a fare accuse a caso! Probabilmente è uscito a controllare il generatore esterno e si è perso. E poi perché guardate tutti me?",
+          "hard": "Dai non fasciamoci la testa, sarà uscito un secondo per qualcosa di urgente. Intanto restiamo uniti."
+        }
+      },
+      {
+        "senderSlot": "P5",
+        "offsetMinutes": 5,
+        "text": {
+          "easy": "Io prima del buio ero in cucina, proprio accanto alla porta della cantina… non sono mica sicuro che Ettore fosse salito al piano di sopra.",
+          "hard": "Ero in cucina a riordinare poco prima che saltasse tutto, ma al buio non si capiva niente."
+        }
+      },
+      {
+        "senderSlot": "P6",
+        "offsetMinutes": 4,
+        "text": {
+          "easy": "Scusate ma il cellulare di Ettore non stava nemmeno con lui… è rimasto qui vicino al bancone del bar da ore.",
+          "hard": "Qui al bar non si è mosso niente, ma c'è un sacco di roba lasciata in giro."
+        }
+      },
+      {
+        "senderSlot": "P2",
+        "offsetMinutes": 3,
+        "text": {
+          "easy": "Ecco, bravo @{{P4}}! Se non è uscito nel bosco dobbiamo controllare bene la cantina e anche dove si trovava ognuno di noi alle 22:00… qualcuno mancava in sala?",
+          "hard": "Ricostruiamo i movimenti prima delle 22:00. Chi era dove quando è andata via la luce?"
+        }
+      },
+      {
+        "senderSlot": "P3",
+        "offsetMinutes": 2,
+        "text": {
+          "easy": "Io stavo sistemando un paio di cose con il mio maglione verde di lana perché si gela qua dentro. Però i conti del rifugio li ho fatti prima, non ho nulla da nascondere!",
+          "hard": "Io sono stato tutto il tempo a pensare ai conti del weekend e ho freddo pure col maglione pesante. Fatemi le domande che volete."
+        }
+      },
+      {
+        "senderSlot": "P1",
+        "offsetMinutes": 1,
+        "text": {
+          "easy": "Qualcosa puzza davvero: se volete vi dico subito cosa ho visto fuori nella neve vicino alla porta sul retro e al capanno.",
+          "hard": "Non so voi ma questa storia del bosco non mi convince affatto. Guardiamo i fatti."
+        }
+      },
+      {
+        "senderSlot": "P4",
+        "offsetMinutes": 1,
+        "text": {
+          "easy": "Chiediamoci anche se qualcuno aveva litigato con Ettore oggi pomeriggio… di solito non sparisci a caso proprio durante una bufera.",
+          "hard": "Boh, speriamo solo di non essere chiusi qua dentro con qualcuno che ci sta raccontando bugie."
+        }
       }
     ],
     "clues": [
@@ -357,75 +529,165 @@
     "minPlayers": 8,
     "maxPlayers": 10,
     "culpritType": "internal",
-    "synopsis": "Stamattina il progetto segreto 'Nova' è finito sui giornali concorrenti, 12 ore dopo la festa aziendale. Il file è stato scaricato ieri sera tra le 22:30 e le 23:00 dal PC della sala riunioni con l'account di {{P1}}. La talpa è in questa chat.",
+    "synopsis": "Stamattina il PDF segreto del progetto 'Nova' è finito sui giornali concorrenti, appena 12 ore dopo la festa aziendale. Il file è stato scaricato ieri sera tra le 22:30 e le 23:00 dal PC della sala riunioni usando l'account di {{P1}}, e il CEO minaccia licenziamenti in blocco se la talpa non salta fuori oggi. La persona responsabile è in questa chat.",
     "roles": [
       {
         "slot": "P1",
         "required": true,
         "title": "Project Manager",
-        "publicBio": "Sei il responsabile del progetto Nova. Tutti ti accusano perché risultano le tue credenziali."
+        "publicBio": "Sei il responsabile del progetto Nova e tutti ti guardano male perché dai log risultano le tue credenziali. Ricorda però bene cosa è successo al buffet ieri sera!"
       },
       {
         "slot": "P2",
         "required": true,
         "title": "Responsabile IT",
-        "publicBio": "Gestisci i server aziendali e hai analizzato i log del download notturno."
+        "publicBio": "Gestisci i server aziendali e stamattina hai analizzato i log del PC della sala riunioni per conto del CEO."
       },
       {
         "slot": "P3",
         "required": true,
         "title": "Marketing Specialist",
-        "publicBio": "Hai curato gli inviti della festa e hai passato la serata vicino al buffet."
+        "publicBio": "Hai curato gli inviti della festa e hai passato gran parte della serata nei pressi del buffet a parlare con colleghi e ospiti."
       },
       {
         "slot": "P4",
         "required": true,
         "title": "Fotografo dell'Evento",
-        "publicBio": "Hai scattato decine di foto durante tutta la festa tra le 22:00 e mezzanotte."
+        "publicBio": "Hai girato tutta la sala scattando decine di foto tra le 22:00 e mezzanotte: il tuo rullino potrebbe inchiodare o salvare parecchie persone."
       },
       {
         "slot": "P5",
         "required": true,
         "title": "Responsabile HR",
-        "publicBio": "Conosci i contratti, le tensioni interne e gestisci l'indagine aziendale."
+        "publicBio": "Conosci i contratti, le richieste di aumento negate e tutte le tensioni interne tra i dipendenti."
       },
       {
         "slot": "P6",
         "required": true,
         "title": "Amministrazione (2° Piano)",
-        "publicBio": "Sei arrivato per primo in ufficio stamattina e hai controllato stampanti e scrivanie."
+        "publicBio": "Sei arrivato per primo in ufficio stamattina presto e hai fatto un giro tra stampanti, scrivanie e documenti dimenticati."
       },
       {
         "slot": "P7",
         "required": true,
         "title": "Responsabile Catering",
-        "publicBio": "Eri dietro il tavolo del buffet per tutta la serata della festa."
+        "publicBio": "Sei rimasto dietro il tavolo del buffet per tutta la festa e hai visto ogni singola scena che succedeva davanti ai drink."
       },
       {
         "slot": "P8",
         "required": true,
         "title": "Assistente di Direzione",
-        "publicBio": "Hai la lista degli accessi alle porte elettroniche della sala riunioni."
+        "publicBio": "Hai accesso al registro elettronico delle porte badge della sala riunioni con orari precisi al minuto."
       },
       {
         "slot": "P9",
         "required": false,
         "title": "Sicurezza all'Ingresso",
-        "publicBio": "Hai controllato il registro ingressi della festa per tutta la sera."
+        "publicBio": "Hai controllato il registro ingressi e uscite dell'edificio per tutta la durata della festa aziendale."
       },
       {
         "slot": "P10",
         "required": false,
         "title": "Stagista Team Nova",
-        "publicBio": "Sei uscito spesso in terrazza a prendere aria durante la festa."
+        "publicBio": "Durante la festa sei uscito più volte in terrazza a prendere aria e fumare."
       }
     ],
     "initialMessages": [
       {
-        "senderSlot": "NPC",
-        "senderName": "CEO (Messaggio Inoltrato)",
-        "clueLabel": "🚨 Emergenza (08:30)",
-        "text": "Il PDF del progetto Nova è su tutti i giornali. @{{P2}} mi conferma che il file è stato scaricato ieri sera tra le 22:30 e le 23:00 dal PC della sala riunioni con l'account di @{{P1}}."
+        "senderSlot": "P2",
+        "offsetMinutes": 14,
+        "text": {
+          "easy": "Ragazzi ho appena finito la call con il CEO: è furioso. Il PDF segreto di Nova è su tutti i giornali stamattina. Dai log risulta scaricato ieri tra le 22:30 e le 23:00 dal PC della sala riunioni con l'account di @{{P1}}.",
+          "hard": "Non è un bel buongiorno… il CEO ci sta mettendo tutti sotto esame. Il file di Nova è uscito fuori ieri sera tardi dalla sala riunioni e risulta l'account di @{{P1}}."
+        }
+      },
+      {
+        "senderSlot": "P1",
+        "offsetMinutes": 13,
+        "text": {
+          "easy": "MA NON SONO STATO IO! @{{P2}} sai benissimo che ieri sera ero alla festa e non ho mai dato la mia password a nessuno. Controlla meglio i log del login!",
+          "hard": "State scherzando spero?! Non sono nemmeno entrato in sala riunioni ieri sera, controllate pure chi c'era vicino al buffet!"
+        }
+      },
+      {
+        "senderSlot": "P8",
+        "offsetMinutes": 12,
+        "text": {
+          "easy": "Io ho appena scaricato il registro elettronico della porta della sala riunioni… ci sono orari molto precisi tra le 22:30 e le 22:45.",
+          "hard": "Ho anch'io i dati degli accessi alle porte di quel piano, se vogliamo mettere in fila gli orari."
+        }
+      },
+      {
+        "senderSlot": "P4",
+        "offsetMinutes": 11,
+        "text": {
+          "easy": "Aspettate: io ho decine di foto della festa tra le 22:25 e le 22:55! Posso verificare subito chi aveva un alibi in sala e chi invece era sparito.",
+          "hard": "Beh, almeno una mano ve la posso dare con le foto della serata, appena mi chiedete controllo chi compariva."
+        }
+      },
+      {
+        "senderSlot": "P7",
+        "offsetMinutes": 10,
+        "text": {
+          "easy": "Se parliamo del buffet, io ieri sera ero proprio lì dietro a servire lo spumante… ho visto tutto il casino con @{{P1}} e qualcun altro.",
+          "hard": "Dal tavolo del buffet si vedevano un bel po' di movimenti ieri sera, ma lasciatemi controllare bene i ricordi."
+        }
+      },
+      {
+        "senderSlot": "P3",
+        "offsetMinutes": 9,
+        "text": {
+          "easy": "Ehi, calmiamoci tutti prima di puntare il dito! Alla festa c'era un sacco di gente e pure io ero tra il buffet e la sala. Non è che è entrato un estraneo?",
+          "hard": "Dai non partiamo con la caccia alle streghe. Chi lo dice che non sia stato qualcuno di esterno o un semplice errore?"
+        }
+      },
+      {
+        "senderSlot": "P9",
+        "offsetMinutes": 8,
+        "text": {
+          "easy": "Dall'ingresso principale posso dirti che tengo il registro di chi entra ed esce… chiedetemi pure se c'erano estranei alla festa.",
+          "hard": "Io ero alla porta principale tutta la sera, posso confermarvi cosa è successo agli ingressi."
+        }
+      },
+      {
+        "senderSlot": "P5",
+        "offsetMinutes": 7,
+        "text": {
+          "easy": "Dal lato HR non mi stupirei se fosse un caso di malumore interno… negli ultimi giorni c'era parecchia tensione su stipendi e colloqui fuori.",
+          "hard": "Come HR preferisco non fare nomi finché non ci sono prove, ma in azienda ultimamente l'aria era tesa."
+        }
+      },
+      {
+        "senderSlot": "P6",
+        "offsetMinutes": 6,
+        "text": {
+          "easy": "E stamattina quando sono arrivato per primo al 2° piano ho trovato una cosa decisamente strana vicino alla stampante…",
+          "hard": "Sono arrivato presto in amministrazione stamattina e l'ufficio non era proprio vuoto di sorprese."
+        }
+      },
+      {
+        "senderSlot": "P10",
+        "offsetMinutes": 5,
+        "text": {
+          "easy": "Io sono uscito spesso in terrazza a prendere aria verso le 22:50… non ero l'unico agitato al telefono là fuori.",
+          "hard": "Ho fatto su e giù dalla terrazza un paio di volte durante la festa, ma mi facevo i fatti miei."
+        }
+      },
+      {
+        "senderSlot": "P1",
+        "offsetMinutes": 3,
+        "text": {
+          "easy": "Allora qualcuno deve avermi fregato il badge o qualcos'altro durante quel casino al buffet! Non lascio mica il portabadge in giro per divertimento.",
+          "hard": "In quella confusione della festa può succedere di tutto, anche perdere di vista le proprie cose per dieci minuti."
+        }
+      },
+      {
+        "senderSlot": "P2",
+        "offsetMinutes": 2,
+        "text": {
+          "easy": "Perfetto, mettiamo insieme i pezzi: come è stato usato l'account di @{{P1}}, chi ha aperto la sala riunioni e chi sparisce dalle foto tra le 22:30 e le 23:00!",
+          "hard": "Non perdiamo tempo: verifichiamo alibi, log e chi avrebbe avuto un motivo per vendere il progetto ai concorrenti."
+        }
       }
     ],
     "clues": [

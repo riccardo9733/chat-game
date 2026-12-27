@@ -223,7 +223,8 @@ export async function startDramaGame(roomCode: string): Promise<void> {
     };
   }
 
-  const endsAt = Timestamp.fromMillis(Date.now() + settings.timerSeconds * 1000);
+  const nowMs = Date.now();
+  const endsAt = Timestamp.fromMillis(nowMs + settings.timerSeconds * 1000);
   const dramaState: DramaState = {
     caseId: selectedCase.id,
     caseTitle: selectedCase.title,
@@ -255,20 +256,35 @@ export async function startDramaGame(roomCode: string): Promise<void> {
     lastActivityAt: serverTimestamp(),
   });
 
-  await batch.commit();
-
-  // Insert initial messages sequentially so timestamps keep narrative order
+  // Pre-populate realistic chat bubbles written by active participants
   const msgsCol = collection(db, "rooms", roomCode, "dramaMessages");
-  for (const initMsg of selectedCase.initialMessages) {
-    await addDoc(msgsCol, {
-      senderId: "system",
-      senderName: interpolateCaseText(initMsg.senderName, slotMap),
-      text: interpolateCaseText(initMsg.text, slotMap),
-      type: "initial_clue",
-      clueLabel: interpolateCaseText(initMsg.clueLabel, slotMap),
-      createdAt: serverTimestamp(),
+  const activeInitialMessages = selectedCase.initialMessages.filter(
+    (initMsg) => Boolean(slotToPlayer[initMsg.senderSlot])
+  );
+  const totalInitial = activeInitialMessages.length;
+
+  activeInitialMessages.forEach((initMsg, index) => {
+    const owner = slotToPlayer[initMsg.senderSlot];
+    const fallbackOffsetMin = totalInitial - index;
+    const offsetMin =
+      typeof initMsg.offsetMinutes === "number"
+        ? initMsg.offsetMinutes
+        : fallbackOffsetMin;
+    const createdAtMs = nowMs - offsetMin * 60_000 + index * 1_000;
+    const variantText =
+      initMsg.text[settings.difficulty] ?? initMsg.text.easy;
+
+    const msgRef = doc(msgsCol);
+    batch.set(msgRef, {
+      senderId: owner.id,
+      senderName: owner.nickname,
+      text: interpolateCaseText(variantText, slotMap),
+      type: "chat",
+      createdAt: Timestamp.fromMillis(createdAtMs),
     });
-  }
+  });
+
+  await batch.commit();
 }
 
 export async function sendDramaMessage(params: {

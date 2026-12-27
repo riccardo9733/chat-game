@@ -57,9 +57,7 @@ export function CaseRecapModal({
   const myClues = Object.values(drama.clues).filter(
     (clue) => clue.ownerId === currentPlayerId
   );
-  const collectedProofs = messages.filter(
-    (m) => m.type === "initial_clue" || m.type === "shared_clue"
-  );
+  const collectedProofs = messages.filter((m) => m.type === "shared_clue");
 
   const handleShare = async (clueId: string) => {
     if (!onShareClue) return;
