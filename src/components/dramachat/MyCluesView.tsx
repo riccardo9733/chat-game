@@ -9,20 +9,16 @@ import {
   Search,
   Send,
   Unlock,
+  User,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
-import type {
-  DramaCase,
-  DramaMessageDoc,
-  DramaState,
-} from "@/types/dramaChat";
+import type { DramaMessageDoc, DramaState } from "@/types/dramaChat";
 
 interface MyCluesViewProps {
-  selectedCase: DramaCase;
   drama: DramaState;
   messages: DramaMessageDoc[];
   currentPlayerId: string;
@@ -30,7 +26,6 @@ interface MyCluesViewProps {
 }
 
 export function MyCluesView({
-  selectedCase,
   drama,
   messages,
   currentPlayerId,
@@ -38,12 +33,10 @@ export function MyCluesView({
 }: MyCluesViewProps) {
   const [sharingId, setSharingId] = useState<string | null>(null);
 
-  const myClues = selectedCase.clues
-    .map((meta) => ({
-      meta,
-      state: drama.clues[meta.id],
-    }))
-    .filter((entry) => entry.state && entry.state.ownerId === currentPlayerId);
+  const myRole = drama.cast.find((c) => c.playerId === currentPlayerId);
+  const myClues = Object.values(drama.clues).filter(
+    (clue) => clue.ownerId === currentPlayerId
+  );
 
   const collectedProofs = messages.filter(
     (m) => m.type === "initial_clue" || m.type === "shared_clue"
@@ -61,6 +54,30 @@ export function MyCluesView({
   return (
     <ScrollArea className="flex-1 min-h-0 overscroll-contain bg-[#0E1621]">
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-5 p-4 pb-8">
+        {/* Mini-card del proprio ruolo */}
+        {myRole && (
+          <Card className="bg-[#17212B] border-[#2AABEE]/40 py-3 shadow-none">
+            <CardContent className="px-3.5 flex items-start gap-2.5">
+              <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#2AABEE]/15 text-[#2AABEE]">
+                <User className="size-4" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-[#2AABEE]">
+                    Il tuo ruolo
+                  </span>
+                </div>
+                <p className="text-sm font-semibold text-[#F5F5F5] leading-snug mt-0.5">
+                  {myRole.roleTitle}
+                </p>
+                <p className="text-xs text-[#7F91A4] leading-relaxed mt-0.5">
+                  {myRole.publicBio}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         {/* Sezione: I Miei Indizi */}
         <section className="flex flex-col gap-2.5">
           <div className="flex items-center justify-between">
@@ -90,15 +107,15 @@ export function MyCluesView({
             </Card>
           ) : (
             <div className="flex flex-col gap-2.5">
-              {myClues.map(({ meta, state }) => {
-                const isLocked = state.status === "LOCKED";
-                const isUnlocked = state.status === "UNLOCKED";
-                const isShared = state.status === "SHARED";
+              {myClues.map((clue) => {
+                const isLocked = clue.status === "LOCKED";
+                const isUnlocked = clue.status === "UNLOCKED";
+                const isShared = clue.status === "SHARED";
                 const isEncrypted = isLocked && drama.difficulty === "hard";
 
                 return (
                   <Card
-                    key={meta.id}
+                    key={clue.id}
                     className={cn(
                       "py-3.5 shadow-none border transition-colors",
                       isUnlocked && "bg-[#17212B] border-[#4DCD5E]",
@@ -109,7 +126,7 @@ export function MyCluesView({
                     <CardContent className="px-3.5 flex flex-col gap-2.5">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-semibold text-[#F5F5F5]">
-                          {isEncrypted ? "🔒 Allegato criptato" : meta.label}
+                          {isEncrypted ? "🔒 Allegato criptato" : clue.label}
                         </span>
                         {isLocked && (
                           <Badge className="bg-[#1E2C3A] text-[#F5B041] border-[#F5B041]/30 gap-1 text-[10px]">
@@ -143,7 +160,7 @@ export function MyCluesView({
                             isShared ? "text-[#7F91A4]" : "text-[#F5F5F5]"
                           )}
                         >
-                          {meta.text}
+                          {clue.text}
                         </p>
                       )}
 
@@ -156,19 +173,19 @@ export function MyCluesView({
 
                       {isUnlocked && (
                         <>
-                          {state.unlockedByName && (
+                          {clue.unlockedByName && (
                             <p className="text-[11px] text-[#4DCD5E]">
-                              Sbloccato grazie a {state.unlockedByName}
+                              Sbloccato grazie a {clue.unlockedByName}
                             </p>
                           )}
                           <Button
                             type="button"
-                            disabled={sharingId === meta.id}
-                            onClick={() => handleShare(meta.id)}
+                            disabled={sharingId === clue.id}
+                            onClick={() => handleShare(clue.id)}
                             className="w-full h-10 rounded-xl bg-[#4DCD5E] text-[#0E1621] hover:bg-[#4DCD5E]/90 font-semibold text-sm"
                           >
                             <Send className="size-4 mr-2" />
-                            {sharingId === meta.id
+                            {sharingId === clue.id
                               ? "Inoltro…"
                               : "Inoltra in chat come prova"}
                           </Button>

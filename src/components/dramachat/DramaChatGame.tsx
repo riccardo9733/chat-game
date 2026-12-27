@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   collection,
@@ -11,6 +11,7 @@ import {
 import {
   Clock,
   FileSearch,
+  FileText,
   Gavel,
   Lightbulb,
   LogOut,
@@ -33,7 +34,6 @@ import { db } from "@/lib/firebase";
 import { formatCountdown } from "@/lib/avatar";
 import { leaveRoom } from "@/lib/gameLogic";
 import {
-  getDramaCaseById,
   handleDramaTimeUp,
   requestDramaHint,
   resetDramaRoomToLobby,
@@ -48,6 +48,7 @@ import {
 import type { PlayerDoc, RoomDoc } from "@/types/game";
 import { DramaChatView } from "@/components/dramachat/DramaChatView";
 import { MyCluesView } from "@/components/dramachat/MyCluesView";
+import { CaseRecapModal } from "@/components/dramachat/CaseRecapModal";
 import { cn } from "@/lib/utils";
 
 interface DramaChatGameProps {
@@ -71,6 +72,7 @@ export function DramaChatGame({
   const [hintBusy, setHintBusy] = useState(false);
   const [hintCooldownSec, setHintCooldownSec] = useState(0);
   const [solveOpen, setSolveOpen] = useState(false);
+  const [recapOpen, setRecapOpen] = useState(false);
   const [theoryDraft, setTheoryDraft] = useState("");
   const [solveBusy, setSolveBusy] = useState(false);
   const [exitOpen, setExitOpen] = useState(false);
@@ -84,11 +86,6 @@ export function DramaChatGame({
 
   const drama = room.drama;
   const isHost = room.hostId === currentPlayer.id;
-
-  const selectedCase = useMemo(
-    () => getDramaCaseById(drama?.caseId ?? room.dramaSettings?.caseId),
-    [drama?.caseId, room.dramaSettings?.caseId]
-  );
 
   // Sync mobile visualViewport for keyboard resize
   useEffect(() => {
@@ -254,7 +251,7 @@ export function DramaChatGame({
     try {
       const res = await submitDramaSolution({
         roomCode,
-        caseId: drama.caseId,
+        drama,
         theory: theoryDraft,
       });
       setSolveOpen(false);
@@ -262,7 +259,9 @@ export function DramaChatGame({
       if (res.solved) {
         toast.success("Caso risolto! Avete vinto!");
       } else {
-        toast.error(`Tentativo respinto (${res.matchedCount}/3 punti centrati).`);
+        toast.error(
+          `Tentativo respinto (${res.matchedCount}/${res.totalPoints} punti centrati).`
+        );
         setActiveTab("chat");
       }
     } catch (err) {
@@ -334,6 +333,17 @@ export function DramaChatGame({
         </div>
 
         <div className="flex items-center gap-1 shrink-0">
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => setRecapOpen(true)}
+            className="h-8 px-2 rounded-lg bg-[#1E2C3A] border-[#242F3D] text-[#F5F5F5] hover:bg-[#242F3D] text-[11px] font-semibold gap-1"
+            title="Apri riepilogo del caso e cast"
+          >
+            <FileText className="size-3.5 text-[#2AABEE]" />
+            Caso
+          </Button>
           <Badge className="bg-[#1E2C3A] text-[#F5B041] border-[#F5B041]/30 text-[10px] px-1.5 py-0.5 tabular-nums gap-1">
             <ShieldAlert className="size-3" />
             {drama.attemptsLeft}/{DRAMA_CONSTANTS.MAX_ATTEMPTS}
@@ -386,7 +396,6 @@ export function DramaChatGame({
         />
       ) : (
         <MyCluesView
-          selectedCase={selectedCase}
           drama={drama}
           messages={messages}
           currentPlayerId={currentPlayer.id}
@@ -428,6 +437,17 @@ export function DramaChatGame({
           )}
         </button>
       </nav>
+
+      {/* Modale Recap del Caso e Cast */}
+      {recapOpen && (
+        <CaseRecapModal
+          open={recapOpen}
+          onOpenChange={setRecapOpen}
+          drama={drama}
+          messages={messages}
+          currentPlayerId={currentPlayer.id}
+        />
+      )}
 
       {/* Modale Chiudi il Caso (Host) */}
       {solveOpen && (

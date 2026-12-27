@@ -1,21 +1,152 @@
 [
   {
-    "id": "matrimonio-salta",
-    "title": "Lo Sposo Scomparso",
+    "id": "affitto-sparito",
+    "title": "L'Affitto Sparito",
     "category": "Gossip & Drama",
-    "synopsis": "Mancano 2 ore al matrimonio di Lorenzo e Chiara, ma Lorenzo ha lasciato il gruppo WhatsApp di famiglia ed è sparito con la sua auto. Cosa è successo davvero?",
+    "minPlayers": 2,
+    "maxPlayers": 2,
+    "culpritType": "external",
+    "synopsis": "Marco, il vostro terzo coinquilino, è sparito stamattina portandosi via la busta con i 1.200€ dell'affitto comune. {{P1}} e {{P2}} sono rimasti soli in chat a cercare di capire perché lo abbia fatto e dove sia finito.",
+    "roles": [
+      {
+        "slot": "P1",
+        "required": true,
+        "title": "Il Coinquilino della Stanza Accanto",
+        "publicBio": "Dormi nella stanza di fianco a Marco e gestisci le bollette di casa."
+      },
+      {
+        "slot": "P2",
+        "required": true,
+        "title": "Il Miglior Amico di Marco",
+        "publicBio": "Conosci Marco dal liceo e siete usciti insieme fino a ieri sera."
+      }
+    ],
     "initialMessages": [
       {
+        "senderSlot": "NPC",
+        "senderName": "Marco",
+        "clueLabel": "💬 Messaggio fissato (06:45)",
+        "text": "Scusatemi @{{P1}} e @{{P2}}, ho dovuto prendere la busta dell'affitto. Non posso spiegare ora, vi ridarò tutto il mese prossimo. Non cercatemi."
+      },
+      {
+        "senderSlot": "NPC",
+        "senderName": "Sistema",
+        "clueLabel": "📌 Archivio",
+        "text": "Marco ha disattivato l'ultimo accesso e non risponde alle chiamate."
+      }
+    ],
+    "clues": [
+      {
+        "id": "a1",
+        "ownerSlot": "P1",
+        "label": "🔊 Rumore notturno",
+        "topicHint": "cosa è successo stanotte in casa o in garage",
+        "triggerHint": "Qualcuno chiede a {{P1}} se ha sentito rumori stanotte, a che ora è rientrato Marco o cosa è successo in cortile/garage.",
+        "text": "Alle 02:30 hai sentito la serranda del garage aprirsi di nascosto e poi un botto metallico secco. Poco dopo Marco è salito di corsa con i jeans strappati."
+      },
+      {
+        "id": "a2",
+        "ownerSlot": "P2",
+        "label": "📱 Storia Instagram cancellata",
+        "topicHint": "con chi era Marco ieri sera o perché era così agitato",
+        "triggerHint": "Qualcuno chiede a {{P2}} della serata di ieri, di chi ha incontrato Marco o se ha visto storie/foto sui social.",
+        "text": "Ieri sera Marco aveva un primo appuntamento con una ragazza conosciuta su un'app. Voleva fare colpo e alle 23:00 ti ha scritto: 'Se le faccio fare un giro in moto è fatta'."
+      },
+      {
+        "id": "a3",
+        "ownerSlot": "P1",
+        "label": "🏍️ Dettaglio sul garage",
+        "topicHint": "di chi è la moto in garage o un guaio con il padrone di casa",
+        "triggerHint": "Qualcuno chiede della moto, del garage o del padrone di casa.",
+        "text": "Marco non ha una moto! L'unica moto nel vostro garage è la Ducati d'epoca del signor Ferri, il vostro padrone di casa, che vi aveva vietato perfino di toccarla."
+      },
+      {
+        "id": "a4",
+        "ownerSlot": "P2",
+        "label": "🧾 Preventivo del meccanico",
+        "topicHint": "quanto costa riparare il danno o dove ha portato i 1.200€",
+        "triggerHint": "Qualcuno chiede di soldi, riparazioni, meccanico o perché gli servissero proprio 1.200€.",
+        "text": "Stamattina il tuo amico meccanico ti ha mandato un vocale: 'Oh, ma Marco sta bene? È venuto all'alba a spinta con una Ducati graffiata e mi ha lasciato 1.200€ in contanti per sistemarla in nero entro domani'."
+      },
+      {
+        "id": "a5",
+        "ownerSlot": "P1",
+        "label": "🔑 Biglietto in cucina (Falso indizio)",
+        "topicHint": "se Marco ha debiti o problemi di lavoro",
+        "triggerHint": "Qualcuno chiede se Marco ha debiti, problemi di soldi o se è stato licenziato.",
+        "text": "Sul tavolo della cucina c'è la busta paga di Marco: ha appena ricevuto un aumento, quindi non ha debiti né problemi economici."
+      },
+      {
+        "id": "a6",
+        "ownerSlot": "P2",
+        "label": "📍 Posizione condivisa",
+        "topicHint": "dove si è nascosto Marco ora",
+        "triggerHint": "Qualcuno chiede dove sia andato Marco, se ha una casa fuori città o dove si nasconde.",
+        "text": "Marco si è dimenticato attiva la posizione sull'app di corsa: è fermo da tre ore a casa di sua nonna in campagna, probabilmente a nascondersi per la vergogna finché la moto non è pronta."
+      }
+    ],
+    "solutionChecklist": [
+      "Marco ha preso di nascosto la moto (Ducati) del padrone di casa dal garage per fare colpo a un appuntamento, ma l'ha fatta cadere/graffiata.",
+      "Ha preso i 1.200€ dell'affitto per pagare in nero il meccanico all'alba e farla riparare prima che il padrone di casa se ne accorga.",
+      "Ora si è nascosto a casa della nonna in campagna per la vergogna."
+    ],
+    "fullSolution": "Marco non è scappato per debiti: ieri sera, per fare colpo su una ragazza a un appuntamento, ha preso di nascosto la Ducati d'epoca del padrone di casa dal garage ma è caduto danneggiandola. Nel panico ha preso i 1.200€ dell'affitto per pagare in contanti il meccanico all'alba e farla riparare di nascosto, poi si è rifugiato a casa di sua nonna in campagna."
+  },
+  {
+    "id": "lo-sposo-scomparso",
+    "title": "Lo Sposo Scomparso",
+    "category": "Gossip & Drama",
+    "minPlayers": 4,
+    "maxPlayers": 6,
+    "culpritType": "external",
+    "synopsis": "Mancano 2 ore al matrimonio di Lorenzo e Chiara, ma Lorenzo ha lasciato il gruppo ed è sparito con la sua auto. {{P1}}, {{P2}}, {{P3}} e {{P4}} devono ricostruire cosa sia successo prima che salti tutta la cerimonia.",
+    "roles": [
+      {
+        "slot": "P1",
+        "required": true,
+        "title": "Il Testimone dello Sposo",
+        "publicBio": "Sei stato con Lorenzo alla cena pre-matrimonio fino a mezzanotte."
+      },
+      {
+        "slot": "P2",
+        "required": true,
+        "title": "Sorella / Fratello della Sposa",
+        "publicBio": "Conosci tutti i segreti di Chiara e hai aiutato a organizzare il viaggio di nozze."
+      },
+      {
+        "slot": "P3",
+        "required": true,
+        "title": "Wedding Planner",
+        "publicBio": "Gestisci l'hotel, i fornitori e hai accesso alle telecamere e allo staff."
+      },
+      {
+        "slot": "P4",
+        "required": true,
+        "title": "Amico d'Infanzia",
+        "publicBio": "Dormivi nella camera di fronte a quella di Sofia, la cugina della sposa."
+      },
+      {
+        "slot": "P5",
+        "required": false,
+        "title": "Il Fotografo",
+        "publicBio": "Eri già in hotel alle 07:30 per gli scatti preparatori."
+      },
+      {
+        "slot": "P6",
+        "required": false,
+        "title": "Il DJ della Festa",
+        "publicBio": "Hai allestito la consolle nel cortile dell'hotel ieri sera fino a tardi."
+      }
+    ],
+    "initialMessages": [
+      {
+        "senderSlot": "NPC",
         "senderName": "Chiara (Sposa)",
         "clueLabel": "💬 Messaggio fissato (09:12)",
-        "text": "Ragazzi non è uno scherzo. Lorenzo non è in hotel, non risponde al telefono e la receptionist dice che è uscito di corsa alle 7:30."
+        "text": "Ragazzi non è uno scherzo! @{{P1}} e @{{P3}}, Lorenzo non è in hotel, non risponde al telefono e la receptionist dice che è uscito di corsa alle 7:30."
       },
       {
-        "senderName": "Matteo (Testimone)",
-        "clueLabel": "💬 Messaggio fissato (09:18)",
-        "text": "Calma tutti. Ieri sera alla cena pre-matrimonio era normalissimo, abbiamo brindato fino a mezzanotte. Forse ha solo avuto un attacco di panico."
-      },
-      {
+        "senderSlot": "NPC",
         "senderName": "Sistema",
         "clueLabel": "📌 Archivio",
         "text": "Lorenzo ha lasciato il gruppo alle 07:41."
@@ -23,182 +154,367 @@
     ],
     "clues": [
       {
-        "id": "m1",
-        "label": "🧾 Scontrino del bar",
-        "topicHint": "un dettaglio su cosa è successo davvero dopo la cena di ieri sera",
-        "triggerHint": "Qualcuno chiede della cena di ieri sera, del bar dell'hotel, di cosa ha fatto Lorenzo dopo mezzanotte o di chi era con lui.",
-        "text": "Alle 01:15 di stanotte il barista ha visto Lorenzo discutere sottovoce nel cortile con Sofia, la cugina di Chiara, tenendo in mano una busta bianca."
+        "id": "s1",
+        "ownerSlot": "P3",
+        "label": "🧾 Rapporto del barista",
+        "topicHint": "cosa ha fatto Lorenzo in hotel dopo la cena di ieri sera",
+        "triggerHint": "Qualcuno chiede a {{P3}} del bar, dello staff dell'hotel o di cosa ha fatto Lorenzo dopo mezzanotte.",
+        "text": "Il barista dell'hotel ti ha confidato che all'01:15 di stanotte ha visto Lorenzo discutere sottovoce nel cortile con Sofia, la cugina di Chiara, tenendo in mano una busta bianca."
       },
       {
-        "id": "m2",
+        "id": "s2",
+        "ownerSlot": "P4",
         "label": "📱 Screenshot chat eliminata",
-        "topicHint": "un messaggio o una chat sospetta legata alla cugina Sofia",
-        "triggerHint": "Qualcuno chiede di Sofia, di cosa si sono detti lei e Lorenzo, o di messaggi/buste scambiate tra loro.",
-        "text": "Prima di cancellare tutto, Sofia ha mandato a Lorenzo la foto di un biglietto aereo per Bali intestato a Chiara e a un certo 'Daniele', partenza lunedì."
+        "topicHint": "cosa c'era nella busta o nei messaggi di Sofia la cugina",
+        "triggerHint": "Qualcuno chiede a {{P4}} di Sofia, della sua camera o di messaggi/buste che Sofia ha mostrato a Lorenzo.",
+        "text": "Stamattina hai visto per sbaglio il telefono sbloccato di Sofia sul tavolino: aveva mandato a Lorenzo la foto di un biglietto aereo per Bali intestato a Chiara e a un certo 'Daniele', partenza lunedì."
       },
       {
-        "id": "m3",
-        "label": "📸 Foto del parcheggio",
-        "topicHint": "dove è andato Lorenzo con la sua auto o cosa ha preso prima di sparire",
-        "triggerHint": "Qualcuno chiede dell'auto di Lorenzo, del parcheggio, della direzione che ha preso o se ha portato via qualcosa.",
+        "id": "s3",
+        "ownerSlot": "P3",
+        "label": "📸 Telecamere del parcheggio",
+        "topicHint": "dove è andato Lorenzo con la sua auto",
+        "triggerHint": "Qualcuno chiede a {{P3}} delle telecamere, del parcheggio o in che direzione è andato Lorenzo.",
         "text": "Le telecamere del parcheggio mostrano Lorenzo caricare in auto solo il suo zaino e la scatola con gli anelli, poi imboccare la statale verso l'aeroporto."
       },
       {
-        "id": "m4",
-        "label": "🎙️ Nota vocale trascritta",
-        "topicHint": "chi è questo 'Daniele' o un segreto sul viaggio di nozze",
-        "triggerHint": "Qualcuno chiede chi sia Daniele, del viaggio di nozze o dei biglietti per Bali.",
-        "text": "La sorella di Chiara conferma: 'Daniele è il vecchio ex di Chiara. Lei gli aveva prenotato un volo per Bali un mese fa, prima di litigarci di nuovo, ma non ha mai annullato il biglietto'."
+        "id": "s4",
+        "ownerSlot": "P2",
+        "label": "🎙️ Segreto sul viaggio di nozze",
+        "topicHint": "chi è questo 'Daniele' e la verità sui biglietti per Bali",
+        "triggerHint": "Qualcuno chiede a {{P2}} chi sia Daniele, del viaggio di nozze o dei biglietti per Bali.",
+        "text": "Daniele è il vecchio ex di Chiara! Un mese fa Chiara aveva avuto un momento di crisi e aveva prenotato un volo per Bali con lui, ma poi ci aveva litigato definitivamente e si era solo dimenticata di annullare il biglietto."
       },
       {
-        "id": "m5",
-        "label": "💳 Notifica bancaria (Falso indizio)",
-        "topicHint": "un movimento di soldi o spese strane di Lorenzo",
-        "triggerHint": "Qualcuno chiede di soldi, spese, carte di credito o debiti di Lorenzo.",
-        "text": "Stamattina alle 07:50 Lorenzo ha speso 140€ dal fioraio vicino alla chiesa: aveva solo saldato il conto residuo dei fiori in anticipo."
+        "id": "s5",
+        "ownerSlot": "P1",
+        "label": "☎️ SMS segreto di Lorenzo",
+        "topicHint": "se Lorenzo ha scritto qualcosa al suo testimone {{P1}} stamattina",
+        "triggerHint": "Qualcuno chiede a {{P1}} se Lorenzo gli ha scritto, chiamato o spiegato perché se ne è andato.",
+        "text": "Alle 08:05 Lorenzo ti ha mandato un SMS: 'Non posso sposare chi parte con il suo ex. Vado a cambiare il mio biglietto in aeroporto e sparisco. Non cercatemi'."
       },
       {
-        "id": "m6",
-        "label": "☎️ Chiamata al testimone",
-        "topicHint": "un contatto che Lorenzo ha avuto stamattina o con il testimone Matteo",
-        "triggerHint": "Qualcuno chiede se Lorenzo ha chiamato qualcuno stamattina, o se Matteo sa qualcosa in più.",
-        "text": "Alle 08:05 Lorenzo ha mandato un SMS a Matteo: 'Non posso sposare chi parte con il suo ex. Vado a cambiare il mio biglietto in aeroporto e sparisco. Non cercatemi'."
+        "id": "s6",
+        "ownerSlot": "P1",
+        "label": "💳 Ricevuta del fioraio (Falso indizio)",
+        "topicHint": "una spesa strana di Lorenzo stamattina",
+        "triggerHint": "Qualcuno chiede a {{P1}} di soldi, spese o del fioraio.",
+        "text": "Alle 07:50 Lorenzo si è fermato dal fioraio vicino alla chiesa, ma solo per saldare il conto residuo dei fiori in anticipo."
+      },
+      {
+        "id": "s7",
+        "ownerSlot": "P5",
+        "label": "📷 Scatto rubato alle 07:35 (Extra)",
+        "topicHint": "chi ha visto Lorenzo uscire dall'hotel stamattina",
+        "triggerHint": "Qualcuno chiede a {{P5}} se ha visto o fotografato Lorenzo stamattina presto.",
+        "text": "Hai incrociato Lorenzo nella hall alle 07:35: era pallidissimo, stringeva il passaporto in mano e non ha nemmeno salutato."
+      },
+      {
+        "id": "s8",
+        "ownerSlot": "P6",
+        "label": "🎧 Conversazione origliata (Extra)",
+        "topicHint": "cosa si dicevano Sofia e Lorenzo nel cortile ieri sera",
+        "triggerHint": "Qualcuno chiede a {{P6}} se ha sentito qualcosa nel cortile mentre smontava la consolle.",
+        "text": "Mentre avvolgevi i cavi all'01:20 hai sentito Sofia dire a Lorenzo: 'Fossi in te controllerei con chi parte davvero Chiara lunedì'."
       }
     ],
     "solutionChecklist": [
-      "Lorenzo è fuggito verso l'aeroporto perché convinto che Chiara lo tradisca con il suo ex Daniele.",
-      "Sofia (la cugina) ha mostrato a Lorenzo la prova di un biglietto aereo per Bali intestato a Chiara e Daniele.",
-      "In realtà è un malinteso (o un vecchio biglietto mai annullato): Chiara aveva prenotato quel volo un mese prima di litigare con Daniele, non stava scappando con lui ora."
+      "Lorenzo è fuggito verso l'aeroporto convinto che Chiara lo tradisca con il suo ex Daniele.",
+      "Sofia (la cugina) ha mostrato a Lorenzo un biglietto aereo per Bali intestato a Chiara e Daniele.",
+      "In realtà è un malinteso: Chiara aveva prenotato quel volo un mese fa in un momento di crisi, ma poi ha chiuso con Daniele dimenticandosi di annullarlo."
     ],
-    "fullSolution": "Lorenzo non ha avuto un semplice attacco di panico: all'1:15 di notte Sofia, la cugina di Chiara, gli ha mostrato la foto di un biglietto aereo per Bali intestato a Chiara e al suo ex Daniele. Convinto del tradimento, Lorenzo ha preso gli anelli ed è scappato verso l'aeroporto per cambiare il proprio volo. In realtà Chiara aveva prenotato quel biglietto un mese prima, quando aveva avuto un momento di crisi, ma poi aveva chiuso con Daniele dimenticandosi di annullarlo."
+    "fullSolution": "All'01:15 di notte Sofia, la cugina di Chiara, ha mostrato a Lorenzo la foto di un biglietto aereo per Bali intestato a Chiara e al suo ex Daniele. Convinto del tradimento, Lorenzo ha preso gli anelli ed è scappato verso l'aeroporto per cambiare il proprio volo. In realtà era un vecchio biglietto prenotato da Chiara un mese prima, mai annullato dopo aver chiuso definitivamente con Daniele."
   },
   {
-    "id": "notte-al-rifugio",
+    "id": "blackout-al-rifugio",
     "title": "Blackout al Rifugio",
     "category": "Sparizione",
-    "synopsis": "Siete bloccati in un rifugio di montagna durante una bufera. Alle 22:00 salta la luce per 10 minuti; quando torna, il gestore Ettore non si trova più e la porta sul retro è spalancata.",
-    "initialMessages": [
+    "minPlayers": 4,
+    "maxPlayers": 6,
+    "culpritType": "internal",
+    "synopsis": "Siete bloccati in un rifugio di montagna durante una bufera. Alle 22:00 salta la luce per 10 minuti; quando torna, il gestore Ettore è sparito e la porta sul retro è spalancata. Uno tra {{P1}}, {{P2}}, {{P3}} e {{P4}} nasconde la verità.",
+    "roles": [
       {
-        "senderName": "Elena",
-        "clueLabel": "💬 Messaggio fissato (22:15)",
-        "text": "Ho controllato tutte le camere e la cucina: Ettore non c'è. La porta sul retro verso il bosco è aperta e c'è neve sul pavimento."
+        "slot": "P1",
+        "required": true,
+        "title": "La Guida del Gruppo",
+        "publicBio": "Conosci bene la montagna e hai controllato subito le tracce fuori dal rifugio."
       },
       {
-        "senderName": "Davide",
-        "clueLabel": "💬 Messaggio fissato (22:17)",
-        "text": "Impossibile che sia uscito da solo con -12 gradi senza giacca. Il suo piumone rosso è ancora appeso all'ingresso!"
+        "slot": "P2",
+        "required": true,
+        "title": "Amico del Gestore",
+        "publicBio": "Vieni in questo rifugio da anni e conosci tutte le stanze, inclusa la cantina."
+      },
+      {
+        "slot": "P3",
+        "required": true,
+        "title": "Il Tesoriere del Weekend",
+        "publicBio": "Ti occupi dei conti della vacanza e indossi un pesante maglione di lana verde."
+      },
+      {
+        "slot": "P4",
+        "required": true,
+        "title": "Il Tecnico del Gruppo",
+        "publicBio": "Sei andato subito a controllare il quadro elettrico quando è saltata la corrente."
+      },
+      {
+        "slot": "P5",
+        "required": false,
+        "title": "Il Cuoco del Gruppo",
+        "publicBio": "Stavi sistemando la cucina vicino alla porta della cantina prima del blackout."
+      },
+      {
+        "slot": "P6",
+        "required": false,
+        "title": "L'Insonne",
+        "publicBio": "Eri seduto al bancone del bar per tutto il tempo della bufera."
+      }
+    ],
+    "initialMessages": [
+      {
+        "senderSlot": "NPC",
+        "senderName": "Sistema",
+        "clueLabel": "⚠️ Emergenza (22:12)",
+        "text": "La luce è tornata dopo 10 minuti di buio totale. Ettore il gestore non si trova in nessuna stanza e la porta sul retro verso il bosco è aperta."
+      },
+      {
+        "senderSlot": "NPC",
+        "senderName": "Nota del Rifugio",
+        "clueLabel": "🧥 Dettaglio all'ingresso",
+        "text": "Il piumone rosso di Ettore è ancora appeso all'attaccapanni: impossibile sia uscito volontariamente a -12 gradi."
       }
     ],
     "clues": [
       {
         "id": "r1",
-        "label": "🔦 Ispezione del quadro elettrico",
-        "topicHint": "la causa del blackout delle 22:00",
-        "triggerHint": "Qualcuno chiede del blackout, della corrente, del quadro elettrico o se è stata la bufera a far saltare la luce.",
-        "text": "Il quadro elettrico in cantina non è saltato per la bufera: l'interruttore generale è stato abbassato a mano, e sopra c'è un filo di lana verde."
+        "ownerSlot": "P4",
+        "label": "🔦 Ispezione quadro elettrico",
+        "topicHint": "la vera causa del blackout delle 22:00",
+        "triggerHint": "Qualcuno chiede a {{P4}} del blackout, del quadro elettrico o se è stata la bufera a far saltare la luce.",
+        "text": "Il quadro elettrico in cantina non è saltato per la bufera: l'interruttore generale è stato abbassato a mano, e impigliato nella leva c'è un filo di lana verde."
       },
       {
         "id": "r2",
+        "ownerSlot": "P1",
         "label": "🥾 Tracce nella neve",
-        "topicHint": "le impronte fuori dalla porta sul retro",
-        "triggerHint": "Qualcuno chiede delle impronte nella neve, della porta sul retro o di dove portano le tracce nel bosco.",
-        "text": "Fuori dalla porta sul retro c'è una sola fila di impronte di scarponi che arriva fino al capanno degli attrezzi a 20 metri, poi torna indietro verso il rifugio. Nessuno è entrato nel bosco."
+        "topicHint": "dove portano le impronte fuori dalla porta sul retro",
+        "triggerHint": "Qualcuno chiede a {{P1}} delle impronte nella neve, della porta sul retro o del bosco.",
+        "text": "Fuori dalla porta sul retro c'è una sola fila di impronte di scarponi che arriva al capanno a 20 metri e poi torna subito indietro nel rifugio. Nessuno è entrato nel bosco."
       },
       {
         "id": "r3",
-        "label": "🗝️ Dettaglio sulla cantina",
-        "topicHint": "qualcosa di strano in cantina o nella dispensa",
-        "triggerHint": "Qualcuno chiede della cantina, di porte chiuse a chiave, di rumori dal basso o della dispensa.",
-        "text": "La porta della vecchia cella frigorifera spenta in cantina è chiusa dall'esterno con il chiavistello, e sul pavimento vicino c'è un paio di occhiali rotti di Ettore."
+        "ownerSlot": "P2",
+        "label": "🗝️ Scoperta in cantina",
+        "topicHint": "qualcosa di anomalo nella cantina del rifugio",
+        "triggerHint": "Qualcuno chiede a {{P2}} della cantina, di porte chiuse o di dove potrebbe essere nascosto Ettore.",
+        "text": "La porta della vecchia cella frigorifera spenta in cantina è chiusa dall'esterno con il chiavistello, e sul pavimento lì davanti ci sono gli occhiali rotti di Ettore."
       },
       {
         "id": "r4",
-        "label": "🧥 Dettaglio sugli ospiti",
-        "topicHint": "l'abbigliamento di qualcuno nel gruppo o un maglione verde",
-        "triggerHint": "Qualcuno chiede chi indossa qualcosa di verde, della lana verde o controlla i vestiti degli ospiti.",
-        "text": "L'unico nel rifugio con un maglione di lana verde è Davide, che alle 21:55 aveva detto di andare in bagno ma è tornato solo quando la luce si è riaccesa."
+        "ownerSlot": "P3",
+        "label": "📄 Appunto nella cassa",
+        "topicHint": "un litigio o un problema di soldi tra {{P3}} ed Ettore",
+        "triggerHint": "Qualcuno chiede a {{P3}} dei conti, della cassa del rifugio, di soldi o perché indossa un maglione verde.",
+        "text": "Oggi pomeriggio Ettore ti ha colto con le mani nella cassaforte dell'incasso settimanale e ha scritto sul registro: '{{P3}} ha rubato i soldi. Stasera chiamo i carabinieri appena torna il segnale'."
       },
       {
         "id": "r5",
-        "label": "📄 Ricevuta in cassa",
-        "topicHint": "il motivo per cui qualcuno ce l'aveva con Ettore o problemi di soldi",
-        "triggerHint": "Qualcuno chiede del movente, di litigi tra Davide ed Ettore, della cassa o di soldi al rifugio.",
-        "text": "Nel registro del rifugio c'è un appunto di Ettore di oggi pomeriggio: 'Davide ha rubato l'incasso della settimana dalla cassaforte. Stasera chiamo i carabinieri appena torna il segnale'."
+        "ownerSlot": "P2",
+        "label": "⏱️ Alibi mancante",
+        "topicHint": "dov'era {{P3}} prima che saltasse la luce",
+        "triggerHint": "Qualcuno chiede a {{P2}} dov'era {{P3}} alle 22:00 o chi mancava in sala durante il blackout.",
+        "text": "Alle 21:55 {{P3}} ha detto di andare in bagno, ma è ricomparso in sala solo quando la luce si è riaccesa, con gli scarponi sporchi di neve fresca."
       },
       {
         "id": "r6",
-        "label": "📱 Segnale telefonico (Falso indizio)",
-        "topicHint": "lo stato del telefono di Ettore",
-        "triggerHint": "Qualcuno chiede del cellulare di Ettore o se ha provato a chiamare qualcuno.",
-        "text": "Il cellulare di Ettore è sul bancone del bar, ma era semplicemente scarico al 2% già dalle 21:00."
+        "ownerSlot": "P5",
+        "label": "🚪 Rumore dalle scale (Extra)",
+        "topicHint": "chi è sceso in cantina poco prima del buio",
+        "triggerHint": "Qualcuno chiede a {{P5}} se ha sentito o visto qualcuno vicino alla porta della cantina.",
+        "text": "Due minuti prima del blackout hai sentito la porta della cantina chiudersi piano e un tonfo sordo provenire da sotto la cucina."
+      },
+      {
+        "id": "r7",
+        "ownerSlot": "P6",
+        "label": "📱 Telefono al bar (Extra / Falso indizio)",
+        "topicHint": "lo stato del cellulare di Ettore",
+        "triggerHint": "Qualcuno chiede a {{P6}} del cellulare di Ettore o se ha provato a chiamare aiuto.",
+        "text": "Il telefono di Ettore è sul bancone del bar da tutta la sera, semplicemente scarico al 2% già dalle 21:00."
       }
     ],
     "solutionChecklist": [
-      "Ettore non è uscito nel bosco: è stato chiuso dentro la vecchia cella frigorifera in cantina.",
-      "Il responsabile è Davide, che ha staccato la luce apposta e creato le false impronte verso la porta sul retro per depistare.",
-      "Il movente è che Ettore aveva scoperto che Davide aveva rubato l'incasso del rifugio e voleva denunciarlo."
+      "Ettore non è uscito nel bosco: è stato chiuso dentro la vecchia cella frigorifera spenta in cantina.",
+      "Il responsabile è {{P3}}, che ha staccato la luce a mano (lasciando un filo del maglione verde) e creato false impronte nella neve per depistare.",
+      "Il movente è che Ettore aveva scoperto che {{P3}} aveva rubato l'incasso dalla cassaforte e voleva chiamare i carabinieri."
     ],
-    "fullSolution": "Davide aveva rubato l'incasso del rifugio e ha scoperto che Ettore stava per chiamare i carabinieri. Approfittando della bufera, ha staccato la luce dal quadro in cantina (lasciando un filo del suo maglione verde), ha tramortito e chiuso Ettore nella vecchia cella frigorifera spenta, poi ha spalancato la porta sul retro lasciando false impronte nella neve per far credere a una fuga nel bosco."
+    "fullSolution": "{{P3}} aveva rubato l'incasso settimanale del rifugio e ha scoperto che Ettore stava per denunciarlo. Alle 21:55 è sceso in cantina, ha abbassato il quadro elettrico (lasciando un filo del suo maglione verde), ha chiuso Ettore nella vecchia cella frigorifera spenta e poi ha lasciato false impronte fuori dalla porta sul retro per simulare una fuga nel bosco."
   },
   {
-    "id": "talpa-in-ufficio",
+    "id": "talpa-festa-aziendale",
     "title": "La Talpa della Festa Aziendale",
     "category": "Scandalo in Azienda",
-    "synopsis": "Stamattina il progetto segreto 'Nova' è finito sui giornali concorrenti, appena 12 ore dopo la festa aziendale. Solo chi era alla festa poteva accedere al file. Chi ha venduto l'azienda?",
-    "initialMessages": [
+    "minPlayers": 8,
+    "maxPlayers": 10,
+    "culpritType": "internal",
+    "synopsis": "Stamattina il progetto segreto 'Nova' è finito sui giornali concorrenti, 12 ore dopo la festa aziendale. Il file è stato scaricato ieri sera tra le 22:30 e le 23:00 dal PC della sala riunioni con l'account di {{P1}}. La talpa è in questa chat.",
+    "roles": [
       {
-        "senderName": "Direttrice HR",
-        "clueLabel": "💬 Messaggio fissato (08:40)",
-        "text": "Emergenza totale. Il PDF riservato del progetto Nova è stato scaricato dal server interno ieri sera tra le 22:30 e le 23:00, durante la festa."
+        "slot": "P1",
+        "required": true,
+        "title": "Project Manager",
+        "publicBio": "Sei il responsabile del progetto Nova. Tutti ti accusano perché risultano le tue credenziali."
       },
       {
-        "senderName": "Marco (IT)",
-        "clueLabel": "💬 Messaggio fissato (08:45)",
-        "text": "Il download è partito dal PC della sala riunioni usando le credenziali di Giulia, la project manager. Ma Giulia giura che era al buffet con tutti."
+        "slot": "P2",
+        "required": true,
+        "title": "Responsabile IT",
+        "publicBio": "Gestisci i server aziendali e hai analizzato i log del download notturno."
+      },
+      {
+        "slot": "P3",
+        "required": true,
+        "title": "Marketing Specialist",
+        "publicBio": "Hai curato gli inviti della festa e hai passato la serata vicino al buffet."
+      },
+      {
+        "slot": "P4",
+        "required": true,
+        "title": "Fotografo dell'Evento",
+        "publicBio": "Hai scattato decine di foto durante tutta la festa tra le 22:00 e mezzanotte."
+      },
+      {
+        "slot": "P5",
+        "required": true,
+        "title": "Responsabile HR",
+        "publicBio": "Conosci i contratti, le tensioni interne e gestisci l'indagine aziendale."
+      },
+      {
+        "slot": "P6",
+        "required": true,
+        "title": "Amministrazione (2° Piano)",
+        "publicBio": "Sei arrivato per primo in ufficio stamattina e hai controllato stampanti e scrivanie."
+      },
+      {
+        "slot": "P7",
+        "required": true,
+        "title": "Responsabile Catering",
+        "publicBio": "Eri dietro il tavolo del buffet per tutta la serata della festa."
+      },
+      {
+        "slot": "P8",
+        "required": true,
+        "title": "Assistente di Direzione",
+        "publicBio": "Hai la lista degli accessi alle porte elettroniche della sala riunioni."
+      },
+      {
+        "slot": "P9",
+        "required": false,
+        "title": "Sicurezza all'Ingresso",
+        "publicBio": "Hai controllato il registro ingressi della festa per tutta la sera."
+      },
+      {
+        "slot": "P10",
+        "required": false,
+        "title": "Stagista Team Nova",
+        "publicBio": "Sei uscito spesso in terrazza a prendere aria durante la festa."
+      }
+    ],
+    "initialMessages": [
+      {
+        "senderSlot": "NPC",
+        "senderName": "CEO (Messaggio Inoltrato)",
+        "clueLabel": "🚨 Emergenza (08:30)",
+        "text": "Il PDF del progetto Nova è su tutti i giornali. @{{P2}} mi conferma che il file è stato scaricato ieri sera tra le 22:30 e le 23:00 dal PC della sala riunioni con l'account di @{{P1}}."
       }
     ],
     "clues": [
       {
         "id": "u1",
+        "ownerSlot": "P2",
         "label": "🖥️ Log del PC in sala riunioni",
-        "topicHint": "come sono state usate le credenziali di Giulia o il PC",
-        "triggerHint": "Qualcuno chiede della password di Giulia, del login sul PC o di come qualcuno abbia usato il suo account.",
-        "text": "Sul PC della sala riunioni non è stata digitata nessuna password: l'accesso è avvenuto tramite una chiavetta USB di backup che Giulia tiene sempre nel portabadge."
+        "topicHint": "come è stato effettuato il login con l'account di {{P1}}",
+        "triggerHint": "Qualcuno chiede a {{P2}} della password, dei log del PC o di come qualcuno abbia usato l'account di {{P1}}.",
+        "text": "Sul PC della sala riunioni non è stata digitata nessuna password: l'accesso è avvenuto tramite la chiavetta USB di backup che {{P1}} tiene sempre agganciata al portabadge."
       },
       {
         "id": "u2",
-        "label": "🥂 Testimonianza al buffet",
-        "topicHint": "cosa è successo a Giulia o al suo badge durante la festa",
-        "triggerHint": "Qualcuno chiede del badge di Giulia, del buffet, o se qualcuno si è avvicinato a lei alla festa.",
-        "text": "Alle 22:15 Andrea (del marketing) ha rovesciato 'per sbaglio' dello spumante sul vestito di Giulia e si è offerto di tenerle la borsa e il badge mentre lei correva in bagno a pulirsi."
+        "ownerSlot": "P1",
+        "label": "🥂 Incidente al buffet",
+        "topicHint": "se {{P1}} ha perso di vista il proprio badge o la chiavetta durante la festa",
+        "triggerHint": "Qualcuno chiede a {{P1}} del suo badge, della chiavetta USB o se l'ha lasciata a qualcuno alla festa.",
+        "text": "Alle 22:15 ti è caduto dello spumante sul vestito al buffet e sei corso in bagno per 15 minuti a pulirti, lasciando borsa e portabadge in mano a qualcuno per non bagnarli."
       },
       {
         "id": "u3",
-        "label": "📧 Email in bozza",
-        "topicHint": "un contatto con i concorrenti o i giornalisti",
-        "triggerHint": "Qualcuno chiede di email, contatti con i giornali o chi conosce i concorrenti.",
-        "text": "Sulla stampante del secondo piano è rimasto un foglio dimenticato: è una proposta di assunzione dell'azienda rivale 'Vortex' indirizzata ad Andrea, con un bonus di 15.000€ per 'informazioni strategiche'."
+        "ownerSlot": "P7",
+        "label": "🍾 Testimonianza al buffet",
+        "topicHint": "chi ha rovesciato lo spumante su {{P1}} e gli ha tenuto il badge",
+        "triggerHint": "Qualcuno chiede a {{P7}} dello spumante, del buffet o di chi ha tenuto la borsa/badge di {{P1}}.",
+        "text": "Hai visto benissimo la scena: è stato {{P3}} a urtare 'per sbaglio' il bicchiere di spumante addosso a {{P1}}, offrendosi subito di tenergli la borsa e il portabadge."
       },
       {
         "id": "u4",
-        "label": "📷 Foto della festa",
-        "topicHint": "dove si trovavano Andrea o gli altri tra le 22:30 e le 23:00",
-        "triggerHint": "Qualcuno chiede dove fosse Andrea alle 22:30, o di foto/alibi durante la festa.",
-        "text": "Nelle 20 foto scattate dal fotografo tra le 22:25 e le 22:55 ci sono sia Giulia che Marco (IT), ma Andrea non compare in nessuna."
+        "ownerSlot": "P4",
+        "label": "📷 Foto tra le 22:25 e le 22:55",
+        "topicHint": "chi ha un alibi nelle foto e chi invece era sparito tra le 22:30 e le 23:00",
+        "triggerHint": "Qualcuno chiede a {{P4}} delle foto della festa, degli alibi o se ha visto {{P1}}, {{P2}} o {{P3}} tra le 22:30 e le 23:00.",
+        "text": "Nelle 20 foto scattate tra le 22:25 e le 22:55 ci sono sia {{P1}} che {{P2}}, ma {{P3}} è completamente sparito da ogni scatto in quella mezz'ora."
       },
       {
         "id": "u5",
-        "label": "🔑 Accesso badge (Falso indizio)",
-        "topicHint": "i movimenti di Marco dell'IT",
-        "triggerHint": "Qualcuno sospetta di Marco o chiede dei suoi spostamenti alla festa.",
-        "text": "Marco ha effettivamente aperto la porta della sala server alle 22:00, ma solo per riavviare il router del Wi-Fi della festa che era andato giù."
+        "ownerSlot": "P6",
+        "label": "🖨️ Foglio sulla stampante",
+        "topicHint": "un documento compromettente trovato stamattina al secondo piano",
+        "triggerHint": "Qualcuno chiede a {{P6}} della stampante, di fogli dimenticati o di contatti con i concorrenti.",
+        "text": "Sulla stampante del secondo piano hai trovato una proposta di assunzione dell'azienda rivale 'Vortex' intestata a {{P3}}, con un bonus di 15.000€ per 'informazioni strategiche su Nova'."
+      },
+      {
+        "id": "u6",
+        "ownerSlot": "P8",
+        "label": "🚪 Log porta sala riunioni",
+        "topicHint": "chi ha aperto fisicamente la porta della sala riunioni",
+        "triggerHint": "Qualcuno chiede a {{P8}} degli accessi alla sala riunioni o degli orari della porta.",
+        "text": "La porta elettronica della sala riunioni è stata aperta alle 22:32 usando il badge di {{P1}}, e richiusa alle 22:41."
+      },
+      {
+        "id": "u7",
+        "ownerSlot": "P5",
+        "label": "📋 Nota HR sui dipendenti",
+        "topicHint": "tensioni lavorative o chi voleva lasciare l'azienda",
+        "triggerHint": "Qualcuno chiede a {{P5}} di stipendi, dimissioni, liti o chi era insoddisfatto in azienda.",
+        "text": "Settimana scorsa {{P3}} aveva chiesto un aumento urgente ed era stato rifiutato; da allora ha fatto tre colloqui esterni in orario di lavoro."
+      },
+      {
+        "id": "u8",
+        "ownerSlot": "P3",
+        "label": "📱 Messaggio eliminato (Compromettente)",
+        "topicHint": "un messaggio o una chiamata di {{P3}} verso l'esterno ieri sera",
+        "triggerHint": "Qualcuno chiede direttamente a {{P3}} se ha contatti con Vortex, del bonus o cosa ha fatto tra le 22:30 e le 22:50.",
+        "text": "Alle 22:45 hai inviato un messaggio cifrato a un contatto salvato come 'Vortex': 'File inviato. Confermate il bonifico del bonus domani mattina'."
+      },
+      {
+        "id": "u9",
+        "ownerSlot": "P9",
+        "label": "🛡️ Registro ingressi (Extra / Falso indizio)",
+        "topicHint": "se è entrato qualche estraneo o giornalista alla festa",
+        "triggerHint": "Qualcuno chiede a {{P9}} se è entrato qualche estraneo o se qualcuno è uscito dall'edificio.",
+        "text": "Nessun estraneo è entrato alla festa e nessun dipendente è uscito dall'edificio prima delle 23:30: tutto è avvenuto all'interno."
+      },
+      {
+        "id": "u10",
+        "ownerSlot": "P10",
+        "label": "🌃 Telefonata in terrazza (Extra)",
+        "topicHint": "qualcuno visto al telefono con aria nervosa in terrazza",
+        "triggerHint": "Qualcuno chiede a {{P10}} cosa ha visto o sentito in terrazza durante la festa.",
+        "text": "Alle 22:50 hai visto {{P3}} in terrazza visibilmente agitato cancellare delle email dal telefono e poi rientrare velocemente verso il buffet."
       }
     ],
     "solutionChecklist": [
-      "Il colpevole è Andrea (del marketing), non Giulia.",
-      "Andrea ha finto di rovesciare lo spumante su Giulia per prenderle il badge con la chiavetta USB e scaricare il file dal PC della sala riunioni.",
-      "Lo ha fatto per ottenere il bonus di 15.000€ (e l'assunzione) promesso dall'azienda concorrente Vortex."
+      "La talpa è {{P3}} (Marketing), non {{P1}}.",
+      "{{P3}} ha rovesciato apposta lo spumante su {{P1}} al buffet per farsi affidare il portabadge con la chiavetta USB di accesso e scaricare il file dalla sala riunioni.",
+      "Lo ha fatto per ottenere l'assunzione e il bonus di 15.000€ promessi dall'azienda concorrente Vortex."
     ],
-    "fullSolution": "Andrea del marketing aveva ricevuto un'offerta dall'azienda rivale Vortex con un bonus di 15.000€ in cambio del progetto Nova. Alla festa ha rovesciato apposta dello spumante su Giulia per farsi affidare la borsa con il portabadge contenente la sua chiavetta USB di accesso, si è dileguato in sala riunioni tra le 22:30 e le 23:00 e ha scaricato il file incastrando Giulia."
+    "fullSolution": "{{P3}}, insoddisfatto per l'aumento negato, aveva accettato un'offerta dall'azienda rivale Vortex con un bonus di 15.000€ per il progetto Nova. Alla festa ha rovesciato apposta dello spumante su {{P1}} per farsi tenere il portabadge con la chiavetta USB di backup, si è intrufolato in sala riunioni tra le 22:32 e le 22:41 e ha scaricato il file incastrando {{P1}}."
   }
 ]

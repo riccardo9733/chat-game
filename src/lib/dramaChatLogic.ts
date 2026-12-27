@@ -15,6 +15,7 @@ import casesData from "@/data/cases.json";
 import {
   DRAMA_CONSTANTS,
   type DramaCase,
+  type DramaCastEntry,
   type DramaClueState,
   type DramaDifficulty,
   type DramaMessageDoc,
@@ -31,6 +32,28 @@ export function getDramaCases(): DramaCase[] {
 
 export function getDramaCaseById(caseId: string | undefined | null): DramaCase {
   return ALL_CASES.find((c) => c.id === caseId) ?? ALL_CASES[0];
+}
+
+export function interpolateCaseText(
+  text: string,
+  slotMap: Record<string, string>
+): string {
+  return text.replace(/\{\{(P\d+)\}\}/g, (match, slot: string) => {
+    return slotMap[slot] ?? match;
+  });
+}
+
+export function formatPlayerRange(dramaCase: DramaCase): string {
+  if (dramaCase.minPlayers === dramaCase.maxPlayers) {
+    return `${dramaCase.minPlayers} giocatori`;
+  }
+  return `${dramaCase.minPlayers}–${dramaCase.maxPlayers} giocatori`;
+}
+
+export function formatCulpritTypeLabel(
+  culpritType: DramaCase["culpritType"]
+): string {
+  return culpritType === "internal" ? "Colpevole tra Voi" : "Colpevole Esterno";
 }
 
 export function getEffectiveDramaSettings(
@@ -125,29 +148,91 @@ export async function startDramaGame(roomCode: string): Promise<void> {
     ...(d.data() as Omit<PlayerDoc, "id">),
   }));
 
-  if (players.length < 2) {
-    throw new Error("Servono almeno 2 giocatori per iniziare.");
+  if (players.length < selectedCase.minPlayers) {
+    throw new Error(
+      `Questo caso richiede almeno ${selectedCase.minPlayers} giocatori.`
+    );
   }
 
   const shuffledPlayers = shuffle(players);
-  const shuffledClues = shuffle(selectedCase.clues);
+  const coreRoles = selectedCase.roles.filter((r) => r.required);
+  const extraRoles = selectedCase.roles.filter((r) => !r.required);
+  const orderedRoles = [...coreRoles, ...extraRoles];
 
+  const slotMap: Record<string, string> = {};
+  const slotToPlayer: Record<string, PlayerDoc> = {};
+  const rawCast: DramaCastEntry[] = [];
+
+  shuffledPlayers.forEach((player, index) => {
+    const role = orderedRoles[index];
+    if (role) {
+      slotMap[role.slot] = player.nickname;
+      slotToPlayer[role.slot] = player;
+      rawCast.push({
+        playerId: player.id,
+        nickname: player.nickname,
+        slot: role.slot,
+        roleTitle: role.title,
+        publicBio: role.publicBio,
+      });
+    } else {
+      rawCast.push({
+        playerId: player.id,
+        nickname: player.nickname,
+        slot: null,
+        roleTitle: "Investigatore",
+        publicBio:
+          "Non hai un ruolo diretto nella storia: fai domande mirate, collega le prove e smaschera la verità!",
+      });
+    }
+  });
+
+  // Interpolate publicBio after slotMap is complete
+  const cast: DramaCastEntry[] = rawCast.map((entry) => ({
+    ...entry,
+    publicBio: interpolateCaseText(entry.publicBio, slotMap),
+  }));
+
+  const interpolatedSynopsis = interpolateCaseText(
+    selectedCase.synopsis,
+    slotMap
+  );
+  const interpolatedChecklist = selectedCase.solutionChecklist.map((point) =>
+    interpolateCaseText(point, slotMap)
+  );
+  const interpolatedFullSolution = interpolateCaseText(
+    selectedCase.fullSolution,
+    slotMap
+  );
+
+  // Assign clues only for active slots (Core + active Extra)
   const cluesState: Record<string, DramaClueState> = {};
-  shuffledClues.forEach((clue, index) => {
-    const owner = shuffledPlayers[index % shuffledPlayers.length];
+  for (const clue of selectedCase.clues) {
+    const owner = slotToPlayer[clue.ownerSlot];
+    if (!owner) continue;
     cluesState[clue.id] = {
       id: clue.id,
       ownerId: owner.id,
       ownerName: owner.nickname,
+      label: interpolateCaseText(clue.label, slotMap),
+      text: interpolateCaseText(clue.text, slotMap),
+      topicHint: interpolateCaseText(clue.topicHint, slotMap),
+      triggerHint: interpolateCaseText(clue.triggerHint, slotMap),
       status: "LOCKED",
       unlockedByName: null,
     };
-  });
+  }
 
   const endsAt = Timestamp.fromMillis(Date.now() + settings.timerSeconds * 1000);
   const dramaState: DramaState = {
     caseId: selectedCase.id,
     caseTitle: selectedCase.title,
+    caseCategory: selectedCase.category,
+    culpritType: selectedCase.culpritType,
+    interpolatedSynopsis,
+    interpolatedChecklist,
+    interpolatedFullSolution,
+    cast,
     difficulty: settings.difficulty,
     attemptsLeft: DRAMA_CONSTANTS.MAX_ATTEMPTS,
     hintsLeft: DRAMA_CONSTANTS.MAX_HINTS,
@@ -177,10 +262,10 @@ export async function startDramaGame(roomCode: string): Promise<void> {
   for (const initMsg of selectedCase.initialMessages) {
     await addDoc(msgsCol, {
       senderId: "system",
-      senderName: initMsg.senderName,
-      text: initMsg.text,
+      senderName: interpolateCaseText(initMsg.senderName, slotMap),
+      text: interpolateCaseText(initMsg.text, slotMap),
       type: "initial_clue",
-      clueLabel: initMsg.clueLabel,
+      clueLabel: interpolateCaseText(initMsg.clueLabel, slotMap),
       createdAt: serverTimestamp(),
     });
   }
@@ -216,7 +301,12 @@ export async function sendDramaMessage(params: {
 
   const contextMessages = [
     ...params.recentMessages
-      .filter((m) => m.type === "chat" || m.type === "initial_clue" || m.type === "shared_clue")
+      .filter(
+        (m) =>
+          m.type === "chat" ||
+          m.type === "initial_clue" ||
+          m.type === "shared_clue"
+      )
       .slice(-3)
       .map((m) => ({ senderName: m.senderName, text: m.text })),
     { senderName: params.senderName, text: clean },
@@ -230,12 +320,20 @@ export async function sendDramaMessage(params: {
         action: "check_clue",
         roomCode: params.roomCode,
         caseId: params.drama.caseId,
+        caseTitle: params.drama.caseTitle,
         senderId: params.senderId,
         difficulty: params.drama.difficulty,
+        cast: params.drama.cast.map((c) => ({
+          nickname: c.nickname,
+          slot: c.slot,
+          roleTitle: c.roleTitle,
+        })),
         recentMessages: contextMessages,
         lockedClues: lockedClues.map((c) => ({
           id: c.id,
           ownerId: c.ownerId,
+          ownerName: c.ownerName,
+          triggerHint: c.triggerHint,
         })),
       }),
     });
@@ -296,12 +394,8 @@ export async function shareUnlockedClue(params: {
       throw new Error("Questo indizio non è pronto per l'inoltro.");
     }
 
-    const selectedCase = getDramaCaseById(room.drama.caseId);
-    const clueMeta = selectedCase.clues.find((c) => c.id === params.clueId);
-    if (!clueMeta) throw new Error("Dati indizio non trovati.");
-
-    clueLabel = clueMeta.label;
-    clueText = clueMeta.text;
+    clueLabel = clueState.label;
+    clueText = clueState.text;
 
     tx.update(roomRef, {
       [`drama.clues.${params.clueId}.status`]: "SHARED",
@@ -356,11 +450,7 @@ export async function requestDramaHint(roomCode: string): Promise<void> {
     }
 
     const picked = lockedClues[Math.floor(Math.random() * lockedClues.length)];
-    const selectedCase = getDramaCaseById(room.drama.caseId);
-    const clueMeta = selectedCase.clues.find((c) => c.id === picked.id);
-    if (!clueMeta) throw new Error("Indizio non trovato nel caso.");
-
-    chosenTopicHint = clueMeta.topicHint;
+    chosenTopicHint = picked.topicHint;
 
     tx.update(roomRef, {
       "drama.hintsLeft": room.drama.hintsLeft - 1,
@@ -382,15 +472,25 @@ export async function requestDramaHint(roomCode: string): Promise<void> {
 
 export async function submitDramaSolution(params: {
   roomCode: string;
-  caseId: string;
+  drama: DramaState;
   theory: string;
-}): Promise<{ solved: boolean; matchedCount: number; feedback: string }> {
-  const cleanTheory = params.theory.trim().slice(0, DRAMA_CONSTANTS.MAX_THEORY_LENGTH);
+}): Promise<{
+  solved: boolean;
+  matchedCount: number;
+  totalPoints: number;
+  feedback: string;
+}> {
+  const cleanTheory = params.theory
+    .trim()
+    .slice(0, DRAMA_CONSTANTS.MAX_THEORY_LENGTH);
   if (cleanTheory.length < 15) {
-    throw new Error("Scrivi una ricostruzione un po' più dettagliata (almeno 15 caratteri).");
+    throw new Error(
+      "Scrivi una ricostruzione un po' più dettagliata (almeno 15 caratteri)."
+    );
   }
 
-  const selectedCase = getDramaCaseById(params.caseId);
+  const checklist = params.drama.interpolatedChecklist;
+  const totalPoints = checklist.length;
 
   const res = await fetch("/api/drama/judge", {
     method: "POST",
@@ -398,9 +498,15 @@ export async function submitDramaSolution(params: {
     body: JSON.stringify({
       action: "check_solution",
       roomCode: params.roomCode,
-      caseId: selectedCase.id,
+      caseId: params.drama.caseId,
+      caseTitle: params.drama.caseTitle,
+      cast: params.drama.cast.map((c) => ({
+        nickname: c.nickname,
+        slot: c.slot,
+        roleTitle: c.roleTitle,
+      })),
       theory: cleanTheory,
-      checklist: selectedCase.solutionChecklist,
+      checklist,
     }),
   });
 
@@ -416,7 +522,8 @@ export async function submitDramaSolution(params: {
   }
 
   const solved = Boolean(data.solved);
-  const matchedCount = typeof data.matchedCount === "number" ? data.matchedCount : 0;
+  const matchedCount =
+    typeof data.matchedCount === "number" ? data.matchedCount : 0;
   const feedback =
     data.feedback ??
     (solved
@@ -457,13 +564,13 @@ export async function submitDramaSolution(params: {
     await addDoc(collection(db, "rooms", params.roomCode, "dramaMessages"), {
       senderId: "system",
       senderName: "Giudice",
-      text: `⚖️ Tentativo respinto (${matchedCount}/${selectedCase.solutionChecklist.length} punti centrati): ${feedback}`,
+      text: `⚖️ Tentativo respinto (${matchedCount}/${totalPoints} punti centrati): ${feedback}`,
       type: "system",
       createdAt: serverTimestamp(),
     });
   }
 
-  return { solved, matchedCount, feedback };
+  return { solved, matchedCount, totalPoints, feedback };
 }
 
 export async function handleDramaTimeUp(roomCode: string): Promise<void> {

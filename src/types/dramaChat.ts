@@ -2,6 +2,8 @@ import type { Timestamp } from "firebase/firestore";
 
 export type DramaDifficulty = "easy" | "hard";
 
+export type DramaCulpritType = "external" | "internal";
+
 export type DramaClueStatus = "LOCKED" | "UNLOCKED" | "SHARED";
 
 export type DramaMessageType =
@@ -10,7 +12,15 @@ export type DramaMessageType =
   | "initial_clue"
   | "shared_clue";
 
+export interface DramaRoleDef {
+  slot: string;
+  required: boolean;
+  title: string;
+  publicBio: string;
+}
+
 export interface DramaInitialMessage {
+  senderSlot?: string;
   senderName: string;
   clueLabel: string;
   text: string;
@@ -18,6 +28,7 @@ export interface DramaInitialMessage {
 
 export interface DramaCaseClue {
   id: string;
+  ownerSlot: string;
   label: string;
   topicHint: string;
   triggerHint: string;
@@ -28,7 +39,11 @@ export interface DramaCase {
   id: string;
   title: string;
   category: string;
+  minPlayers: number;
+  maxPlayers: number;
+  culpritType: DramaCulpritType;
   synopsis: string;
+  roles: DramaRoleDef[];
   initialMessages: DramaInitialMessage[];
   clues: DramaCaseClue[];
   solutionChecklist: string[];
@@ -41,10 +56,22 @@ export interface DramaSettings {
   timerSeconds: number;
 }
 
+export interface DramaCastEntry {
+  playerId: string;
+  nickname: string;
+  slot: string | null;
+  roleTitle: string;
+  publicBio: string;
+}
+
 export interface DramaClueState {
   id: string;
   ownerId: string | null;
   ownerName: string | null;
+  label: string;
+  text: string;
+  topicHint: string;
+  triggerHint: string;
   status: DramaClueStatus;
   unlockedByName: string | null;
 }
@@ -52,6 +79,12 @@ export interface DramaClueState {
 export interface DramaState {
   caseId: string;
   caseTitle: string;
+  caseCategory: string;
+  culpritType: DramaCulpritType;
+  interpolatedSynopsis: string;
+  interpolatedChecklist: string[];
+  interpolatedFullSolution: string;
+  cast: DramaCastEntry[];
   difficulty: DramaDifficulty;
   attemptsLeft: number;
   hintsLeft: number;

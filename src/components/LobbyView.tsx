@@ -51,6 +51,8 @@ import {
   updateGameType,
 } from "@/lib/amongChatLogic";
 import {
+  formatCulpritTypeLabel,
+  formatPlayerRange,
   getDramaCaseById,
   getDramaCases,
   getEffectiveDramaSettings,
@@ -59,7 +61,7 @@ import {
   updateDramaSettings,
 } from "@/lib/dramaChatLogic";
 import type { GameType } from "@/types/amongChat";
-import type { DramaDifficulty } from "@/types/dramaChat";
+import type { DramaCase, DramaDifficulty } from "@/types/dramaChat";
 import type { Difficulty, GameMode, PlayerDoc, RoomDoc } from "@/types/game";
 import { cn } from "@/lib/utils";
 
@@ -94,6 +96,13 @@ const MODE_OPTIONS: { value: GameMode; label: string; desc: string }[] = [
     desc: "Chat generale stile Telegram",
   },
 ];
+
+function formatLobbySynopsis(dramaCase: DramaCase): string {
+  const roleMap = new Map(dramaCase.roles.map((r) => [r.slot, r.title]));
+  return dramaCase.synopsis.replace(/\{\{(P\d+)\}\}/g, (_, slot: string) => {
+    return roleMap.get(slot) ?? slot;
+  });
+}
 
 export function LobbyView({
   roomCode,
@@ -141,8 +150,8 @@ export function LobbyView({
       : currentImpostors === 1
         ? "1 Impostore"
         : `${currentImpostors} Impostori`;
-  const canStart = isDrama ? players.length >= 2 : players.length >= 4;
-  const minPlayers = isDrama ? 2 : 4;
+  const minPlayers = isDrama ? selectedDramaCase.minPlayers : 4;
+  const canStart = players.length >= minPlayers;
 
   const handleCopy = async () => {
     try {
@@ -370,6 +379,8 @@ export function LobbyView({
                   <div className="flex flex-col gap-2">
                     {dramaCases.map((c) => {
                       const active = dramaSettings.caseId === c.id;
+                      const isCompatible = players.length >= c.minPlayers;
+                      const isInternal = c.culpritType === "internal";
                       return (
                         <button
                           key={c.id}
@@ -378,23 +389,55 @@ export function LobbyView({
                             handleDramaConfigChange({ caseId: c.id })
                           }
                           className={cn(
-                            "flex flex-col gap-1 rounded-xl border p-3 text-left transition-colors",
+                            "flex flex-col gap-1.5 rounded-xl border p-3 text-left transition-colors",
                             active
-                              ? "border-[#2AABEE] bg-[#2AABEE]/15 text-[#F5F5F5]"
-                              : "border-[#242F3D] bg-[#1E2C3A] text-[#7F91A4] hover:text-[#F5F5F5]"
+                              ? isCompatible
+                                ? "border-[#2AABEE] bg-[#2AABEE]/15 text-[#F5F5F5]"
+                                : "border-[#F5B041] bg-[#F5B041]/10 text-[#F5F5F5]"
+                              : isCompatible
+                                ? "border-[#242F3D] bg-[#1E2C3A] text-[#7F91A4] hover:text-[#F5F5F5]"
+                                : "border-[#242F3D]/60 bg-[#1E2C3A]/55 text-[#7F91A4]/75"
                           )}
                         >
-                          <div className="flex items-center justify-between gap-2 w-full">
-                            <span className="text-sm font-semibold text-[#F5F5F5]">
+                          <div className="flex items-start justify-between gap-2 w-full">
+                            <span className="text-sm font-semibold text-[#F5F5F5] leading-snug">
                               {c.title}
                             </span>
                             <Badge className="bg-[#0E1621] text-[#2AABEE] border-[#242F3D] text-[10px] shrink-0">
                               {c.category}
                             </Badge>
                           </div>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <Badge
+                              className={cn(
+                                "text-[10px] gap-1 tabular-nums",
+                                isCompatible
+                                  ? "bg-[#4DCD5E]/15 text-[#4DCD5E] border-[#4DCD5E]/30"
+                                  : "bg-[#F5B041]/15 text-[#F5B041] border-[#F5B041]/30"
+                              )}
+                            >
+                              <Users className="size-3" />
+                              {formatPlayerRange(c)}
+                            </Badge>
+                            <Badge
+                              className={cn(
+                                "text-[10px]",
+                                isInternal
+                                  ? "bg-[#E53935]/15 text-[#FF8A80] border-[#E53935]/30"
+                                  : "bg-[#2AABEE]/15 text-[#2AABEE] border-[#2AABEE]/30"
+                              )}
+                            >
+                              {formatCulpritTypeLabel(c.culpritType)}
+                            </Badge>
+                          </div>
                           <p className="text-[11px] text-[#7F91A4] leading-relaxed">
-                            {c.synopsis}
+                            {formatLobbySynopsis(c)}
                           </p>
+                          {!isCompatible && (
+                            <p className="text-[10px] font-medium text-[#F5B041]">
+                              Servono almeno {c.minPlayers} giocatori (attualmente {players.length}).
+                            </p>
+                          )}
                         </button>
                       );
                     })}
@@ -783,8 +826,24 @@ export function LobbyView({
               <p className="text-sm font-semibold text-[#F5F5F5]">
                 {selectedDramaCase.title}
               </p>
+              <div className="flex flex-wrap items-center justify-center gap-1.5">
+                <Badge className="bg-[#1E2C3A] text-[#F5F5F5] border-[#242F3D] gap-1 text-[10px] tabular-nums">
+                  <Users className="size-3" />
+                  {formatPlayerRange(selectedDramaCase)}
+                </Badge>
+                <Badge
+                  className={cn(
+                    "text-[10px]",
+                    selectedDramaCase.culpritType === "internal"
+                      ? "bg-[#E53935]/15 text-[#FF8A80] border-[#E53935]/30"
+                      : "bg-[#2AABEE]/15 text-[#2AABEE] border-[#2AABEE]/30"
+                  )}
+                >
+                  {formatCulpritTypeLabel(selectedDramaCase.culpritType)}
+                </Badge>
+              </div>
               <p className="text-xs leading-relaxed">
-                {selectedDramaCase.synopsis}
+                {formatLobbySynopsis(selectedDramaCase)}
               </p>
               <div className="flex flex-wrap items-center justify-center gap-2">
                 <Badge className="bg-[#2AABEE]/15 text-[#2AABEE] border-[#2AABEE]/30 py-1 px-2.5">

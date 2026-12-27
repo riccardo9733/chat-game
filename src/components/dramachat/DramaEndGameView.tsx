@@ -40,6 +40,19 @@ export function DramaEndGameView({
     drama?.caseId ?? room.dramaSettings?.caseId
   );
 
+  const fullSolution = drama?.interpolatedFullSolution ?? selectedCase.fullSolution;
+  const solutionChecklist =
+    drama?.interpolatedChecklist ?? selectedCase.solutionChecklist;
+  const cluesList = drama
+    ? Object.values(drama.clues)
+    : selectedCase.clues.map((c) => ({
+        id: c.id,
+        label: c.label,
+        text: c.text,
+        status: "LOCKED" as const,
+        ownerName: null as string | null,
+      }));
+
   const handleReturn = async () => {
     setReturning(true);
     try {
@@ -92,13 +105,13 @@ export function DramaEndGameView({
             </CardHeader>
             <CardContent className="px-4 flex flex-col gap-3">
               <p className="text-sm text-[#F5F5F5] leading-relaxed">
-                {selectedCase.fullSolution}
+                {fullSolution}
               </p>
               <div className="flex flex-col gap-1.5 border-t border-[#242F3D] pt-2.5">
                 <span className="text-[11px] font-semibold uppercase tracking-wider text-[#7F91A4]">
                   Punti chiave
                 </span>
-                {selectedCase.solutionChecklist.map((point, idx) => (
+                {solutionChecklist.map((point, idx) => (
                   <p
                     key={idx}
                     className="text-xs text-[#F5F5F5]/90 leading-relaxed flex gap-2"
@@ -119,9 +132,8 @@ export function DramaEndGameView({
               </CardTitle>
             </CardHeader>
             <CardContent className="px-4 flex flex-col gap-2.5">
-              {selectedCase.clues.map((clue) => {
-                const state = drama?.clues[clue.id];
-                const wasLocked = !state || state.status === "LOCKED";
+              {cluesList.map((clue) => {
+                const wasLocked = clue.status === "LOCKED";
                 return (
                   <div
                     key={clue.id}
@@ -151,9 +163,9 @@ export function DramaEndGameView({
                     <p className="text-xs text-[#F5F5F5]/85 leading-relaxed">
                       {clue.text}
                     </p>
-                    {state?.ownerName && (
+                    {clue.ownerName && (
                       <p className="text-[10px] text-[#7F91A4]">
-                        Assegnato a: {state.ownerName}
+                        Assegnato a: {clue.ownerName}
                       </p>
                     )}
                   </div>

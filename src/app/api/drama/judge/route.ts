@@ -14,17 +14,27 @@ interface RecentMessage {
   text: string;
 }
 
+interface CastSummary {
+  nickname: string;
+  slot: string | null;
+  roleTitle: string;
+}
+
 interface LockedClueCandidate {
   id: string;
   ownerId: string | null;
+  ownerName?: string | null;
+  triggerHint?: string;
 }
 
 interface CheckClueRequest {
   action: "check_clue";
   roomCode?: string;
   caseId: string;
+  caseTitle?: string;
   senderId: string;
   difficulty: DramaDifficulty;
+  cast?: CastSummary[];
   recentMessages: RecentMessage[];
   lockedClues: LockedClueCandidate[];
 }
@@ -33,6 +43,8 @@ interface CheckSolutionRequest {
   action: "check_solution";
   roomCode?: string;
   caseId: string;
+  caseTitle?: string;
+  cast?: CastSummary[];
   theory: string;
   checklist?: string[];
 }
@@ -68,6 +80,13 @@ function isMessageEligible(text: string): boolean {
   const trimmed = text.trim();
   if (trimmed.length < MIN_MESSAGE_LENGTH) return false;
   return /[\p{L}\p{N}]/u.test(trimmed);
+}
+
+function formatCastContext(cast: CastSummary[] | undefined): string {
+  if (!Array.isArray(cast) || cast.length === 0) return "";
+  return cast
+    .map((c) => `${c.nickname} (${c.roleTitle})`)
+    .join(", ");
 }
 
 async function callOpenRouterDecisions(
@@ -152,7 +171,8 @@ export async function POST(request: Request) {
   if (body.action === "check_clue") {
     try {
       const selectedCase = findCase(body.caseId);
-      if (!selectedCase) {
+      const caseTitle = body.caseTitle ?? selectedCase?.title;
+      if (!caseTitle) {
         console.warn("[drama/judge] case not found", { caseId: body.caseId });
         return NextResponse.json(
           { unlockClueId: null },
@@ -192,10 +212,21 @@ export async function POST(request: Request) {
         );
       }
 
-      const eligibleIds = new Set(eligibleCandidates.map((c) => c.id));
-      const candidateDetails = selectedCase.clues.filter((clue) =>
-        eligibleIds.has(clue.id)
-      );
+      // Prefer interpolated triggerHint sent by client; fall back to cases.json
+      const candidateDetails = eligibleCandidates
+        .map((candidate) => {
+          const fallback = selectedCase?.clues.find(
+            (c) => c.id === candidate.id
+          );
+          const triggerHint = candidate.triggerHint ?? fallback?.triggerHint;
+          if (!triggerHint) return null;
+          return {
+            id: candidate.id,
+            ownerName: candidate.ownerName ?? null,
+            triggerHint,
+          };
+        })
+        .filter((c): c is { id: string; ownerName: string | null; triggerHint: string } => c !== null);
 
       if (candidateDetails.length === 0) {
         return NextResponse.json(
@@ -204,6 +235,7 @@ export async function POST(request: Request) {
         );
       }
 
+      const castLine = formatCastContext(body.cast);
       const questions: Record<string, DecisionNoulQuestion> = {
         is_targeted_hypothesis: {
           type: "noul",
@@ -213,20 +245,25 @@ export async function POST(request: Request) {
       };
 
       for (const clue of candidateDetails) {
+        const ownerSuffix = clue.ownerName
+          ? ` (Indizio posseduto da ${clue.ownerName})`
+          : "";
         questions[`clue_${clue.id}`] = {
           type: "noul",
-          instructions: `Considerando il contesto della chat e soprattutto l'ultimo messaggio, è soddisfatta questa condizione di sblocco? Condizione: ${clue.triggerHint}`,
+          instructions: `Considerando il contesto della chat, il cast e soprattutto l'ultimo messaggio, è soddisfatta questa condizione di sblocco?${ownerSuffix} Condizione: ${clue.triggerHint}`,
         };
       }
 
-      const decision = await callOpenRouterDecisions(
-        {
-          caso: selectedCase.title,
-          ultimiMessaggi: recent,
-          ultimoMessaggioDaValutare: lastMsg,
-        },
-        questions
-      );
+      const statePayload: Record<string, unknown> = {
+        caso: caseTitle,
+        ultimiMessaggi: recent,
+        ultimoMessaggioDaValutare: lastMsg,
+      };
+      if (castLine) {
+        statePayload.cast = castLine;
+      }
+
+      const decision = await callOpenRouterDecisions(statePayload, questions);
 
       const answers = decision.answers ?? {};
       const targetedProb =
@@ -288,12 +325,15 @@ export async function POST(request: Request) {
 
   if (body.action === "check_solution") {
     const selectedCase = findCase(body.caseId);
+    const caseTitle = body.caseTitle ?? selectedCase?.title ?? "Caso";
+    // Prefer interpolated checklist sent by client; fall back to cases.json
     const checklist =
-      selectedCase?.solutionChecklist ??
-      (Array.isArray(body.checklist) ? body.checklist : []);
+      Array.isArray(body.checklist) && body.checklist.length > 0
+        ? body.checklist
+        : (selectedCase?.solutionChecklist ?? []);
     const theory = typeof body.theory === "string" ? body.theory.trim() : "";
 
-    if (!selectedCase || checklist.length === 0) {
+    if (checklist.length === 0) {
       return NextResponse.json(
         { error: "Caso o checklist non trovati." },
         { status: 400 }
@@ -321,13 +361,16 @@ export async function POST(request: Request) {
         };
       });
 
-      const decision = await callOpenRouterDecisions(
-        {
-          caso: selectedCase.title,
-          teoriaDelGruppo: theory,
-        },
-        questions
-      );
+      const statePayload: Record<string, unknown> = {
+        caso: caseTitle,
+        teoriaDelGruppo: theory,
+      };
+      const castLine = formatCastContext(body.cast);
+      if (castLine) {
+        statePayload.cast = castLine;
+      }
+
+      const decision = await callOpenRouterDecisions(statePayload, questions);
 
       const answers = decision.answers ?? {};
       let matchedCount = 0;
