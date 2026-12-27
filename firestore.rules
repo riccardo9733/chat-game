@@ -22,6 +22,9 @@ service cloud.firestore {
       match /dramaMessages/{messageId} {
         allow read, write: if true;
       }
+      match /privateBriefings/{briefingId} {
+        allow read, write: if true;
+      }
     }
   }
 }
