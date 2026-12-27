@@ -239,27 +239,7 @@ export function LobbyView({
                 >
                   {copied ? (
                     <Check className="size-4 text-[#4DCD5E]" />
-                  ) : isAmong ? (
-            <div className="rounded-xl border border-[#242F3D] bg-[#17212B] px-4 py-3 flex flex-col items-center gap-2 text-center text-sm text-[#7F91A4]">
-              <div className="flex flex-wrap items-center justify-center gap-2">
-                <Badge className="bg-[#E53935]/15 text-[#FF8A80] border-[#E53935]/30 gap-1.5 py-1 px-2.5">
-                  <Skull className="size-3.5" />
-                  {amongSettings.impostorCount}{" "}
-                  {amongSettings.impostorCount === 1
-                    ? "Impostore"
-                    : "Impostori"}
-                </Badge>
-                <Badge className="bg-[#2AABEE]/15 text-[#2AABEE] border-[#2AABEE]/30 gap-1.5 py-1 px-2.5 tabular-nums">
-                  <Clock className="size-3.5" />
-                  Meeting {amongSettings.discussionSeconds}s
-                </Badge>
-                <Badge className="bg-[#1E2C3A] text-[#F5F5F5] border-[#242F3D] py-1 px-2.5">
-                  Rivela ruolo: {amongSettings.revealRoleOnEject ? "Sì" : "No"}
-                </Badge>
-              </div>
-              <span>In attesa che l&apos;Host avvii la partita…</span>
-            </div>
-          ) : (
+                  ) : (
                     <Copy className="size-4" />
                   )}
                 </Button>
