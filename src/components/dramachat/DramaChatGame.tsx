@@ -449,6 +449,7 @@ export function DramaChatGame({
       {/* Area Chat a tutto schermo */}
       <DramaChatView
         messages={messages}
+        cast={drama.cast}
         currentPlayerId={currentPlayer.id}
         unlockedCountForMe={unlockedCountForMe}
         sending={sending}

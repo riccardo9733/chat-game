@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Unlock, FileText, Pin, Sparkles } from "lucide-react";
 import {
   ChatComposer,
@@ -10,10 +10,11 @@ import {
   formatChatTime,
 } from "@/components/chat";
 import { cn } from "@/lib/utils";
-import type { DramaMessageDoc } from "@/types/dramaChat";
+import type { DramaCastEntry, DramaMessageDoc } from "@/types/dramaChat";
 
 interface DramaChatViewProps {
   messages: DramaMessageDoc[];
+  cast?: DramaCastEntry[];
   currentPlayerId: string;
   unlockedCountForMe: number;
   sending: boolean;
@@ -23,6 +24,7 @@ interface DramaChatViewProps {
 
 export function DramaChatView({
   messages,
+  cast = [],
   currentPlayerId,
   unlockedCountForMe,
   sending,
@@ -32,6 +34,11 @@ export function DramaChatView({
   const [draft, setDraft] = useState("");
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+
+  const roleByPlayerId = useMemo(
+    () => new Map(cast.map((c) => [c.playerId, c.roleTitle])),
+    [cast]
+  );
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -140,6 +147,7 @@ export function DramaChatView({
                 isMine={msg.senderId === currentPlayerId}
                 senderId={msg.senderId}
                 senderName={msg.senderName}
+                senderRole={roleByPlayerId.get(msg.senderId)}
                 text={msg.text}
                 timestamp={msg.createdAt}
               />

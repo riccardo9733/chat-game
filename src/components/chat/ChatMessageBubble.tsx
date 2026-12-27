@@ -49,6 +49,7 @@ interface ChatMessageBubbleProps {
   isMine: boolean;
   senderId: string;
   senderName: string;
+  senderRole?: string;
   text: string;
   timestamp?: TimestampLike;
   currentPlayerName?: string;
@@ -60,6 +61,7 @@ export function ChatMessageBubble({
   isMine,
   senderId,
   senderName,
+  senderRole,
   text,
   timestamp,
   currentPlayerName,
@@ -95,8 +97,15 @@ export function ChatMessageBubble({
       >
         {!isMine &&
           (headerSlot ?? (
-            <p className="text-[11px] font-semibold text-[#2AABEE] mb-0.5 leading-tight">
-              {senderName}
+            <p className="mb-0.5 flex flex-wrap items-baseline gap-x-1.5 leading-tight">
+              <span className="text-[11px] font-semibold text-[#2AABEE]">
+                {senderName}
+              </span>
+              {senderRole && (
+                <span className="text-[10px] font-normal text-[#7F91A4]">
+                  {senderRole}
+                </span>
+              )}
             </p>
           ))}
         <p className="break-words whitespace-pre-wrap">
