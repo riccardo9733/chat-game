@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Send, Smile, X } from "lucide-react";
 import { toast } from "sonner";
-import { getPlayerHexColor } from "@/lib/avatar";
+import { PlayerActionMenu } from "@/components/PlayerActionMenu";
 import { sendChatMessage } from "@/lib/gameLogic";
-import type { MessageDoc } from "@/types/game";
+import type { MessageDoc, PlayerDoc, TeamDoc } from "@/types/game";
 import { cn } from "@/lib/utils";
 
 const QUICK_EMOJIS = [
@@ -22,6 +22,9 @@ interface ChatViewProps {
   currentPlayerId: string;
   currentPlayerName: string;
   messages: MessageDoc[];
+  players?: PlayerDoc[];
+  currentPlayer?: PlayerDoc;
+  myTeam?: TeamDoc | null;
   teamId?: string | null;
   placeholder?: string;
   emptyMessage?: string;
@@ -68,6 +71,9 @@ export function ChatView({
   currentPlayerId,
   currentPlayerName,
   messages,
+  players = [],
+  currentPlayer,
+  myTeam = null,
   teamId = null,
   placeholder = "Messaggio",
   emptyMessage,
@@ -78,6 +84,11 @@ export function ChatView({
   const [emojiOpen, setEmojiOpen] = useState(false);
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+
+  const playersById = useMemo(
+    () => new Map(players.map((p) => [p.id, p])),
+    [players]
+  );
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -90,7 +101,9 @@ export function ChatView({
         ? prev
         : `${prev}${prev && !prev.endsWith(" ") ? " " : ""}${tag}`
     );
-    inputRef.current?.focus();
+    requestAnimationFrame(() => {
+      inputRef.current?.focus();
+    });
   };
 
   const handleInsertEmoji = (emoji: string) => {
@@ -132,7 +145,8 @@ export function ChatView({
             ) : (
               <>
                 Scrivi un indizio senza dire la parola. Tocca un nome per{" "}
-                <span className="font-semibold text-[#64B5F6]">@menzionare</span>.
+                <span className="font-semibold text-[#64B5F6]">azioni</span> e{" "}
+                <span className="font-semibold text-[#64B5F6]">@menzioni</span>.
               </>
             )}
           </div>
@@ -156,14 +170,15 @@ export function ChatView({
                   )}
                 >
                   {!isMine && (
-                    <button
-                      type="button"
-                      onClick={() => handleMention(msg.senderName)}
-                      style={{ color: getPlayerHexColor(msg.senderId) }}
-                      className="mb-0.5 block text-left text-[13px] font-semibold leading-tight hover:underline"
-                    >
-                      {msg.senderName}
-                    </button>
+                    <PlayerActionMenu
+                      roomCode={roomCode}
+                      targetId={msg.senderId}
+                      targetName={msg.senderName}
+                      targetPlayer={playersById.get(msg.senderId)}
+                      currentPlayer={currentPlayer}
+                      myTeam={myTeam}
+                      onMention={handleMention}
+                    />
                   )}
                   <p className="text-[15px] leading-[1.35] whitespace-pre-wrap">
                     {renderMessageText(msg.text, currentPlayerName)}

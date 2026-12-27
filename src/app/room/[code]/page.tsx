@@ -625,6 +625,9 @@ function RoomPageContent() {
             currentPlayerId={currentPlayer.id}
             currentPlayerName={currentPlayer.nickname}
             messages={generalMessages}
+            players={players}
+            currentPlayer={currentPlayer}
+            myTeam={myTeam}
           />
         ))}
 
@@ -644,9 +647,12 @@ function RoomPageContent() {
             currentPlayerId={currentPlayer.id}
             currentPlayerName={currentPlayer.nickname}
             messages={myTeamMessages}
+            players={players}
+            currentPlayer={currentPlayer}
+            myTeam={myTeam}
             teamId={myTeam.id}
             placeholder={`Scrivi a ${myTeam.name}…`}
-            emptyMessage={`Chat privata di ${myTeam.name}: tocca il titolo in alto per gestire membri, inviti e votazioni.`}
+            emptyMessage={`Chat privata di ${myTeam.name}: tocca un nome per azioni rapide, o il titolo in alto per gestire la squadra.`}
           />
         </div>
       )}
