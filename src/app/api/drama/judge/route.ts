@@ -2,8 +2,12 @@ import { NextResponse } from "next/server";
 import casesData from "@/data/cases.json";
 import type { DramaCase, DramaDifficulty } from "@/types/dramaChat";
 
-const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
+const OPENROUTER_DECISIONS_URL = "https://openrouter.ai/api/v1/decisions";
 const MIN_MESSAGE_LENGTH = 10;
+
+const TARGETED_QUESTION_THRESHOLD = 0.55;
+const CLUE_UNLOCK_THRESHOLD = 0.65;
+const SOLUTION_POINT_THRESHOLD = 0.6;
 
 interface RecentMessage {
   senderName: string;
@@ -35,6 +39,25 @@ interface CheckSolutionRequest {
 
 type JudgeRequest = CheckClueRequest | CheckSolutionRequest;
 
+interface DecisionNoulQuestion {
+  type: "noul";
+  instructions: string;
+}
+
+interface DecisionResponse {
+  id?: string;
+  model?: string;
+  answers?: Record<
+    string,
+    {
+      type?: string;
+      noul?: number;
+      choice?: string;
+      probabilities?: Record<string, number>;
+    }
+  >;
+}
+
 const cases = casesData as DramaCase[];
 
 function findCase(caseId: string): DramaCase | undefined {
@@ -44,38 +67,21 @@ function findCase(caseId: string): DramaCase | undefined {
 function isMessageEligible(text: string): boolean {
   const trimmed = text.trim();
   if (trimmed.length < MIN_MESSAGE_LENGTH) return false;
-  // Ignore messages made only of emoji, spaces, or punctuation
   return /[\p{L}\p{N}]/u.test(trimmed);
 }
 
-function extractJsonObject(raw: string): Record<string, unknown> | null {
-  try {
-    const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === "object"
-      ? (parsed as Record<string, unknown>)
-      : null;
-  } catch {
-    const match = raw.match(/\{[\s\S]*\}/);
-    if (!match) return null;
-    try {
-      const parsed = JSON.parse(match[0]);
-      return parsed && typeof parsed === "object"
-        ? (parsed as Record<string, unknown>)
-        : null;
-    } catch {
-      return null;
-    }
-  }
-}
-
-async function callOpenRouterJson(
-  systemPrompt: string,
-  userPrompt: string
-): Promise<Record<string, unknown>> {
+async function callOpenRouterDecisions(
+  state: Record<string, unknown>,
+  questions: Record<string, DecisionNoulQuestion>
+): Promise<DecisionResponse> {
   const apiKey = process.env.OPENROUTER_API_KEY;
   const model = process.env.OPENROUTER_MODEL;
 
   if (!apiKey || !model) {
+    console.warn("[drama/judge] OPENROUTER_NOT_CONFIGURED", {
+      hasApiKey: Boolean(apiKey),
+      hasModel: Boolean(model),
+    });
     throw new Error("OPENROUTER_NOT_CONFIGURED");
   }
 
@@ -83,7 +89,8 @@ async function callOpenRouterJson(
   const timeout = setTimeout(() => controller.abort(), 15_000);
 
   try {
-    const res = await fetch(OPENROUTER_URL, {
+    console.log("[drama/judge] Calling OpenRouter Decisions API", { model });
+    const res = await fetch(OPENROUTER_DECISIONS_URL, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${apiKey}`,
@@ -92,36 +99,43 @@ async function callOpenRouterJson(
       },
       body: JSON.stringify({
         model,
-        temperature: 0.1,
-        response_format: { type: "json_object" },
-        messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: userPrompt },
-        ],
+        state,
+        questions,
       }),
       signal: controller.signal,
     });
 
     if (!res.ok) {
+      const errText = await res.text().catch(() => "");
+      console.error("[drama/judge] OpenRouter Decisions HTTP error", {
+        status: res.status,
+        model,
+        body: errText.slice(0, 300),
+      });
       throw new Error(`OPENROUTER_HTTP_${res.status}`);
     }
 
-    const data = (await res.json()) as {
-      choices?: Array<{ message?: { content?: string | null } }>;
-    };
-    const content = data.choices?.[0]?.message?.content;
-    if (!content || typeof content !== "string") {
-      throw new Error("OPENROUTER_EMPTY_RESPONSE");
-    }
-
-    const parsed = extractJsonObject(content);
-    if (!parsed) {
-      throw new Error("OPENROUTER_INVALID_JSON");
-    }
-    return parsed;
+    return (await res.json()) as DecisionResponse;
   } finally {
     clearTimeout(timeout);
   }
+}
+
+function buildSolutionFeedback(
+  matchedCount: number,
+  total: number,
+  solved: boolean
+): string {
+  if (solved) {
+    return "Caso risolto! Avete ricostruito correttamente tutti i punti chiave della vicenda.";
+  }
+  if (matchedCount === 0) {
+    return `Avete centrato 0 punti chiave su ${total}. Rileggete bene le prove raccolte e provate a collegare meglio chi ha agito, come e perché.`;
+  }
+  if (matchedCount === total - 1) {
+    return `Ci siete quasi! Avete centrato ${matchedCount} punti chiave su ${total}, ma manca ancora un tassello fondamentale della storia.`;
+  }
+  return `Siete sulla pista giusta: avete centrato ${matchedCount} punti chiave su ${total}. Continuate a indagare per completare la ricostruzione.`;
 }
 
 export async function POST(request: Request) {
@@ -129,14 +143,21 @@ export async function POST(request: Request) {
   try {
     body = (await request.json()) as JudgeRequest;
   } catch {
-    return NextResponse.json({ error: "Richiesta JSON non valida." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Richiesta JSON non valida." },
+      { status: 400 }
+    );
   }
 
   if (body.action === "check_clue") {
     try {
       const selectedCase = findCase(body.caseId);
       if (!selectedCase) {
-        return NextResponse.json({ unlockClueId: null });
+        console.warn("[drama/judge] case not found", { caseId: body.caseId });
+        return NextResponse.json(
+          { unlockClueId: null },
+          { headers: { "x-drama-judge-reason": "case-not-found" } }
+        );
       }
 
       const recent = Array.isArray(body.recentMessages)
@@ -144,7 +165,11 @@ export async function POST(request: Request) {
         : [];
       const lastMsg = recent[recent.length - 1];
       if (!lastMsg || !isMessageEligible(lastMsg.text)) {
-        return NextResponse.json({ unlockClueId: null });
+        console.log("[drama/judge] skipped: ineligible message");
+        return NextResponse.json(
+          { unlockClueId: null },
+          { headers: { "x-drama-judge-reason": "ineligible-message" } }
+        );
       }
 
       const lockedList = Array.isArray(body.lockedClues) ? body.lockedClues : [];
@@ -157,49 +182,107 @@ export async function POST(request: Request) {
       });
 
       if (eligibleCandidates.length === 0) {
-        return NextResponse.json({ unlockClueId: null });
+        console.log("[drama/judge] skipped: no eligible locked clues", {
+          difficulty: body.difficulty,
+          lockedCount: lockedList.length,
+        });
+        return NextResponse.json(
+          { unlockClueId: null },
+          { headers: { "x-drama-judge-reason": "no-eligible-clues" } }
+        );
       }
 
       const eligibleIds = new Set(eligibleCandidates.map((c) => c.id));
-      const candidateDetails = selectedCase.clues
-        .filter((clue) => eligibleIds.has(clue.id))
-        .map((clue) => ({
-          id: clue.id,
-          triggerHint: clue.triggerHint,
-        }));
+      const candidateDetails = selectedCase.clues.filter((clue) =>
+        eligibleIds.has(clue.id)
+      );
 
       if (candidateDetails.length === 0) {
-        return NextResponse.json({ unlockClueId: null });
+        return NextResponse.json(
+          { unlockClueId: null },
+          { headers: { "x-drama-judge-reason": "no-eligible-clues" } }
+        );
       }
 
-      const systemPrompt = [
-        "Sei il Giudice Semantico del gioco cooperativo investigativo 'Drama Chat'.",
-        "Il tuo unico compito è valutare se l'ultimo messaggio (nel contesto degli ultimi 4 messaggi della chat) fa una domanda, un'osservazione o un'ipotesi concreta che corrisponde al 'triggerHint' di uno degli indizi ancora bloccati.",
-        "REGOLE RIGIDE:",
-        "1. Puoi sbloccare al massimo 1 solo indizio per chiamata.",
-        "2. REGOLA ANTI-PESCA A STRASCICO: NON sbloccare MAI su elenchi generici di parole (es. 'soldi, hotel, auto, chiavi, ex?'), domande vaghe ('che è successo?', 'avete indizi?', 'dimmi tutto') o saluti/battute.",
-        "3. Sblocca SOLO se c'è un'ipotesi o una domanda mirata e coerente con il 'triggerHint'.",
-        "4. Rispondi esclusivamente in formato JSON valido: {\"unlockClueId\": \"<id>\"} oppure {\"unlockClueId\": null}.",
-      ].join("\n");
+      const questions: Record<string, DecisionNoulQuestion> = {
+        is_targeted_hypothesis: {
+          type: "noul",
+          instructions:
+            "L'ultimo messaggio da valutare è una domanda, un'osservazione o un'ipotesi concreta e mirata sul caso investigativo, e NON un elenco generico di parole chiave (es. 'soldi, hotel, auto, chiavi?'), un saluto, una battuta o una frase vaga (es. 'che è successo?', 'avete indizi?').",
+        },
+      };
 
-      const userPrompt = JSON.stringify({
-        caso: selectedCase.title,
-        ultimiMessaggi: recent,
-        ultimoMessaggioDaValutare: lastMsg,
-        indiziBloccatiCandidati: candidateDetails,
+      for (const clue of candidateDetails) {
+        questions[`clue_${clue.id}`] = {
+          type: "noul",
+          instructions: `Considerando il contesto della chat e soprattutto l'ultimo messaggio, è soddisfatta questa condizione di sblocco? Condizione: ${clue.triggerHint}`,
+        };
+      }
+
+      const decision = await callOpenRouterDecisions(
+        {
+          caso: selectedCase.title,
+          ultimiMessaggi: recent,
+          ultimoMessaggioDaValutare: lastMsg,
+        },
+        questions
+      );
+
+      const answers = decision.answers ?? {};
+      const targetedProb =
+        typeof answers.is_targeted_hypothesis?.noul === "number"
+          ? answers.is_targeted_hypothesis.noul
+          : 0;
+
+      if (targetedProb < TARGETED_QUESTION_THRESHOLD) {
+        console.log("[drama/judge] rejected as untargeted", { targetedProb });
+        return NextResponse.json(
+          { unlockClueId: null },
+          { headers: { "x-drama-judge-reason": "untargeted-message" } }
+        );
+      }
+
+      let bestClueId: string | null = null;
+      let bestProb = 0;
+
+      for (const clue of candidateDetails) {
+        const prob =
+          typeof answers[`clue_${clue.id}`]?.noul === "number"
+            ? (answers[`clue_${clue.id}`].noul as number)
+            : 0;
+        if (prob > bestProb) {
+          bestProb = prob;
+          bestClueId = clue.id;
+        }
+      }
+
+      console.log("[drama/judge] decision result", {
+        targetedProb,
+        bestClueId,
+        bestProb,
       });
 
-      const result = await callOpenRouterJson(systemPrompt, userPrompt);
-      const unlockId =
-        typeof result.unlockClueId === "string" ? result.unlockClueId : null;
-
-      if (unlockId && eligibleIds.has(unlockId)) {
-        return NextResponse.json({ unlockClueId: unlockId });
+      if (bestClueId && bestProb >= CLUE_UNLOCK_THRESHOLD) {
+        return NextResponse.json(
+          { unlockClueId: bestClueId },
+          { headers: { "x-drama-judge-reason": "unlocked" } }
+        );
       }
-      return NextResponse.json({ unlockClueId: null });
-    } catch {
-      // Never block the chat if OpenRouter fails, times out, or isn't configured
-      return NextResponse.json({ unlockClueId: null });
+
+      return NextResponse.json(
+        { unlockClueId: null },
+        { headers: { "x-drama-judge-reason": "no-match" } }
+      );
+    } catch (err) {
+      const reason =
+        err instanceof Error && err.message === "OPENROUTER_NOT_CONFIGURED"
+          ? "not-configured"
+          : "openrouter-error";
+      console.error("[drama/judge] check_clue error:", err);
+      return NextResponse.json(
+        { unlockClueId: null },
+        { headers: { "x-drama-judge-reason": reason } }
+      );
     }
   }
 
@@ -230,40 +313,40 @@ export async function POST(request: Request) {
     }
 
     try {
-      const systemPrompt = [
-        "Sei il Giudice Finale del gioco investigativo 'Drama Chat'.",
-        "Confronta la teoria proposta dal gruppo con i 3 punti fermi della soluzione ufficiale ('checklist').",
-        "Valuta il senso semantico (non serve che usino le stesse identiche parole).",
-        "REGOLE:",
-        "1. Conta quanti dei punti della checklist sono chiaramente coperti e corretti ('matchedCount', intero da 0 a " +
-          checklist.length +
-          ").",
-        "2. 'solved' deve essere true SOLO se tutti i punti sono coperti (matchedCount === " +
-          checklist.length +
-          ").",
-        "3. Scrivi 'feedback' in italiano, breve (max 2 frasi), utile ma SENZA fare spoiler sui dettagli che ancora mancano.",
-        "4. Rispondi esclusivamente in formato JSON valido: {\"solved\": boolean, \"matchedCount\": number, \"feedback\": string}.",
-      ].join("\n");
-
-      const userPrompt = JSON.stringify({
-        caso: selectedCase.title,
-        checklist,
-        teoriaDelGruppo: theory,
+      const questions: Record<string, DecisionNoulQuestion> = {};
+      checklist.forEach((point, idx) => {
+        questions[`point_${idx}`] = {
+          type: "noul",
+          instructions: `La teoria proposta dal gruppo copre chiaramente e correttamente questo punto chiave della soluzione (anche usando parole diverse)? Punto chiave: ${point}`,
+        };
       });
 
-      const result = await callOpenRouterJson(systemPrompt, userPrompt);
-      const rawMatched =
-        typeof result.matchedCount === "number"
-          ? Math.round(result.matchedCount)
-          : 0;
-      const matchedCount = Math.min(Math.max(0, rawMatched), checklist.length);
-      const solved = matchedCount === checklist.length && result.solved === true;
-      const feedback =
-        typeof result.feedback === "string" && result.feedback.trim().length > 0
-          ? result.feedback.trim()
-          : solved
-            ? "Caso risolto! Avete ricostruito ogni dettaglio della vicenda."
-            : "Ci siete vicini, ma manca ancora un pezzo importante della storia.";
+      const decision = await callOpenRouterDecisions(
+        {
+          caso: selectedCase.title,
+          teoriaDelGruppo: theory,
+        },
+        questions
+      );
+
+      const answers = decision.answers ?? {};
+      let matchedCount = 0;
+      checklist.forEach((_, idx) => {
+        const prob =
+          typeof answers[`point_${idx}`]?.noul === "number"
+            ? (answers[`point_${idx}`].noul as number)
+            : 0;
+        if (prob >= SOLUTION_POINT_THRESHOLD) {
+          matchedCount += 1;
+        }
+      });
+
+      const solved = matchedCount === checklist.length;
+      const feedback = buildSolutionFeedback(
+        matchedCount,
+        checklist.length,
+        solved
+      );
 
       return NextResponse.json({
         solved,
@@ -271,6 +354,7 @@ export async function POST(request: Request) {
         feedback,
       });
     } catch (err) {
+      console.error("[drama/judge] check_solution error:", err);
       const message =
         err instanceof Error && err.message === "OPENROUTER_NOT_CONFIGURED"
           ? "OpenRouter non configurato lato server (mancano OPENROUTER_API_KEY o OPENROUTER_MODEL)."
